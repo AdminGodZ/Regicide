@@ -1,5 +1,5 @@
-/* Regicide: the court of the board. The top band (header and hero) and the footer are oxblood in both colour
-   schemes; the rest follows the visitor's scheme or the switch in the header (html[data-theme]).
+/* Regicide: the court of the board. One dark scheme: the top band (header and hero) and the footer are oxblood,
+   the rest a near-black ground.
    Grenze Gotisch, a readable blackletter, speaks (the name, headings, the big numbers); Schibsted Grotesk explains.
    No capitals-only text anywhere. */
 
@@ -15,12 +15,10 @@
   --frame: #1a070d;
   --sq-light: #e9ddcc;
   --sq-dark: #5e2030;
-  --man-white: #f7efe3;
-  --man-black: #1e1015;
-  --crown: #f2364a;   /* the logo's crown red: kings and nothing else */
+  --crown: #f2364a;   /* the logo's crown red */
   --gold: #d6ab4f;    /* gilt: the last move, focus on the court */
 
-  /* The ground: dark by default. */
+  /* The ground. */
   --ground: #160a0f;
   --surface: #211018;
   --ink: #f3e9dc;
@@ -37,16 +35,6 @@
   --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --gutter: clamp(16px, 4vw, 40px);
   --section: clamp(72px, 10vw, 128px);
-}
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) {
-    --ground: #f4eeec; --surface: #ebe0e0; --ink: #2b0c16; --ink-soft: #6c545b; --rule: #dccbcd;
-    --draw: #d9c6c9; --win: #a87a1c; --code: #ece2e2; --focus: #8a5f10; color-scheme: light;
-  }
-}
-:root[data-theme="light"] {
-  --ground: #f4eeec; --surface: #ebe0e0; --ink: #2b0c16; --ink-soft: #6c545b; --rule: #dccbcd;
-  --draw: #d9c6c9; --win: #a87a1c; --code: #ece2e2; --focus: #8a5f10; color-scheme: light;
 }
 
 *, *::before, *::after { box-sizing: border-box; }

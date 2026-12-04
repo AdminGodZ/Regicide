@@ -19,7 +19,7 @@ npm run test:e2e   # browser tests against the built site, desktop and phone
 
 | What | Where |
 |---|---|
-| Logo, favicon and the kings' crown | `assets/logo/regicide-logo-white.svg`, read at build time (`src/lib/repo.ts`) |
+| Logo and favicon | `assets/logo/regicide-logo-white.svg`, read at build time (`src/lib/repo.ts`) |
 | Number of book positions and avoided moves | The header of `src/weights/book.bin`, read at build time |
 | The game strips and the hero's game | `src/data/results.ts`, from the release-candidate validation records on the booklab branch |
 | Release state | `RELEASED` and `VERSION` in `src/lib/site.ts`: while `RELEASED` is false the downloads say "coming soon" |

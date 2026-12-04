@@ -31,13 +31,6 @@ const canonical = new URL(Astro.url.pathname.replace(/(.)\/$/, "$1"), Astro.site
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="preload" href={grenze} as="font" type="font/woff2" crossorigin />
     <link rel="preload" href={schibsted} as="font" type="font/woff2" crossorigin />
-    {/* The visitor's choice from the switch in the header, before anything is drawn. */}
-    <script is:inline>
-      try {
-        const theme = localStorage.getItem("theme");
-        if (theme === "light" || theme === "dark") document.documentElement.dataset.theme = theme;
-      } catch {}
-    </script>
   </head>
   <body>
     {/* The oxblood band: the header and the page's opening (the hero, or the 404 message). */}

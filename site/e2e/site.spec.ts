@@ -56,17 +56,12 @@ test("with reduced motion the board shows the final position and stays still", a
   await context.close();
 });
 
-test("the colour switch flips the scheme and remembers it", async ({ page }) => {
-  await page.emulateMedia({ colorScheme: "dark" });
+test("the page is dark whatever the visitor's scheme", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
   await page.goto("/");
-  const ground = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  expect(await ground()).toBe("rgb(22, 10, 15)");
-  await page.getByRole("button", { name: "Dark colours" }).click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  expect(await ground()).toBe("rgb(244, 238, 236)");
-  await page.reload();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
-  await expect(page.getByRole("button", { name: "Dark colours" })).toHaveAttribute("aria-pressed", "false");
+  const ground = await page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  expect(ground).toBe("rgb(22, 10, 15)");
+  await expect(page.locator("header button")).toHaveCount(0);
 });
 
 test("unknown addresses get the 404 page", async ({ page }) => {
