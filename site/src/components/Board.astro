@@ -1,25 +1,29 @@
 ---
-// The hero's board: replays Regicide's win over KingsRow move by move. Without script (or with reduced motion
-// before anyone presses play) it shows the final position, which is also what the server renders.
-import { KINGSROW_GAME } from "../data/results";
+// The hero's board: plays Regicide's wins from the validation one after another, move by move. Without script (or
+// with reduced motion before anyone presses play) it shows the final position of the first one, which is also what
+// the server renders.
+import { WINS } from "../data/wins";
 import { replay, rowCol, squareAt } from "../lib/checkers";
 import Icon from "./Icon.astro";
 
-const { positions, plies } = replay(KINGSROW_GAME.moves);
+// The pieces are Plyhouse's (CheckersPieceArt.tsx): a disc on its own darker rim, an inner ring, a highlight,
+// and for kings a crown engraved into the face. Colours come from the .b and .w classes below.
+const CROWN = "M-18 9 L-21 -8 L-10 0 L0 -15 L10 0 L21 -8 L18 9 Z";
+
+const first = WINS[0];
+const { positions, plies } = replay(first.moves.split(" "));
 const last = positions.length - 1;
 const final = positions[last];
 const finalPly = plies[plies.length - 1];
 const pieceAt = new Map(Object.entries(final).map(([sq, p]) => [p.id, { sq: Number(sq), king: p.king }]));
-// The pieces are Plyhouse's (CheckersPieceArt.tsx): a disc on its own darker rim, an inner ring, a highlight,
-// and for kings a crown engraved into the face. Colours come from the .b and .w classes below.
-const CROWN = "M-18 9 L-21 -8 L-10 0 L0 -15 L10 0 L21 -8 L18 9 Z";
 const moveNo = (ply: number) => Math.ceil(ply / 2);
-const who = (side: "b" | "w") => (side === "w" ? "Regicide" : KINGSROW_GAME.opponent);
+const who = (side: "b" | "w") => (side === first.regicide ? "Regicide" : first.opponent);
+const colour = (side: "b" | "w") => (side === "w" ? "white" : "black");
 ---
 
 <figure class="replay" data-replay>
   <div class="frame">
-    <div class="board" role="img" aria-label={`Regicide, white, against ${KINGSROW_GAME.opponent}, black: the game replayed move by move`}>
+    <div class="board" role="img" aria-label={`Regicide's ${WINS.length} wins from the validation, replayed move by move`}>
       {
         Array.from({ length: 64 }, (_, i) => {
           const sq = squareAt(Math.floor(i / 8), i % 8);
@@ -67,7 +71,11 @@ const who = (side: "b" | "w") => (side === "w" ? "Regicide" : KINGSROW_GAME.oppo
         }
       </div>
       <div class="verdict show" data-verdict>
-        <div>{KINGSROW_GAME.result}<small>after move {moveNo(last)}, with Regicide playing white</small></div>
+        <div>
+          <span data-verdict-title>{first.result}</span><small data-verdict-note
+            >{`Win 1 of ${WINS.length}, after move ${moveNo(last)} with Regicide playing ${colour(first.regicide)}`}</small
+          >
+        </div>
       </div>
     </div>
   </div>
@@ -83,24 +91,21 @@ const who = (side: "b" | "w") => (side === "w" ? "Regicide" : KINGSROW_GAME.oppo
     </p>
   </div>
   <div class="track"><div data-track style="width:100%"></div></div>
-  <figcaption>
-    The one game {KINGSROW_GAME.opponent} lost in the release-candidate validation: Regicide plays white, half a second a
-    move. Kings wear the crown.
-  </figcaption>
 </figure>
 
 <script>
-  import { KINGSROW_GAME } from "../data/results";
+  import { WINS } from "../data/wins";
   import { replay, rowCol } from "../lib/checkers";
 
   const root = document.querySelector<HTMLElement>("[data-replay]")!;
-  const { positions, plies } = replay(KINGSROW_GAME.moves);
-  const end = plies.length;
+  const games = WINS.map((win) => ({ win, ...replay(win.moves.split(" ")) }));
   const pieces = [...root.querySelectorAll<HTMLElement>("[data-piece]")];
   const squares = new Map([...root.querySelectorAll<HTMLElement>("[data-square]")].map((e) => [Number(e.dataset.square), e]));
   const readout = root.querySelector<HTMLElement>("[data-readout]")!;
   const track = root.querySelector<HTMLElement>("[data-track]")!;
   const verdict = root.querySelector<HTMLElement>("[data-verdict]")!;
+  const verdictTitle = root.querySelector<HTMLElement>("[data-verdict-title]")!;
+  const verdictNote = root.querySelector<HTMLElement>("[data-verdict-note]")!;
   const playButton = root.querySelector<HTMLElement>('[data-act="play"]')!;
   const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 
@@ -108,20 +113,25 @@ const who = (side: "b" | "w") => (side === "w" ? "Regicide" : KINGSROW_GAME.oppo
   const HOP_MS = 300;
   const PAUSE_AT_END_MS = 4000;
 
-  let ply = end;
+  let index = 0; // which win is on the board
+  let game = games[0];
+  let ply = game.plies.length;
   let playing = false;
   let visible = true;
   let timer: number | undefined;
   let animating = 0; // pending timeouts of a multi-jump
 
+  const end = () => game.plies.length;
   const place = (e: HTMLElement, square: number) => {
     const [r, c] = rowCol(square);
     e.style.setProperty("--r", String(r));
     e.style.setProperty("--c", String(c));
   };
-  const who = (side: "b" | "w") => (side === "w" ? "Regicide" : KINGSROW_GAME.opponent);
+  const who = (side: "b" | "w") => (side === game.win.regicide ? "Regicide" : game.win.opponent);
+  const colour = (side: "b" | "w") => (side === "w" ? "white" : "black");
 
   function render(k: number) {
+    const { positions, plies, win } = game;
     const seen = new Set<number>();
     for (const [sq, p] of Object.entries(positions[k])) {
       const e = pieces[p.id];
@@ -138,19 +148,23 @@ const who = (side: "b" | "w") => (side === "w" ? "Regicide" : KINGSROW_GAME.oppo
       squares.get(m.path[m.path.length - 1])!.classList.add("last");
       readout.innerHTML = `${who(m.side)} plays <b>${m.text}</b> <span>(move ${Math.ceil(k / 2)})</span>`;
     } else {
-      readout.textContent = "Start position";
+      readout.innerHTML = `Win ${index + 1} of ${games.length} <span>against ${win.opponent}</span>`;
     }
-    track.style.width = `${(k / end) * 100}%`;
-    verdict.classList.toggle("show", k === end);
+    track.style.width = `${(k / end()) * 100}%`;
+    if (k === end()) {
+      verdictTitle.textContent = win.result;
+      verdictNote.textContent = `Win ${index + 1} of ${games.length}, after move ${Math.ceil(k / 2)} with Regicide playing ${colour(win.regicide)}`;
+    }
+    verdict.classList.toggle("show", k === end());
   }
 
   function go(k: number, animate: boolean) {
     clearTimeout(animating);
-    k = Math.max(0, Math.min(end, k));
-    const m = plies[k - 1];
+    k = Math.max(0, Math.min(end(), k));
+    const m = game.plies[k - 1];
     // A multi-jump forward walks the piece through each landing square before the captured pieces go.
     if (animate && k === ply + 1 && m.path.length > 2 && !reducedMotion.matches) {
-      const e = pieces[positions[ply][m.path[0]].id];
+      const e = pieces[game.positions[ply][m.path[0]].id];
       const hops = m.path.slice(1, -1);
       let i = 0;
       const hop = () => {
@@ -167,20 +181,27 @@ const who = (side: "b" | "w") => (side === "w" ? "Regicide" : KINGSROW_GAME.oppo
     render(k);
   }
 
+  // Another win: the pieces jump to its start (or end) instead of sliding there from the last game.
+  function load(i: number, atEnd: boolean) {
+    clearTimeout(animating);
+    index = (i + games.length) % games.length;
+    game = games[index];
+    root.classList.add("still");
+    go(atEnd ? end() : 0, false);
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("still")));
+  }
+
   function schedule() {
     clearTimeout(timer);
     if (!playing || !visible) return;
-    if (ply >= end) {
-      timer = window.setTimeout(() => {
-        go(0, false);
+    timer = window.setTimeout(
+      () => {
+        if (ply >= end()) load(index + 1, false);
+        else go(ply + 1, true);
         schedule();
-      }, PAUSE_AT_END_MS);
-    } else {
-      timer = window.setTimeout(() => {
-        go(ply + 1, true);
-        schedule();
-      }, STEP_MS);
-    }
+      },
+      ply >= end() ? PAUSE_AT_END_MS : STEP_MS,
+    );
   }
 
   function setPlaying(on: boolean) {
@@ -194,14 +215,15 @@ const who = (side: "b" | "w") => (side === "w" ? "Regicide" : KINGSROW_GAME.oppo
     const act = (event.target as Element).closest<HTMLElement>("[data-act]")?.dataset.act;
     if (!act) return;
     if (act === "play") {
-      if (!playing && ply >= end) go(0, false);
+      if (!playing && ply >= end()) load(index + 1, false);
       setPlaying(!playing);
       return;
     }
     setPlaying(false);
     if (act === "first") go(0, false);
-    if (act === "prev") go(ply - 1, false);
-    if (act === "next") go(ply + 1, true);
+    // Stepping past either end of a game moves on to the next win, or back to the previous one.
+    if (act === "prev") ply <= 0 ? load(index - 1, true) : go(ply - 1, false);
+    if (act === "next") ply >= end() ? load(index + 1, false) : go(ply + 1, true);
   });
 
   // Plays only while the board is on screen and the tab is open; picks up where it was.
@@ -214,11 +236,9 @@ const who = (side: "b" | "w") => (side === "w" ? "Regicide" : KINGSROW_GAME.oppo
     schedule();
   });
 
-  // With motion allowed, start from the first move: jump there without sliding every piece back.
+  // With motion allowed, start from the first move of the first win.
   if (!reducedMotion.matches) {
-    root.classList.add("still");
-    go(0, false);
-    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("still")));
+    load(0, false);
     setPlaying(true);
   }
 </script>
@@ -286,7 +306,6 @@ const who = (side: "b" | "w") => (side === "w" ? "Regicide" : KINGSROW_GAME.oppo
   .readout :global(b) { color: var(--hero-ink); font-weight: 600; }
   .track { height: 2px; background: var(--hero-rule); margin-top: 14px; border-radius: 2px; overflow: hidden; }
   .track div { height: 100%; background: var(--gold); transition: width .3s; }
-  figcaption { margin-top: 14px; font-size: .92rem; color: var(--hero-soft); max-width: 52ch; }
   @media (max-width: 420px) {
     .readout :global(span) { display: none; }
   }
