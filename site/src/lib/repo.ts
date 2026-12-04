@@ -18,14 +18,14 @@ export function bookStats(path = fromRepo("src/weights/book.bin")): { entries: n
 
 /**
  * The logo's SVG (assets/logo), with the dagger drawn in currentColor so it follows the text colour.
- * The crown keeps its red. `crown` returns only the crown, cropped to it, for the board's kings.
+ * The crown keeps its red.
  */
-export function logoSvg(): { viewBox: string; body: string; crown: string } {
+export function logoSvg(): { viewBox: string; body: string } {
   const svg = readFileSync(fromRepo("assets/logo/regicide-logo-white.svg"), "utf8");
   const viewBox = svg.match(/viewBox="([^"]+)"/)?.[1];
   const groups = [...svg.matchAll(/<g [^>]*>[\s\S]*?<\/g>/g)].map((m) => m[0]);
   const dagger = groups.find((g) => g.includes('fill="#fff"'));
   const crown = groups.find((g) => g.includes('fill="#f2364a"'));
   if (!viewBox || !dagger || !crown) throw new Error("assets/logo/regicide-logo-white.svg: unexpected layout");
-  return { viewBox, body: dagger.replace('fill="#fff"', 'fill="currentColor"') + crown, crown };
+  return { viewBox, body: dagger.replace('fill="#fff"', 'fill="currentColor"') + crown };
 }

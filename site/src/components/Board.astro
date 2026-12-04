@@ -3,7 +3,6 @@
 // before anyone presses play) it shows the final position, which is also what the server renders.
 import { KINGSROW_GAME } from "../data/results";
 import { replay, rowCol, squareAt } from "../lib/checkers";
-import { logoSvg } from "../lib/repo";
 import Icon from "./Icon.astro";
 
 const { positions, plies } = replay(KINGSROW_GAME.moves);
@@ -11,7 +10,9 @@ const last = positions.length - 1;
 const final = positions[last];
 const finalPly = plies[plies.length - 1];
 const pieceAt = new Map(Object.entries(final).map(([sq, p]) => [p.id, { sq: Number(sq), king: p.king }]));
-const crown = logoSvg().crown;
+// The pieces are Plyhouse's (CheckersPieceArt.tsx): a disc on its own darker rim, an inner ring, a highlight,
+// and for kings a crown engraved into the face. Colours come from the .b and .w classes below.
+const CROWN = "M-18 9 L-21 -8 L-10 0 L0 -15 L10 0 L21 -8 L18 9 Z";
 const moveNo = (ply: number) => Math.ceil(ply / 2);
 const who = (side: "b" | "w") => (side === "w" ? "Regicide" : KINGSROW_GAME.opponent);
 ---
@@ -32,6 +33,12 @@ const who = (side: "b" | "w") => (side === "w" ? "Regicide" : KINGSROW_GAME.oppo
           );
         })
       }
+      <svg class="defs" aria-hidden="true">
+        <linearGradient id="crown-inlay-black" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#a8a8a8" />
+          <stop offset="1" stop-color="#6e6e6e" />
+        </linearGradient>
+      </svg>
       <div class="pieces">
         {
           Array.from({ length: 24 }, (_, id) => {
@@ -43,9 +50,17 @@ const who = (side: "b" | "w") => (side === "w" ? "Regicide" : KINGSROW_GAME.oppo
                 data-piece={id}
                 style={`--r:${r};--c:${c}`}
               >
-                <i>
-                  <svg viewBox="19 38 82 36" set:html={crown} />
-                </i>
+                <svg viewBox="0 0 100 100" aria-hidden="true">
+                  <circle class="rim" cx="50" cy="54" r="42" />
+                  <circle class="face" cx="50" cy="48" r="42" />
+                  <circle class="ring" cx="50" cy="48" r="30" fill="none" stroke-width="3" />
+                  <ellipse class="shine" cx="38" cy="31" rx="17" ry="8" />
+                  <g class="crown" transform="translate(50 48)">
+                    <g class="lit"><path d={CROWN} transform="translate(0 1.4)" /><rect x="-18" y="12.4" width="36" height="4" rx="2" /></g>
+                    <g class="cut"><path d={CROWN} transform="translate(0 -0.9)" /><rect x="-18" y="10.1" width="36" height="4" rx="2" /></g>
+                    <g class="inlay"><path d={CROWN} /><rect x="-18" y="11" width="36" height="4" rx="2" /></g>
+                  </g>
+                </svg>
               </div>
             );
           })
@@ -224,23 +239,30 @@ const who = (side: "b" | "w") => (side === "w" ? "Regicide" : KINGSROW_GAME.oppo
   .sq.last::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 3px var(--gold); }
   .sq.from::after { opacity: .45; }
   .pieces { position: absolute; inset: 0; pointer-events: none; }
+  .defs { position: absolute; width: 0; height: 0; }
   .p {
     position: absolute; left: 0; top: 0; width: 12.5%; height: 12.5%; display: grid; place-items: center;
     transform: translate(calc(var(--c) * 100%), calc(var(--r) * 100%));
     transition: transform .34s cubic-bezier(.3, .7, .3, 1), opacity .3s, scale .3s;
   }
   .still .p { transition: none; }
-  .p i {
-    width: 74%; height: 74%; border-radius: 50%; display: grid; place-items: center; position: relative;
-    box-shadow: 0 3px 0 rgb(0 0 0 / .35), 0 6px 10px -4px rgb(0 0 0 / .5);
-  }
-  .p i::before { content: ""; position: absolute; inset: 16%; border-radius: 50%; }
-  .p.w i { background: var(--man-white); }
-  .p.w i::before { box-shadow: inset 0 0 0 1.5px rgb(120 70 60 / .28); }
-  .p.b i { background: var(--man-black); box-shadow: 0 3px 0 rgb(0 0 0 / .45), 0 6px 10px -4px rgb(0 0 0 / .6), inset 0 0 0 1px rgb(255 255 255 / .1); }
-  .p.b i::before { box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .13); }
-  .p svg { width: 56%; height: auto; aspect-ratio: 82 / 36; position: relative; display: none; }
-  .p.k svg { display: block; }
+  .p svg { width: 80%; height: 80%; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .35)); }
+  .p.w .rim { fill: #b9ae98; }
+  .p.w .face { fill: #efe8da; }
+  .p.w .ring { stroke: #d9cfbb; }
+  .p.w .shine { fill: rgb(255 255 255 / .7); }
+  .p.w .lit { fill: rgb(255 255 255 / .9); }
+  .p.w .cut { fill: rgb(95 75 40 / .35); }
+  .p.w .inlay { fill: rgb(120 98 58 / .6); }
+  .p.b .rim { fill: #0d0d0d; }
+  .p.b .face { fill: #2b2b2b; }
+  .p.b .ring { stroke: #454545; }
+  .p.b .shine { fill: rgb(255 255 255 / .14); }
+  .p.b .lit { fill: rgb(255 255 255 / .22); }
+  .p.b .cut { fill: rgb(0 0 0 / .7); }
+  .p.b .inlay { fill: url(#crown-inlay-black); }
+  .p .crown { display: none; }
+  .p.k .crown { display: inline; }
   .p.gone { opacity: 0; scale: .5; }
 
   .verdict { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity .6s; }

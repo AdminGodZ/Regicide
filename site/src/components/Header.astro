@@ -11,29 +11,8 @@ import Logo from "./Logo.astro";
     <a href="/#inside" class="wide-only">How it works</a>
     <a href="/#download">Download</a>
     <a href={REPO}><Icon name="github" />GitHub</a>
-    <button class="theme" id="theme-switch" type="button" aria-label="Dark colours" aria-pressed="true">
-      <Icon name="moon" class="moon" /><Icon name="sun" class="sun" />
-    </button>
   </nav>
 </header>
-
-<script>
-  // The switch shows the scheme in use and flips it; the choice is remembered (Base.astro applies it on load).
-  const root = document.documentElement;
-  const button = document.getElementById("theme-switch")!;
-  const dark = () => (root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches);
-  const sync = () => button.setAttribute("aria-pressed", String(dark()));
-  sync();
-  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", sync);
-  button.addEventListener("click", () => {
-    const theme = dark() ? "light" : "dark";
-    root.dataset.theme = theme;
-    try {
-      localStorage.setItem("theme", theme);
-    } catch {}
-    sync();
-  });
-</script>
 
 <style>
   header {
@@ -45,13 +24,6 @@ import Logo from "./Logo.astro";
   nav { display: flex; flex-wrap: wrap; gap: 4px 26px; align-items: center; font-size: .98rem; }
   nav a { color: var(--hero-soft); text-decoration: none; display: inline-flex; align-items: center; gap: .45em; }
   nav a:hover { color: var(--hero-ink); }
-  .theme {
-    background: none; border: 1px solid var(--hero-rule); color: var(--hero-soft); width: 36px; height: 36px;
-    border-radius: 50%; display: grid; place-items: center; cursor: pointer;
-  }
-  .theme:hover { color: var(--hero-ink); }
-  /* The button names the current scheme; the icon shows it. */
-  .theme[aria-pressed="true"] :global(.sun), .theme[aria-pressed="false"] :global(.moon) { display: none; }
   @media (max-width: 560px) {
     .wide-only { display: none; }
     nav { gap: 4px 20px; }
