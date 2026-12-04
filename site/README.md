@@ -22,6 +22,7 @@ npm run test:e2e   # browser tests against the built site, desktop and phone
 | Logo and favicon | `assets/logo/regicide-logo-white.svg`, read at build time (`src/lib/repo.ts`) |
 | Number of book positions and avoided moves | The header of `src/weights/book.bin`, read at build time |
 | The game strips and the hero's game | `src/data/results.ts`, from the release-candidate validation records on the booklab branch |
+| Search speed | `src/data/speed.ts`, measured on the Windows box (Core Ultra 9 285K): re-measure when the search or the network changes |
 | Release state | `RELEASED` and `VERSION` in `src/lib/site.ts`: while `RELEASED` is false the downloads say "coming soon" |
 
 When version 1.0.0 is published, set `RELEASED` to true, and replace the results in `src/data/results.ts` with the

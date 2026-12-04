@@ -1,5 +1,6 @@
 ---
 import { bookStats } from "../lib/repo";
+import { millions, SPEED } from "../data/speed";
 import Icon from "./Icon.astro";
 
 const book = bookStats();
@@ -17,9 +18,10 @@ const avoid = book.avoid === 1 ? "a move that once lost a game" : `${book.avoid}
       <h3>A deep, selective search</h3>
       <p>
         Alpha-beta search that spends its time on the moves that matter: it extends forcing lines, trims hopeless ones,
-        sees repetitions and CheckerBoard's no-progress draw coming, and splits the work over every core you give it.
+        sees repetitions and CheckerBoard's no-progress draw coming, and splits the work over every core you give it:
+        {` ${millions(SPEED.allThreads)} positions a second on all ${SPEED.threads} threads of an ${SPEED.cpu}.`}
       </p>
-      <p class="fact">Plays to CheckerBoard's clock</p>
+      <p class="fact">{`${millions(SPEED.singleThread)} positions a second on one core`}</p>
     </article>
     <article class="tile">
       <Icon name="network" class="glyph" strokeWidth={1.4} />
