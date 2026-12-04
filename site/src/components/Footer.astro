@@ -1,0 +1,32 @@
+---
+import { AUTHOR_SITE, EVIDENCE, RELEASED, REPO, blob } from "../lib/site";
+import Logo from "./Logo.astro";
+---
+
+<footer class="court">
+  <div class="wrap">
+    <Logo class="mark" />
+    <p class="motto">The king is dead. Long live the engine.</p>
+    <div class="small">
+      <p>Regicide, made by <a href={AUTHOR_SITE}>AdminGod</a>. Free under the <a href={blob("LICENSE")}>MIT license</a>.</p>
+      <nav aria-label="Footer">
+        <a href={REPO}>Source</a>
+        {RELEASED && <a href={`${REPO}/releases`}>Releases</a>}
+        <a href={EVIDENCE}>Evidence</a>
+      </nav>
+    </div>
+  </div>
+</footer>
+
+<style>
+  footer { margin-top: clamp(96px, 12vw, 150px); text-align: center; padding: 72px 0 34px; }
+  footer :global(.mark) { width: 64px; height: 92px; margin: 0 auto; }
+  .motto { font: 600 clamp(1.8rem, 4vw, 2.6rem)/1.1 var(--display); margin: 22px 0 46px; text-wrap: balance; }
+  .small {
+    display: flex; flex-wrap: wrap; gap: 8px 26px; justify-content: space-between; border-top: 1px solid var(--hero-rule);
+    padding-top: 22px; font-size: .92rem; color: var(--hero-soft); text-align: left;
+  }
+  nav { display: flex; gap: 22px; }
+  nav a { color: var(--hero-soft); }
+  nav a:hover { color: var(--hero-ink); }
+</style>

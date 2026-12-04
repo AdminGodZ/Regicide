@@ -1,0 +1,89 @@
+---
+import { GAMES_PER_OPPONENT, OPENINGS, OPPONENTS, VALIDATION_COMMIT } from "../data/results";
+import { EVIDENCE, tree } from "../lib/site";
+
+const total = OPPONENTS.length * GAMES_PER_OPPONENT;
+const lost = OPPONENTS.reduce((n, o) => n + o.losses.length, 0);
+const words = ["None", "One", "Two", "Three"];
+const headline = `${total.toLocaleString("en")} games against the best. ${lost === 0 ? "Not one lost." : `${words[lost] ?? lost} lost.`}`;
+const names = OPPONENTS.map((o) => o.name);
+const list = `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+const games = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
+---
+
+<section class="wrap block" id="strength" aria-labelledby="strength-title">
+  <h2 id="strength-title">{headline}</h2>
+  <p class="lede">
+    Before release, Regicide played every one of the {OPENINGS} standard three-move openings from both sides against the
+    three strongest checkers programs we could run: {list}. At this level checkers is mostly a draw, so the question is
+    who slips. {lost === 0 ? "Regicide never did." : ""}
+  </p>
+
+  <div class="table">
+    {
+      OPPONENTS.map((o) => {
+        const draws = GAMES_PER_OPPONENT - o.wins.length - o.losses.length;
+        return (
+          <div class="row">
+            <p class="who">
+              <b>{o.name}</b>
+              <small>version {o.version}</small>
+            </p>
+            <div class="games" role="img" aria-label={`${o.name}: ${o.wins.length} won, ${draws} drawn, ${o.losses.length} lost`}>
+              {games(GAMES_PER_OPPONENT).map((g) =>
+                o.wins.includes(g) ? (
+                  <i class="w" title={`Game ${g}: Regicide won`} />
+                ) : o.losses.includes(g) ? (
+                  <i class="l" title={`Game ${g}: Regicide lost`} />
+                ) : (
+                  <i />
+                ),
+              )}
+            </div>
+            <p class="tally">
+              <span><b>{o.wins.length}</b>won</span>
+              <span><b>{draws}</b>drawn</span>
+              <span><b>{o.losses.length}</b>lost</span>
+            </p>
+          </div>
+        );
+      })
+    }
+  </div>
+  <p class="legend" aria-hidden="true">
+    <span><i></i>Draw</span><span><i class="w"></i>Regicide won</span>
+    <span>Each square is one game, in the order they were played.</span>
+  </p>
+  <p class="note">
+    Half a second per move on one thread, both sides with their opening books and endgame databases, CheckerBoard's rules
+    for draws and claims. Measured on the release candidate; <a href={tree("experiments/booklab/tests", VALIDATION_COMMIT)}
+    >every game is on GitHub</a>, and <a href={EVIDENCE}>the evidence sheet</a> explains what each result does and does
+    not show.
+  </p>
+</section>
+
+<style>
+  .block { padding-top: var(--section); }
+  .table { margin-top: 44px; border-top: 1px solid var(--rule); }
+  .row {
+    display: grid; grid-template-columns: 200px minmax(0, 520px) 1fr; gap: 14px 36px; align-items: center;
+    padding: 26px 0; border-bottom: 1px solid var(--rule);
+  }
+  .who b { display: block; font-weight: 600; font-size: 1.1rem; }
+  .who small { color: var(--ink-soft); font-size: .9rem; }
+  .games { display: grid; grid-template-columns: repeat(52, 1fr); gap: 2px; }
+  .games i { aspect-ratio: 1; background: var(--draw); border-radius: 1px; }
+  .games i.w { background: var(--win); box-shadow: 0 0 0 1px var(--win); }
+  .games i.l { background: var(--crown); }
+  .tally { display: flex; gap: 26px; font-variant-numeric: tabular-nums; }
+  .tally span { color: var(--ink-soft); font-size: .9rem; line-height: 1.3; }
+  .tally b { display: block; font: 600 2rem/1 var(--display); color: var(--ink); margin-bottom: 2px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 18px; font-size: .9rem; color: var(--ink-soft); }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .legend i { width: 10px; height: 10px; border-radius: 1px; background: var(--draw); }
+  .legend i.w { background: var(--win); }
+  .note { margin-top: 26px; color: var(--ink-soft); max-width: 70ch; font-size: .97rem; }
+  @media (max-width: 900px) {
+    .row { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
