@@ -1,0 +1,68 @@
+---
+import { bookStats } from "../lib/repo";
+import Icon from "./Icon.astro";
+
+const book = bookStats();
+// Rounded down to the thousand: the book grows between releases.
+const bookRound = `${(Math.floor(book.entries / 1000) * 1000).toLocaleString("en")}`;
+const avoid = book.avoid === 1 ? "a move that once lost a game" : `${book.avoid} moves that once lost games`;
+---
+
+<section class="wrap block" id="inside" aria-labelledby="inside-title">
+  <h2 id="inside-title">Four things it knows</h2>
+  <p class="lede">Each part is built and tested in-house, from the move generator to the endgame tables.</p>
+  <div class="patch">
+    <article class="tile dark">
+      <Icon name="tree" class="glyph" strokeWidth={1.4} />
+      <h3>A deep, selective search</h3>
+      <p>
+        Alpha-beta search that spends its time on the moves that matter: it extends forcing lines, trims hopeless ones,
+        sees repetitions and CheckerBoard's no-progress draw coming, and splits the work over every core you give it.
+      </p>
+      <p class="fact">Plays to CheckerBoard's clock</p>
+    </article>
+    <article class="tile">
+      <Icon name="network" class="glyph" strokeWidth={1.4} />
+      <h3>A neural network for judgement</h3>
+      <p>
+        An efficiently updated neural network (NNUE) scores each position, with fast vector code for x86 and ARM
+        processors. It learned from the games Regicide played against itself.
+      </p>
+      <p class="fact">Trained on millions of its own games</p>
+    </article>
+    <article class="tile">
+      <Icon name="database" class="glyph" strokeWidth={1.4} />
+      <h3>Every small ending, solved</h3>
+      <p>
+        Its own endgame database knows the result of every position with eight pieces or fewer, and a conversion search
+        plays a won ending out to the actual win instead of drifting into a draw.
+      </p>
+      <p class="fact">199 of 200 won 7-piece endings converted</p>
+    </article>
+    <article class="tile dark">
+      <Icon name="book" class="glyph" strokeWidth={1.4} />
+      <h3>An opening book that remembers losses</h3>
+      <p>
+        {`Analysed opening lines built into the engine, plus ${avoid}. Regicide never plays ${book.avoid === 1 ? "it" : "them"} again.`}
+      </p>
+      <p class="fact">Over {bookRound} book positions</p>
+    </article>
+  </div>
+</section>
+
+<style>
+  .block { padding-top: var(--section); }
+  .patch { display: grid; grid-template-columns: 1fr 1fr; margin-top: 40px; border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+  .tile { padding: clamp(24px, 4vw, 44px); min-height: 250px; display: flex; flex-direction: column; }
+  .tile.dark { background: var(--surface); }
+  .tile :global(.glyph) { width: 44px; height: 44px; margin-bottom: 22px; }
+  .tile p { color: var(--ink-soft); max-width: 44ch; }
+  .tile .fact { margin-top: auto; padding-top: 22px; font: 600 1.55rem/1.1 var(--display); color: var(--ink); }
+  /* One column on phones: keep the light and dark tiles alternating. */
+  @media (max-width: 640px) {
+    .patch { grid-template-columns: 1fr; }
+    .tile { min-height: 0; }
+    .tile:nth-child(3) { background: var(--surface); }
+    .tile:nth-child(4) { background: none; }
+  }
+</style>

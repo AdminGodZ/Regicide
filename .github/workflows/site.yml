@@ -1,0 +1,40 @@
+name: Website
+
+# The homepage (site/): typecheck, unit tests, build and browser tests. Vercel deploys it from master.
+on:
+  push:
+    branches: [master]
+    paths: [site/**, vercel.json, assets/logo/**, src/weights/book.bin, .github/workflows/site.yml]
+  pull_request:
+    paths: [site/**, vercel.json, assets/logo/**, src/weights/book.bin, .github/workflows/site.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  site:
+    name: Check, test and build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: site/.nvmrc
+          cache: npm
+          cache-dependency-path: site/package-lock.json
+      - run: npm ci --no-audit --no-fund
+      - run: npm run check
+      - run: npm test
+      - run: npm run build
+      - run: test -s dist/index.html && test -s dist/404.html && test -s dist/favicon.svg
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-results
+          path: site/test-results/
+          retention-days: 7

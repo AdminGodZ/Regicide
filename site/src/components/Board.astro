@@ -1,0 +1,274 @@
+---
+// The hero's board: replays Regicide's win over KingsRow move by move. Without script (or with reduced motion
+// before anyone presses play) it shows the final position, which is also what the server renders.
+import { KINGSROW_GAME } from "../data/results";
+import { replay, rowCol, squareAt } from "../lib/checkers";
+import { logoSvg } from "../lib/repo";
+import Icon from "./Icon.astro";
+
+const { positions, plies } = replay(KINGSROW_GAME.moves);
+const last = positions.length - 1;
+const final = positions[last];
+const finalPly = plies[plies.length - 1];
+const pieceAt = new Map(Object.entries(final).map(([sq, p]) => [p.id, { sq: Number(sq), king: p.king }]));
+const crown = logoSvg().crown;
+const moveNo = (ply: number) => Math.ceil(ply / 2);
+const who = (side: "b" | "w") => (side === "w" ? "Regicide" : KINGSROW_GAME.opponent);
+---
+
+<figure class="replay" data-replay>
+  <div class="frame">
+    <div class="board" role="img" aria-label={`Regicide, white, against ${KINGSROW_GAME.opponent}, black: the game replayed move by move`}>
+      {
+        Array.from({ length: 64 }, (_, i) => {
+          const sq = squareAt(Math.floor(i / 8), i % 8);
+          const lastMove = sq !== null && (sq === finalPly.path[0] || sq === finalPly.path.at(-1));
+          return sq === null ? (
+            <div class="sq" />
+          ) : (
+            <div class:list={["sq", "d", { last: lastMove, from: sq === finalPly.path[0] }]} data-square={sq}>
+              <span>{sq}</span>
+            </div>
+          );
+        })
+      }
+      <div class="pieces">
+        {
+          Array.from({ length: 24 }, (_, id) => {
+            const at = pieceAt.get(id);
+            const [r, c] = at ? rowCol(at.sq) : [0, 0];
+            return (
+              <div
+                class:list={["p", id < 12 ? "b" : "w", { k: at?.king, gone: !at }]}
+                data-piece={id}
+                style={`--r:${r};--c:${c}`}
+              >
+                <i>
+                  <svg viewBox="19 38 82 36" set:html={crown} />
+                </i>
+              </div>
+            );
+          })
+        }
+      </div>
+      <div class="verdict show" data-verdict>
+        <div>{KINGSROW_GAME.result}<small>after move {moveNo(last)}, with Regicide playing white</small></div>
+      </div>
+    </div>
+  </div>
+  <div class="hud">
+    <div class="ctrl">
+      <button type="button" data-act="first" aria-label="Back to the start"><Icon name="first" /></button>
+      <button type="button" data-act="prev" aria-label="Previous move"><Icon name="prev" /></button>
+      <button type="button" data-act="play" aria-label="Play"><Icon name="play" class="i-play" /><Icon name="pause" class="i-pause" /></button>
+      <button type="button" data-act="next" aria-label="Next move"><Icon name="next" /></button>
+    </div>
+    <p class="readout" data-readout>
+      {who(finalPly.side)} plays <b>{finalPly.text}</b> <span>(move {moveNo(last)})</span>
+    </p>
+  </div>
+  <div class="track"><div data-track style="width:100%"></div></div>
+  <figcaption>
+    The one game {KINGSROW_GAME.opponent} lost in the release-candidate validation: Regicide plays white, half a second a
+    move. Kings wear the crown.
+  </figcaption>
+</figure>
+
+<script>
+  import { KINGSROW_GAME } from "../data/results";
+  import { replay, rowCol } from "../lib/checkers";
+
+  const root = document.querySelector<HTMLElement>("[data-replay]")!;
+  const { positions, plies } = replay(KINGSROW_GAME.moves);
+  const end = plies.length;
+  const pieces = [...root.querySelectorAll<HTMLElement>("[data-piece]")];
+  const squares = new Map([...root.querySelectorAll<HTMLElement>("[data-square]")].map((e) => [Number(e.dataset.square), e]));
+  const readout = root.querySelector<HTMLElement>("[data-readout]")!;
+  const track = root.querySelector<HTMLElement>("[data-track]")!;
+  const verdict = root.querySelector<HTMLElement>("[data-verdict]")!;
+  const playButton = root.querySelector<HTMLElement>('[data-act="play"]')!;
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+  const STEP_MS = 1000;
+  const HOP_MS = 300;
+  const PAUSE_AT_END_MS = 4000;
+
+  let ply = end;
+  let playing = false;
+  let visible = true;
+  let timer: number | undefined;
+  let animating = 0; // pending timeouts of a multi-jump
+
+  const place = (e: HTMLElement, square: number) => {
+    const [r, c] = rowCol(square);
+    e.style.setProperty("--r", String(r));
+    e.style.setProperty("--c", String(c));
+  };
+  const who = (side: "b" | "w") => (side === "w" ? "Regicide" : KINGSROW_GAME.opponent);
+
+  function render(k: number) {
+    const seen = new Set<number>();
+    for (const [sq, p] of Object.entries(positions[k])) {
+      const e = pieces[p.id];
+      seen.add(p.id);
+      place(e, Number(sq));
+      e.classList.remove("gone");
+      e.classList.toggle("k", p.king);
+    }
+    pieces.forEach((e, id) => seen.has(id) || e.classList.add("gone"));
+    for (const e of squares.values()) e.classList.remove("last", "from");
+    const m = plies[k - 1];
+    if (m) {
+      squares.get(m.path[0])!.classList.add("last", "from");
+      squares.get(m.path[m.path.length - 1])!.classList.add("last");
+      readout.innerHTML = `${who(m.side)} plays <b>${m.text}</b> <span>(move ${Math.ceil(k / 2)})</span>`;
+    } else {
+      readout.textContent = "Start position";
+    }
+    track.style.width = `${(k / end) * 100}%`;
+    verdict.classList.toggle("show", k === end);
+  }
+
+  function go(k: number, animate: boolean) {
+    clearTimeout(animating);
+    k = Math.max(0, Math.min(end, k));
+    const m = plies[k - 1];
+    // A multi-jump forward walks the piece through each landing square before the captured pieces go.
+    if (animate && k === ply + 1 && m.path.length > 2 && !reducedMotion.matches) {
+      const e = pieces[positions[ply][m.path[0]].id];
+      const hops = m.path.slice(1, -1);
+      let i = 0;
+      const hop = () => {
+        if (i < hops.length) {
+          place(e, hops[i++]);
+          animating = window.setTimeout(hop, HOP_MS);
+        } else render(k);
+      };
+      ply = k;
+      hop();
+      return;
+    }
+    ply = k;
+    render(k);
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    if (!playing || !visible) return;
+    if (ply >= end) {
+      timer = window.setTimeout(() => {
+        go(0, false);
+        schedule();
+      }, PAUSE_AT_END_MS);
+    } else {
+      timer = window.setTimeout(() => {
+        go(ply + 1, true);
+        schedule();
+      }, STEP_MS);
+    }
+  }
+
+  function setPlaying(on: boolean) {
+    playing = on;
+    root.classList.toggle("playing", on);
+    playButton.setAttribute("aria-label", on ? "Pause" : "Play");
+    schedule();
+  }
+
+  root.addEventListener("click", (event) => {
+    const act = (event.target as Element).closest<HTMLElement>("[data-act]")?.dataset.act;
+    if (!act) return;
+    if (act === "play") {
+      if (!playing && ply >= end) go(0, false);
+      setPlaying(!playing);
+      return;
+    }
+    setPlaying(false);
+    if (act === "first") go(0, false);
+    if (act === "prev") go(ply - 1, false);
+    if (act === "next") go(ply + 1, true);
+  });
+
+  // Plays only while the board is on screen and the tab is open; picks up where it was.
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting && !document.hidden;
+    schedule();
+  }).observe(root);
+  document.addEventListener("visibilitychange", () => {
+    visible = !document.hidden;
+    schedule();
+  });
+
+  // With motion allowed, start from the first move: jump there without sliding every piece back.
+  if (!reducedMotion.matches) {
+    root.classList.add("still");
+    go(0, false);
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("still")));
+    setPlaying(true);
+  }
+</script>
+
+<style>
+  .replay { width: 100%; }
+  .frame {
+    padding: 10px; background: var(--frame); border-radius: 6px;
+    box-shadow: 0 30px 60px -30px rgb(0 0 0 / .7), inset 0 0 0 1px rgb(255 255 255 / .06);
+  }
+  .board { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); aspect-ratio: 1; border-radius: 2px; overflow: hidden; }
+  .sq { position: relative; background: var(--sq-light); }
+  .sq.d { background: var(--sq-dark); }
+  .sq.d span {
+    position: absolute; top: 4%; left: 7%; font-size: clamp(7px, 1.4vw, 10px); line-height: 1;
+    color: rgb(255 255 255 / .32); font-variant-numeric: tabular-nums;
+  }
+  .sq.last::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 3px var(--gold); }
+  .sq.from::after { opacity: .45; }
+  .pieces { position: absolute; inset: 0; pointer-events: none; }
+  .p {
+    position: absolute; left: 0; top: 0; width: 12.5%; height: 12.5%; display: grid; place-items: center;
+    transform: translate(calc(var(--c) * 100%), calc(var(--r) * 100%));
+    transition: transform .34s cubic-bezier(.3, .7, .3, 1), opacity .3s, scale .3s;
+  }
+  .still .p { transition: none; }
+  .p i {
+    width: 74%; height: 74%; border-radius: 50%; display: grid; place-items: center; position: relative;
+    box-shadow: 0 3px 0 rgb(0 0 0 / .35), 0 6px 10px -4px rgb(0 0 0 / .5);
+  }
+  .p i::before { content: ""; position: absolute; inset: 16%; border-radius: 50%; }
+  .p.w i { background: var(--man-white); }
+  .p.w i::before { box-shadow: inset 0 0 0 1.5px rgb(120 70 60 / .28); }
+  .p.b i { background: var(--man-black); box-shadow: 0 3px 0 rgb(0 0 0 / .45), 0 6px 10px -4px rgb(0 0 0 / .6), inset 0 0 0 1px rgb(255 255 255 / .1); }
+  .p.b i::before { box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .13); }
+  .p svg { width: 56%; height: auto; aspect-ratio: 82 / 36; position: relative; display: none; }
+  .p.k svg { display: block; }
+  .p.gone { opacity: 0; scale: .5; }
+
+  .verdict { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity .6s; }
+  .verdict div {
+    background: rgb(26 7 13 / .86); color: var(--hero-ink); padding: .5em 1em .6em; border-radius: 4px; text-align: center;
+    font: 600 clamp(1.6rem, 4vw, 2.3rem)/1.05 var(--display); box-shadow: 0 0 0 1px var(--gold);
+  }
+  .verdict small { display: block; font: 400 .9rem/1.4 var(--text); color: var(--hero-soft); margin-top: .35em; }
+  .verdict.show { opacity: 1; }
+
+  .hud { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+  .ctrl { display: flex; gap: 6px; }
+  .ctrl button {
+    width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--hero-rule); background: rgb(255 255 255 / .03);
+    color: var(--hero-ink); display: grid; place-items: center; cursor: pointer;
+  }
+  .ctrl button:hover { background: rgb(255 255 255 / .09); }
+  .ctrl :global(.i-pause), .playing .ctrl :global(.i-play) { display: none; }
+  .playing .ctrl :global(.i-pause) { display: block; }
+  .readout { text-align: right; font-size: .95rem; color: var(--hero-soft); font-variant-numeric: tabular-nums; }
+  .readout :global(b) { color: var(--hero-ink); font-weight: 600; }
+  .track { height: 2px; background: var(--hero-rule); margin-top: 14px; border-radius: 2px; overflow: hidden; }
+  .track div { height: 100%; background: var(--gold); transition: width .3s; }
+  figcaption { margin-top: 14px; font-size: .92rem; color: var(--hero-soft); max-width: 52ch; }
+  @media (max-width: 420px) {
+    .readout :global(span) { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .p, .track div, .verdict { transition: none; }
+  }
+</style>

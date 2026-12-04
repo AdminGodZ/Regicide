@@ -13,6 +13,10 @@
 </p>
 
 <p align="center">
+  <a href="https://regicide.admingod.ch">regicide.admingod.ch</a>
+</p>
+
+<p align="center">
   <img alt="C++26" src="https://img.shields.io/badge/C%2B%2B-26-000000?style=for-the-badge&logo=cplusplus&logoColor=white">
   <img alt="CMake + Ninja" src="https://img.shields.io/badge/CMake-Ninja-000000?style=for-the-badge&logo=cmake&logoColor=white">
   <img alt="NNUE" src="https://img.shields.io/badge/eval-NNUE-000000?style=for-the-badge">
@@ -226,8 +230,13 @@ Measured results and what they support are collected in [docs/EVIDENCE.md](docs/
 | `tools/bookgen.cpp` | Opening book generator (best-first drop-out expansion) |
 | `tools/lossprobe.cpp` | Lost-game analysis: blames the losing move, writes an avoid list |
 | `assets/logo/` | The Regicide logo as SVG, for light and dark backgrounds |
+| `site/` | The homepage, [regicide.admingod.ch](https://regicide.admingod.ch): Astro, deployed by Vercel from master (see [site/README.md](site/README.md)) |
 
 Square indices are 0..31 with 0 = a1; PDN numbering (1 = b8, 32 = g1) is used for all I/O.
+
+## License
+
+Regicide is free software under the [MIT license](LICENSE).
 
 ---
 
