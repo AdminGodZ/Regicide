@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/logo/regicide-logo-white.svg">
     <source media="(prefers-color-scheme: light)" srcset="assets/logo/regicide-logo-black.svg">
-    <img src="assets/logo/regicide-logo-black.svg" alt="Regicide: a crowned, bearded king behind a checkers piece" width="240">
+    <img src="assets/logo/regicide-logo-black.svg" alt="Regicide: a dagger with a crown for a crossguard and a checkers piece for a pommel" width="150">
   </picture>
 </p>
 
@@ -225,7 +225,7 @@ Measured results and what they support are collected in [docs/EVIDENCE.md](docs/
 | `src/book.*` | Opening book and avoid list (RGBK), embedded from `src/weights/book.bin` |
 | `tools/bookgen.cpp` | Opening book generator (best-first drop-out expansion) |
 | `tools/lossprobe.cpp` | Lost-game analysis: blames the losing move, writes an avoid list |
-| `assets/logo/` | The Regicide logo as SVG, black and white |
+| `assets/logo/` | The Regicide logo as SVG, for light and dark backgrounds |
 
 Square indices are 0..31 with 0 = a1; PDN numbering (1 = b8, 32 = g1) is used for all I/O.
 
@@ -234,7 +234,7 @@ Square indices are 0..31 with 0 = a1; PDN numbering (1 = b8, 32 = g1) is used fo
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/logo/regicide-logo-white.svg">
-    <img src="assets/logo/regicide-logo-black.svg" alt="" width="48">
+    <img src="assets/logo/regicide-logo-black.svg" alt="" width="40">
   </picture>
   <br>
   <sub><i>The king is dead. Long live the engine.</i></sub>
