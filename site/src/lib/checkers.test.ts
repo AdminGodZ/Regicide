@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { KINGSROW_GAME } from "../data/results";
+import { OPPONENTS } from "../data/results";
+import { WINS } from "../data/wins";
 import { play, replay, rowCol, squareAt, startPosition } from "./checkers";
 
 describe("squares", () => {
@@ -38,7 +39,7 @@ describe("moves", () => {
 });
 
 describe("the homepage game", () => {
-  const { positions, plies } = replay(KINGSROW_GAME.moves);
+  const { positions, plies } = replay(WINS[0].moves.split(" "));
   const final = positions[positions.length - 1];
   const count = (side: "b" | "w") => Object.values(final).filter((p) => p.side === side);
 
@@ -61,5 +62,17 @@ describe("the homepage game", () => {
       const ids = Object.values(p).map((x) => x.id);
       expect(new Set(ids).size).toBe(ids.length);
     }
+  });
+});
+
+describe("the hero board's wins", () => {
+  it("are exactly the wins the game strips show", () => {
+    const fromStrips = OPPONENTS.flatMap((o) => o.wins.map((game) => `${o.name} ${game}`));
+    expect(WINS.map((w) => `${w.opponent} ${w.game}`).sort()).toEqual(fromStrips.sort());
+  });
+
+  it.each(WINS.map((w) => [`${w.opponent} game ${w.game}`, w] as const))("%s replays legally", (_, win) => {
+    const moves = win.moves.split(" ");
+    expect(replay(moves).plies).toHaveLength(moves.length);
   });
 });

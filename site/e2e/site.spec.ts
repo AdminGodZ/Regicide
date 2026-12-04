@@ -30,17 +30,23 @@ test("the page fits the screen without sideways scrolling", async ({ page }) => 
 test("the replay plays by itself and can be stepped through", async ({ page }) => {
   await page.goto("/");
   const readout = page.locator("[data-readout]");
-  await expect(readout).toHaveText(/KingsRow plays 9-13|Regicide plays 23-18/, { timeout: 4000 });
+  await expect(readout).toHaveText(/Win 1 of 24|KingsRow plays 9-13|Regicide plays 23-18/, { timeout: 4000 });
   await page.getByRole("button", { name: "Pause" }).click();
   await page.getByRole("button", { name: "Back to the start" }).click();
-  await expect(readout).toHaveText("Start position");
+  await expect(readout).toHaveText(/^Win 1 of 24/);
   await expect(page.locator('[data-piece]:not(.gone)')).toHaveCount(24);
   await page.getByRole("button", { name: "Next move" }).click();
   await expect(readout).toHaveText("KingsRow plays 9-13 (move 1)");
   await expect(page.locator('[data-square="13"]')).toHaveClass(/last/);
   await page.getByRole("button", { name: "Previous move" }).click();
-  await expect(readout).toHaveText("Start position");
+  await expect(readout).toHaveText(/^Win 1 of 24/);
   await expect(page.getByRole("button", { name: "Play" })).toBeVisible();
+  // Stepping back from a game's start shows the previous win's end; stepping on from there wraps to the first.
+  await page.getByRole("button", { name: "Previous move" }).click();
+  await expect(page.locator("[data-verdict]")).toHaveClass(/show/);
+  await expect(page.locator("[data-verdict-note]")).toHaveText(/^Win 24 of 24/);
+  await page.getByRole("button", { name: "Next move" }).click();
+  await expect(readout).toHaveText(/^Win 1 of 24/);
 });
 
 test("with reduced motion the board shows the final position and stays still", async ({ browser }) => {
