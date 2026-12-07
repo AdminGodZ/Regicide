@@ -43,6 +43,13 @@ if(REGICIDE_STATIC_RUNTIME AND NOT MSVC)
     if(EXISTS "${llvm_lib}/libc++.a" AND EXISTS "${llvm_lib}/libc++abi.a")
       add_link_options(-nostdlib++)
       link_libraries("${llvm_lib}/libc++.a" "${llvm_lib}/libc++abi.a")
+      # A static libc++abi aborts when typed operator new (TMO, on by default in recent clang on Apple) runs in a
+      # static initializer before libc++'s own; ours allocate at static init, so use the plain operator new.
+      include(CheckCXXCompilerFlag)
+      check_cxx_compiler_flag(-fno-typed-cxx-new-delete regicide_has_no_tmo)
+      if(regicide_has_no_tmo)
+        add_compile_options(-fno-typed-cxx-new-delete)
+      endif()
     else()
       message(WARNING "REGICIDE_STATIC_RUNTIME: no libc++.a/libc++abi.a in ${llvm_lib}; the system libc++ is used")
     endif()
