@@ -15,6 +15,7 @@
 #include "movegen.hpp"
 #include "position.hpp"
 #include "search.hpp"
+#include "version.hpp"
 
 #if defined(_WIN32)
 #include <windows.h>
@@ -278,8 +279,8 @@ CB_EXPORT int WINAPI enginecommand(const char* command, char reply[1024]) try {
         return ret;
     };
 
-    if (cmd == "name") return answer("Regicide 0.2", 1);
-    if (cmd == "about") return answer("Regicide 0.2\nAn English checkers engine.", 1);
+    if (cmd == "name") return answer(regicide::ENGINE_NAME, 1);
+    if (cmd == "about") return answer(std::string(regicide::ENGINE_NAME) + "\nAn English checkers engine.", 1);
     if (cmd == "help") return answer("", 0);
     if (cmd == "get") {
         if (p1 == "protocolversion") return answer("2", 1);

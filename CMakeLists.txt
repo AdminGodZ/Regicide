@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 3.30)
-project(Regicide VERSION 0.1.0 LANGUAGES CXX)
+# The release version: the engine's name and about text, and the release workflow's file names, come from here.
+project(Regicide VERSION 1.0.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 26)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -60,10 +61,12 @@ endif()
 
 add_executable(regicide src/main.cpp)
 target_link_libraries(regicide PRIVATE regicide_core)
+target_compile_definitions(regicide PRIVATE REGICIDE_VERSION="${PROJECT_VERSION}")
 
 # CheckerBoard engine (getmove / enginecommand), also used by the match runner.
 add_library(regicide_cb SHARED src/cb_api.cpp)
 target_link_libraries(regicide_cb PRIVATE regicide_core)
+target_compile_definitions(regicide_cb PRIVATE REGICIDE_VERSION="${PROJECT_VERSION}")
 set_target_properties(regicide_cb PROPERTIES CXX_VISIBILITY_PRESET hidden POSITION_INDEPENDENT_CODE ON)
 set_target_properties(regicide_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 

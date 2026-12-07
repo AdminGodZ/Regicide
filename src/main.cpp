@@ -15,6 +15,7 @@
 #include "perft.hpp"
 #include "position.hpp"
 #include "search.hpp"
+#include "version.hpp"
 
 using namespace regicide;
 
@@ -124,7 +125,7 @@ int main(int argc, char** argv) {
     if (argc > 2 && std::string(argv[1]) == "nnuebench")
         return nnue_bench(argv[2], argc > 3 ? argv[3] : "", argc > 4 ? std::atol(argv[4]) : 1024);
 
-    std::cout << "Regicide 0.2 (type 'help')" << std::endl;
+    std::cout << ENGINE_NAME << " (type 'help')" << std::endl;
 
     std::string line;
     while (std::getline(std::cin, line)) {
