@@ -1,0 +1,149 @@
+name: Release files
+
+# Builds the downloadable files of a release on Windows and Linux for a portable target CPU, runs the tests,
+# checks the bench signature (REGICIDE_BENCH_SIGNATURE in CMakeLists.txt) and the files' runtime dependencies, and
+# uploads them as one workflow artifact, regicide-<version>, with SHA256SUMS.txt. It does not create a GitHub
+# release: the files are validated and published by hand. The version comes from CMakeLists.txt (project VERSION);
+# a tag v<version> must match it.
+#
+# macOS is built by hand on an Apple silicon Mac, because GitHub's macOS runners were often unavailable and a statically
+# linked Homebrew libc++ aborts at start-up (typed operator new). Apple's clang and the system libc++:
+#   cmake -S . -B build-macos -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=/usr/bin/clang++ \
+#     -DREGICIDE_ARCH=apple-m1 -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0
+#   cmake --build build-macos && ctest --test-dir build-macos
+#   packaging/check_program.sh macos-arm64 build-macos bin/program-macos-arm64
+# then put this workflow's program-* artifacts into bin/ beside it and run packaging/package.sh bin dist.
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+  # Pull requests that change how the files are built: the same jobs, so the workflow is tested before it ships.
+  pull_request:
+    paths: [.github/workflows/release.yml, packaging/**, cmake/**, CMakeLists.txt, src/version.hpp]
+
+permissions:
+  contents: read
+
+env:
+  # Windows: llvm-mingw (UCRT), the toolchain of the CheckerBoard DLLs used in the validation matches.
+  LLVM_MINGW: '20261104'
+  LLVM_MINGW_SHA256: 552191b5754c49a5a20723276a6fc56541ea1922c4c50b7b669022333fc1b40f
+  NINJA_WIN: v1.13.2
+  NINJA_WIN_SHA256: 07fc8261b42b20e71d1720b39068c2e14ffcee6396b76fb7a795fb460b78dc65
+  # Linux: clang from apt.llvm.org. macOS: Homebrew's llvm (current release).
+  LLVM_APT: '22'
+
+jobs:
+  version:
+    name: Version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: |
+          v=$(sed -n 's/^project(Regicide VERSION \([0-9][0-9.]*\).*/\1/p' CMakeLists.txt)
+          test -n "$v"
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$v" ]; then
+            echo "::error::tag $GITHUB_REF_NAME does not match the version $v in CMakeLists.txt"
+            exit 1
+          fi
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          echo "Regicide $v" >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    name: Build ${{ matrix.platform }}
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { platform: windows-x64, os: windows-latest, arch: x86-64-v3 }
+          - { platform: linux-x64, os: ubuntu-latest, arch: x86-64-v3 }
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compiler (Windows, llvm-mingw)
+        if: runner.os == 'Windows'
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -sSfL -o llvm-mingw.zip \
+            "https://github.com/mstorsjo/llvm-mingw/releases/download/$LLVM_MINGW/llvm-mingw-$LLVM_MINGW-ucrt-x86_64.zip"
+          echo "$LLVM_MINGW_SHA256 *llvm-mingw.zip" | sha256sum -c -
+          unzip -q llvm-mingw.zip
+          curl -sSfL -o ninja.zip "https://github.com/ninja-build/ninja/releases/download/$NINJA_WIN/ninja-win.zip"
+          echo "$NINJA_WIN_SHA256 *ninja.zip" | sha256sum -c -
+          mkdir -p ninja && unzip -q ninja.zip -d ninja
+          bin=$(cygpath -m "$RUNNER_TEMP/llvm-mingw-$LLVM_MINGW-ucrt-x86_64/bin")
+          echo "$bin" >> "$GITHUB_PATH"
+          cygpath -m "$RUNNER_TEMP/ninja" >> "$GITHUB_PATH"
+          echo "CXX=$bin/clang++.exe" >> "$GITHUB_ENV"
+
+      - name: Compiler (Linux, apt.llvm.org)
+        if: runner.os == 'Linux'
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/llvm.sh" https://apt.llvm.org/llvm.sh
+          sudo bash "$RUNNER_TEMP/llvm.sh" "$LLVM_APT"
+          sudo apt-get install -y ninja-build
+          echo "CXX=/usr/lib/llvm-$LLVM_APT/bin/clang++" >> "$GITHUB_ENV"
+
+      - name: Compiler (macOS, Homebrew llvm)
+        if: runner.os == 'macOS'
+        env:
+          HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: 1
+        run: |
+          brew install llvm ninja
+          echo "CXX=$(brew --prefix llvm)/bin/clang++" >> "$GITHUB_ENV"
+
+      - name: Configure
+        run: |
+          "$CXX" --version
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER="$CXX" \
+            -DREGICIDE_ARCH=${{ matrix.arch }} -DREGICIDE_STATIC_RUNTIME=ON
+
+      - name: Build
+        run: cmake --build build
+
+      - name: Test
+        run: ctest --test-dir build --output-on-failure --timeout 1800 -E '^bench_signature$'
+
+      - name: Bench (node count must equal REGICIDE_BENCH_SIGNATURE in CMakeLists.txt)
+        run: ctest --test-dir build --output-on-failure --timeout 600 -V -R '^bench_signature$'
+
+      - name: Check the programs
+        run: bash packaging/check_program.sh ${{ matrix.platform }} build program
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: program-${{ matrix.platform }}
+          path: program/
+          if-no-files-found: error
+          retention-days: 7
+
+  package:
+    name: Package
+    needs: [version, build]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: program-*
+          path: bin
+      - name: Archives and SHA256SUMS.txt
+        run: |
+          bash packaging/package.sh bin dist
+          ls -l dist
+          { echo '```'; cat dist/SHA256SUMS.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: regicide-${{ needs.version.outputs.version }}
+          path: dist/
+          if-no-files-found: error
+          compression-level: 0

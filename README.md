@@ -57,7 +57,7 @@
     </td>
     <td width="50%" valign="top">
       <h3>♝ Opening book</h3>
-      34,296 entries, embedded at build time, plus an avoid list of moves that lost games: found by
+      88,344 entries, embedded at build time, plus an avoid list of moves that lost games: found by
       <code>lossprobe</code>, never played again.
     </td>
   </tr>
@@ -71,6 +71,12 @@ cmake --build build
 ctest --test-dir build            # unit and regression tests
 ./build/regicide
 ```
+
+A build for other computers needs a fixed target CPU instead of `-march=native`: `-DREGICIDE_ARCH=x86-64-v3`
+(AVX2) or `-DREGICIDE_ARCH=apple-m1`, and `-DREGICIDE_STATIC_RUNTIME=ON` to link the C++ runtime in. The release
+files for Windows (the CheckerBoard DLL and the terminal program) and Linux are built this way by
+[`.github/workflows/release.yml`](.github/workflows/release.yml); the macOS program is built by hand with Apple's
+clang, as that file describes. The version is `project(... VERSION ...)` in `CMakeLists.txt`.
 
 ## Commands
 
@@ -138,9 +144,9 @@ See `Engine::go` and `Worker::search` in `src/search.cpp`, and
 ## Opening book and avoid list
 
 The book file `src/weights/book.bin` (RGBK) is embedded at build time. The checked-in file is the current opening
-book, **34,296 entries and 6 avoid entries** (548,848 bytes); an empty file builds an engine without a book. At run
-time the book is switched off with `set book off` in the CLI or the engine command `set book 0` in CheckerBoard and
-the match runner.
+book, r11f, **88,344 entries and 5 avoid entries** (1,413,600 bytes); an empty file builds an engine without a
+book. At run time the book is switched off with `set book off` in the CLI or the engine command `set book 0` in
+CheckerBoard and the match runner.
 
 The book file can also carry an **avoid list**: (position, move) pairs the engine never plays at the root, unless
 every legal move is on it. Book probes never return an avoided move either; positions decided by the endgame
@@ -198,7 +204,8 @@ build/avoid_test | head -1            # "built-in book: N entries, M avoid entri
 ```
 
 The bench signature (`regicide bench`) changes when book moves cover bench positions; an avoid-only file leaves it
-unchanged unless a bench position is on the list.
+unchanged unless a bench position is on the list. The expected signature is `REGICIDE_BENCH_SIGNATURE` in
+`CMakeLists.txt`, checked by the ctest entry `bench_signature`; update it in the same commit.
 
 ## Benchmarking
 

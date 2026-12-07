@@ -1,5 +1,6 @@
 cmake_minimum_required(VERSION 3.30)
-project(Regicide VERSION 0.1.0 LANGUAGES CXX)
+# The release version: the engine's name and about text, and the release workflow's file names, come from here.
+project(Regicide VERSION 1.0.0 LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 26)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -12,6 +13,36 @@ endif()
 
 option(REGICIDE_NATIVE "Optimize for the host CPU (-march=native)" ON)
 option(REGICIDE_LTO "Enable link-time optimization in Release builds" ON)
+# Files for other people's computers need a fixed target CPU instead of the build machine's. The release builds use
+# x86-64-v3 (AVX2, the NNUE fast path; AVX-VNNI is not used) and apple-m1 (NEON with dot product). Set, it replaces
+# REGICIDE_NATIVE in every build type: -march=<value> on x86-64, -mcpu=<value> on Arm.
+set(REGICIDE_ARCH "" CACHE STRING "Target CPU, e.g. x86-64-v3 or apple-m1 (empty: REGICIDE_NATIVE decides)")
+# Release files carry their C++ runtime, so they run without a compiler's runtime libraries installed: -static on
+# Windows (MinGW; the programs then import only system DLLs) and -static-libstdc++ -static-libgcc on Linux. macOS
+# needs nothing: its libc++ is part of the system.
+option(REGICIDE_STATIC_RUNTIME "Link the C++ runtime statically (release files)" OFF)
+
+set(REGICIDE_ARCH_FLAGS "")
+if(REGICIDE_ARCH)
+  if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(arm64|aarch64|ARM64)$" OR CMAKE_OSX_ARCHITECTURES STREQUAL "arm64")
+    set(REGICIDE_ARCH_FLAGS -mcpu=${REGICIDE_ARCH})
+  else()
+    set(REGICIDE_ARCH_FLAGS -march=${REGICIDE_ARCH})
+  endif()
+elseif(REGICIDE_NATIVE)
+  set(REGICIDE_ARCH_FLAGS $<$<CONFIG:Release>:-march=native>)
+endif()
+
+if(REGICIDE_STATIC_RUNTIME AND NOT MSVC)
+  if(WIN32)
+    add_link_options(-static)
+  elseif(APPLE)
+    # macOS: nothing to do. Release builds use Apple's clang and the system libc++ (a static Homebrew libc++ aborts
+    # at start-up with typed operator new); see .github/workflows/release.yml.
+  else()
+    add_link_options(-static-libstdc++ -static-libgcc)
+  endif()
+endif()
 
 add_library(regicide_core STATIC
   src/position.cpp
@@ -44,12 +75,10 @@ set_source_files_properties(src/book.cpp PROPERTIES COMPILE_OPTIONS "-Wno-c23-ex
 if(MSVC)
   target_compile_options(regicide_core PUBLIC /W4)
 else()
-  target_compile_options(regicide_core PUBLIC -Wall -Wextra -Wpedantic)
-  if(REGICIDE_NATIVE)
-    target_compile_options(regicide_core PUBLIC $<$<CONFIG:Release>:-march=native>)
-  endif()
+  target_compile_options(regicide_core PUBLIC -Wall -Wextra -Wpedantic ${REGICIDE_ARCH_FLAGS})
 endif()
 
+set(ipo_ok NO)
 if(REGICIDE_LTO)
   include(CheckIPOSupported)
   check_ipo_supported(RESULT ipo_ok OUTPUT ipo_msg)
@@ -57,17 +86,28 @@ if(REGICIDE_LTO)
     set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE ON)
   endif()
 endif()
+message(STATUS "Regicide ${PROJECT_VERSION}: target CPU flags '${REGICIDE_ARCH_FLAGS}', LTO ${ipo_ok}, "
+               "static runtime ${REGICIDE_STATIC_RUNTIME}")
 
 add_executable(regicide src/main.cpp)
 target_link_libraries(regicide PRIVATE regicide_core)
+target_compile_definitions(regicide PRIVATE REGICIDE_VERSION="${PROJECT_VERSION}")
 
 # CheckerBoard engine (getmove / enginecommand), also used by the match runner.
 add_library(regicide_cb SHARED src/cb_api.cpp)
 target_link_libraries(regicide_cb PRIVATE regicide_core)
+target_compile_definitions(regicide_cb PRIVATE REGICIDE_VERSION="${PROJECT_VERSION}")
 set_target_properties(regicide_cb PROPERTIES CXX_VISIBILITY_PRESET hidden POSITION_INDEPENDENT_CODE ON)
 set_target_properties(regicide_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 enable_testing()
+# Node count of `regicide bench` (17 positions, depth 16, built-in book and net, no endgame database). It changes with the
+# search, the evaluation, the net or book moves on bench positions; update it in the same commit. Every build, native
+# or portable, on every platform must give this number; the release workflow checks it through this test.
+set(REGICIDE_BENCH_SIGNATURE 7833556)
+add_test(NAME bench_signature COMMAND ${CMAKE_COMMAND} -DREGICIDE=$<TARGET_FILE:regicide>
+         -DEXPECTED=${REGICIDE_BENCH_SIGNATURE} -P ${CMAKE_SOURCE_DIR}/cmake/check_bench.cmake)
+
 add_executable(perft_test tests/perft_test.cpp)
 target_link_libraries(perft_test PRIVATE regicide_core)
 add_test(NAME perft COMMAND perft_test)
@@ -160,9 +200,7 @@ add_library(regicide_egdb STATIC
 target_include_directories(regicide_egdb PUBLIC src)
 if(NOT MSVC)
   target_compile_options(regicide_egdb PRIVATE -Wall -Wextra -Wpedantic $<$<CONFIG:Release>:-O3>)
-  if(REGICIDE_NATIVE)
-    target_compile_options(regicide_egdb PUBLIC $<$<CONFIG:Release>:-march=native>)
-  endif()
+  target_compile_options(regicide_egdb PUBLIC ${REGICIDE_ARCH_FLAGS})
 endif()
 
 add_executable(egdb_gen tools/egdb_gen.cpp)
