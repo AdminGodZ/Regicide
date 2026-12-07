@@ -18,8 +18,8 @@ option(REGICIDE_LTO "Enable link-time optimization in Release builds" ON)
 # REGICIDE_NATIVE in every build type: -march=<value> on x86-64, -mcpu=<value> on Arm.
 set(REGICIDE_ARCH "" CACHE STRING "Target CPU, e.g. x86-64-v3 or apple-m1 (empty: REGICIDE_NATIVE decides)")
 # Release files carry their C++ runtime, so they run without a compiler's runtime libraries installed: -static on
-# Windows (MinGW; the programs then import only system DLLs), -static-libstdc++ -static-libgcc on Linux, and the
-# compiler's own libc++.a on macOS (Homebrew LLVM; the program then needs only the system's libSystem).
+# Windows (MinGW; the programs then import only system DLLs) and -static-libstdc++ -static-libgcc on Linux. macOS
+# needs nothing: its libc++ is part of the system.
 option(REGICIDE_STATIC_RUNTIME "Link the C++ runtime statically (release files)" OFF)
 
 set(REGICIDE_ARCH_FLAGS "")
@@ -37,22 +37,8 @@ if(REGICIDE_STATIC_RUNTIME AND NOT MSVC)
   if(WIN32)
     add_link_options(-static)
   elseif(APPLE)
-    # Homebrew's clang links the system libc++ by default, which may lack symbols its newer headers use.
-    get_filename_component(llvm_bin "${CMAKE_CXX_COMPILER}" DIRECTORY)
-    get_filename_component(llvm_lib "${llvm_bin}/../lib/c++" ABSOLUTE)
-    if(EXISTS "${llvm_lib}/libc++.a" AND EXISTS "${llvm_lib}/libc++abi.a")
-      add_link_options(-nostdlib++)
-      link_libraries("${llvm_lib}/libc++.a" "${llvm_lib}/libc++abi.a")
-      # A static libc++abi aborts when typed operator new (TMO, on by default in recent clang on Apple) runs in a
-      # static initializer before libc++'s own; ours allocate at static init, so use the plain operator new.
-      include(CheckCXXCompilerFlag)
-      check_cxx_compiler_flag(-fno-typed-cxx-new-delete regicide_has_no_tmo)
-      if(regicide_has_no_tmo)
-        add_compile_options(-fno-typed-cxx-new-delete)
-      endif()
-    else()
-      message(WARNING "REGICIDE_STATIC_RUNTIME: no libc++.a/libc++abi.a in ${llvm_lib}; the system libc++ is used")
-    endif()
+    # macOS: nothing to do. Release builds use Apple's clang and the system libc++ (a static Homebrew libc++ aborts
+    # at start-up with typed operator new); see .github/workflows/release.yml.
   else()
     add_link_options(-static-libstdc++ -static-libgcc)
   endif()

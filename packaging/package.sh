@@ -2,7 +2,7 @@
 # Packs the release files from the built programs: the last job of .github/workflows/release.yml, also run by hand.
 #   packaging/package.sh BIN_DIR OUT_DIR
 # BIN_DIR holds the build jobs' artifacts: program-windows-x64/{regicide.exe,libregicide_cb.dll},
-# program-linux-x64/{regicide,MIN_OS.txt} and program-macos-arm64/{regicide,MIN_OS.txt}; MIN_OS.txt names the oldest
+# program-linux-x64/{regicide,MIN_OS.txt} and, when built, program-macos-arm64/{regicide,MIN_OS.txt}; MIN_OS.txt names the oldest
 # system the program runs on ("glibc 2.38", "macOS 15.0"), as the build job read it from the program. OUT_DIR receives
 #   regicide-<version>-windows-checkerboard.zip  Regicide64.dll, LICENSE.txt, README.txt
 #   regicide-<version>-windows-x64.zip           regicide.exe, LICENSE.txt, README.txt
@@ -54,8 +54,22 @@ with zipfile.ZipFile(out, 'w') as z:
                 z.writestr(info, data.read(), compresslevel=9)
 PY
     else
-        tar -C "$STAGE" --sort=name --owner=0 --group=0 --numeric-owner --mtime="@$EPOCH" -cf - "$1" \
-            | gzip -n -9 > "$OUT/$1.tar.gz"
+        # Python's tarfile rather than GNU tar's --sort/--mtime, so this also runs on a Mac (bsdtar).
+        python3 - "$STAGE" "$1" "$OUT/$1.tar.gz" "$EPOCH" <<'PY'
+import gzip, os, sys, tarfile
+stage, name, out, epoch = sys.argv[1], sys.argv[2], sys.argv[3], int(sys.argv[4])
+def norm(t):
+    t.uid = t.gid = 0; t.uname = t.gname = ""; t.mtime = epoch
+    return t
+with open(out, 'wb') as raw, gzip.GzipFile(fileobj=raw, mode='wb', compresslevel=9, mtime=0, filename='') as gz, \
+        tarfile.open(fileobj=gz, mode='w', format=tarfile.GNU_FORMAT) as tar:
+    for root, dirs, files in os.walk(os.path.join(stage, name)):
+        dirs.sort()
+        tar.add(root, arcname=os.path.relpath(root, stage), recursive=False, filter=norm)
+        for f in sorted(files):
+            path = os.path.join(root, f)
+            tar.add(path, arcname=os.path.relpath(path, stage), filter=norm)
+PY
     fi
     echo "$OUT/$1.$2"
 }
@@ -95,9 +109,10 @@ $X86_REQ" "" \
     > "$STAGE/$N/README.txt"
 pack "$N" tar.gz
 
-# Terminal program, macOS
+# Terminal program, macOS: built by hand on a Mac (see .github/workflows/release.yml), so it may be missing here.
 N=regicide-$V-macos-arm64
-need "$BIN/program-macos-arm64/regicide"; need "$BIN/program-macos-arm64/MIN_OS.txt"
+if [ -s "$BIN/program-macos-arm64/regicide" ]; then
+need "$BIN/program-macos-arm64/MIN_OS.txt"
 mkdir -p "$STAGE/$N"
 install -m 755 "$BIN/program-macos-arm64/regicide" "$STAGE/$N/regicide"
 install -m 644 "$ROOT/LICENSE" "$STAGE/$N/LICENSE"
@@ -111,7 +126,9 @@ The program is not signed by Apple, so macOS refuses to open it the first time. 
 or under System Settings, Privacy & Security, \"Open Anyway\".
 " > "$STAGE/$N/README.txt"
 pack "$N" tar.gz
+else
+    echo "no program-macos-arm64 in $BIN: no macOS archive"
+fi
 
-(cd "$OUT" && sha256sum regicide-"$V"-windows-checkerboard.zip regicide-"$V"-windows-x64.zip \
-    regicide-"$V"-linux-x64.tar.gz regicide-"$V"-macos-arm64.tar.gz > SHA256SUMS.txt)
+(cd "$OUT" && sha256sum regicide-"$V"-*.zip regicide-"$V"-*.tar.gz > SHA256SUMS.txt)
 cat "$OUT/SHA256SUMS.txt"

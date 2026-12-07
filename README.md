@@ -74,9 +74,9 @@ ctest --test-dir build            # unit and regression tests
 
 A build for other computers needs a fixed target CPU instead of `-march=native`: `-DREGICIDE_ARCH=x86-64-v3`
 (AVX2) or `-DREGICIDE_ARCH=apple-m1`, and `-DREGICIDE_STATIC_RUNTIME=ON` to link the C++ runtime in. The release
-files (the CheckerBoard DLL for Windows and the terminal program for Windows, Linux and macOS) are built this way by
-[`.github/workflows/release.yml`](.github/workflows/release.yml); the version is `project(... VERSION ...)` in
-`CMakeLists.txt`.
+files for Windows (the CheckerBoard DLL and the terminal program) and Linux are built this way by
+[`.github/workflows/release.yml`](.github/workflows/release.yml); the macOS program is built by hand with Apple's
+clang, as that file describes. The version is `project(... VERSION ...)` in `CMakeLists.txt`.
 
 ## Commands
 
