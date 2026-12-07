@@ -9,6 +9,9 @@ on:
   workflow_dispatch:
   push:
     tags: ['v*']
+  # Pull requests that change how the files are built: the same jobs, so the workflow is tested before it ships.
+  pull_request:
+    paths: [.github/workflows/release.yml, packaging/**, cmake/**, CMakeLists.txt, src/version.hpp]
 
 permissions:
   contents: read
