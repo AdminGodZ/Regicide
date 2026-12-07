@@ -53,7 +53,7 @@ jobs:
         include:
           - { platform: windows-x64, os: windows-latest, arch: x86-64-v3 }
           - { platform: linux-x64, os: ubuntu-latest, arch: x86-64-v3 }
-          - { platform: macos-arm64, os: macos-latest, arch: apple-m1 }
+          - { platform: macos-arm64, os: macos-15, arch: apple-m1 }
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     defaults:
