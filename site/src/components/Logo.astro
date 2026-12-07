@@ -1,0 +1,20 @@
+---
+import { logoSvg } from "../lib/repo";
+
+interface Props {
+  class?: string;
+  /** Leave out for a decorative logo next to the name. */
+  label?: string;
+}
+const { class: className, label } = Astro.props;
+const { viewBox, body } = logoSvg();
+---
+
+<svg
+  class={className}
+  viewBox={viewBox}
+  role={label ? "img" : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : "true"}
+  set:html={body}
+/>

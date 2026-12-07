@@ -1,0 +1,15 @@
+# ctest bench_signature: runs `regicide bench` and compares its node count with the expected signature.
+#   cmake -DREGICIDE=<path to regicide> -DEXPECTED=<nodes> -P check_bench.cmake
+execute_process(COMMAND "${REGICIDE}" bench OUTPUT_VARIABLE out RESULT_VARIABLE rc)
+if(NOT rc EQUAL 0)
+  message(FATAL_ERROR "regicide bench failed: ${rc}\n${out}")
+endif()
+string(REGEX MATCH "bench: ([0-9]+) nodes[^\n]*" line "${out}")
+if(NOT line)
+  message(FATAL_ERROR "no bench line in the output:\n${out}")
+endif()
+set(nodes "${CMAKE_MATCH_1}")
+message(STATUS "${line}")
+if(NOT nodes STREQUAL EXPECTED)
+  message(FATAL_ERROR "bench signature ${nodes} nodes, expected ${EXPECTED} (REGICIDE_BENCH_SIGNATURE in CMakeLists.txt)")
+endif()

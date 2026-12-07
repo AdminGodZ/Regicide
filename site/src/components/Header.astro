@@ -1,0 +1,31 @@
+---
+import { REPO } from "../lib/site";
+import Icon from "./Icon.astro";
+import Logo from "./Logo.astro";
+---
+
+<header>
+  <a class="brand" href="/"><Logo class="mark" />Regicide</a>
+  <nav aria-label="Main">
+    <a href="/#strength">Strength</a>
+    <a href="/#inside" class="wide-only">How it works</a>
+    <a href="/#download">Download</a>
+    <a href={REPO}><Icon name="github" />GitHub</a>
+  </nav>
+</header>
+
+<style>
+  header {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px 32px; flex-wrap: wrap;
+    padding: 22px 0; border-bottom: 1px solid var(--hero-rule);
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font: 600 1.7rem/1 var(--display); text-decoration: none; }
+  .brand :global(.mark) { width: 26px; height: 37px; }
+  nav { display: flex; flex-wrap: wrap; gap: 4px 26px; align-items: center; font-size: .98rem; }
+  nav a { color: var(--hero-soft); text-decoration: none; display: inline-flex; align-items: center; gap: .45em; }
+  nav a:hover { color: var(--hero-ink); }
+  @media (max-width: 560px) {
+    .wide-only { display: none; }
+    nav { gap: 4px 20px; }
+  }
+</style>

@@ -1,0 +1,2 @@
+# Shell scripts run under bash on every runner, also on Windows checkouts that convert line endings.
+*.sh text eol=lf

@@ -1,0 +1,17 @@
+---
+import Download from "../components/Download.astro";
+import Hero from "../components/Hero.astro";
+import Inside from "../components/Inside.astro";
+import Strength from "../components/Strength.astro";
+import Base from "../layouts/Base.astro";
+---
+
+<Base
+  title="Regicide, a checkers engine"
+  description="Regicide is a free, open-source engine for 8×8 English checkers, with a neural network, a deep search and its own solved endgames. In 936 games against Cake, KingsRow and GuiNN it lost none."
+>
+  <Hero slot="court" />
+  <Strength />
+  <Inside />
+  <Download />
+</Base>

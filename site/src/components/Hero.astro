@@ -1,0 +1,49 @@
+---
+import { RELEASED, REPO, RELEASE_PAGE, VERSION } from "../lib/site";
+import Board from "./Board.astro";
+import Icon from "./Icon.astro";
+---
+
+<section class="hero" aria-labelledby="title">
+  <div>
+    <h1 id="title">Regicide</h1>
+    <p class="claim">A checkers engine built to dethrone Cake and KingsRow.</p>
+    <p class="sub">
+      It plays 8×8 English checkers with a neural network, a deep selective search and endgames it has solved itself.
+      Free and open source, for CheckerBoard and the terminal.
+    </p>
+    <div class="actions">
+      {
+        RELEASED ? (
+          <a class="btn primary" href={RELEASE_PAGE}><Icon name="download" />Download {VERSION}</a>
+        ) : (
+          <a class="btn primary" href={REPO}><Icon name="github" />Source on GitHub</a>
+        )
+      }
+      <a class="btn ghost" href="#strength">See the results</a>
+    </div>
+    <p class="fine">
+      {
+        RELEASED
+          ? `Version ${VERSION} for Windows, macOS and Linux. MIT license.`
+          : `Version ${VERSION}, with downloads for Windows, macOS and Linux, is coming soon. MIT license.`
+      }
+    </p>
+  </div>
+  <Board />
+</section>
+
+<style>
+  .hero {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 500px); gap: 48px 72px; align-items: center;
+    padding: clamp(40px, 7vw, 96px) 0 clamp(56px, 8vw, 104px);
+  }
+  h1 { font: 600 clamp(4.6rem, 13vw, 9.5rem)/.78 var(--display); letter-spacing: -.01em; margin: 0 0 .32em -.04em; }
+  .claim { font-size: clamp(1.3rem, 2.4vw, 1.65rem); line-height: 1.3; max-width: 21ch; margin-bottom: 1.2em; font-weight: 500; text-wrap: balance; }
+  .sub { color: var(--hero-soft); max-width: 46ch; margin-bottom: 2em; }
+  .fine { margin-top: 18px; font-size: .92rem; color: var(--hero-soft); max-width: 46ch; }
+  @media (max-width: 900px) {
+    .hero { grid-template-columns: minmax(0, 1fr); }
+    .hero > :global(figure) { max-width: 520px; }
+  }
+</style>

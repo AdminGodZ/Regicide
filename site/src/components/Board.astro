@@ -1,0 +1,315 @@
+---
+// The hero's board: plays Regicide's wins from the validation one after another, move by move. Without script (or
+// with reduced motion before anyone presses play) it shows the final position of the first one, which is also what
+// the server renders.
+import { WINS } from "../data/wins";
+import { replay, rowCol, squareAt } from "../lib/checkers";
+import Icon from "./Icon.astro";
+
+// The pieces are Plyhouse's (CheckersPieceArt.tsx): a disc on its own darker rim, an inner ring, a highlight,
+// and for kings a crown engraved into the face. Colours come from the .b and .w classes below.
+const CROWN = "M-18 9 L-21 -8 L-10 0 L0 -15 L10 0 L21 -8 L18 9 Z";
+
+const first = WINS[0];
+const { positions, plies } = replay(first.moves.split(" "));
+const last = positions.length - 1;
+const final = positions[last];
+const finalPly = plies[plies.length - 1];
+const pieceAt = new Map(Object.entries(final).map(([sq, p]) => [p.id, { sq: Number(sq), king: p.king }]));
+const moveNo = (ply: number) => Math.ceil(ply / 2);
+const who = (side: "b" | "w") => (side === first.regicide ? "Regicide" : first.opponent);
+const colour = (side: "b" | "w") => (side === "w" ? "white" : "black");
+---
+
+<figure class="replay" data-replay>
+  <div class="frame">
+    <div class="board" role="img" aria-label={`Regicide's ${WINS.length} wins from the validation, replayed move by move`}>
+      {
+        Array.from({ length: 64 }, (_, i) => {
+          const sq = squareAt(Math.floor(i / 8), i % 8);
+          const lastMove = sq !== null && (sq === finalPly.path[0] || sq === finalPly.path.at(-1));
+          return sq === null ? (
+            <div class="sq" />
+          ) : (
+            <div class:list={["sq", "d", { last: lastMove, from: sq === finalPly.path[0] }]} data-square={sq}>
+              <span>{sq}</span>
+            </div>
+          );
+        })
+      }
+      <svg class="defs" aria-hidden="true">
+        <linearGradient id="crown-inlay-black" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#a8a8a8" />
+          <stop offset="1" stop-color="#6e6e6e" />
+        </linearGradient>
+      </svg>
+      <div class="pieces">
+        {
+          Array.from({ length: 24 }, (_, id) => {
+            const at = pieceAt.get(id);
+            const [r, c] = at ? rowCol(at.sq) : [0, 0];
+            return (
+              <div
+                class:list={["p", id < 12 ? "b" : "w", { k: at?.king, gone: !at }]}
+                data-piece={id}
+                style={`--r:${r};--c:${c}`}
+              >
+                <svg viewBox="0 0 100 100" aria-hidden="true">
+                  <circle class="rim" cx="50" cy="54" r="42" />
+                  <circle class="face" cx="50" cy="48" r="42" />
+                  <circle class="ring" cx="50" cy="48" r="30" fill="none" stroke-width="3" />
+                  <ellipse class="shine" cx="38" cy="31" rx="17" ry="8" />
+                  <g class="crown" transform="translate(50 48)">
+                    <g class="lit"><path d={CROWN} transform="translate(0 1.4)" /><rect x="-18" y="12.4" width="36" height="4" rx="2" /></g>
+                    <g class="cut"><path d={CROWN} transform="translate(0 -0.9)" /><rect x="-18" y="10.1" width="36" height="4" rx="2" /></g>
+                    <g class="inlay"><path d={CROWN} /><rect x="-18" y="11" width="36" height="4" rx="2" /></g>
+                  </g>
+                </svg>
+              </div>
+            );
+          })
+        }
+      </div>
+      <div class="verdict show" data-verdict>
+        <div>
+          <span data-verdict-title>{first.result}</span><small data-verdict-note
+            >{`Win 1 of ${WINS.length}, after move ${moveNo(last)} with Regicide playing ${colour(first.regicide)}`}</small
+          >
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="hud">
+    <div class="ctrl">
+      <button type="button" data-act="first" aria-label="Back to the start"><Icon name="first" /></button>
+      <button type="button" data-act="prev" aria-label="Previous move"><Icon name="prev" /></button>
+      <button type="button" data-act="play" aria-label="Play"><Icon name="play" class="i-play" /><Icon name="pause" class="i-pause" /></button>
+      <button type="button" data-act="next" aria-label="Next move"><Icon name="next" /></button>
+    </div>
+    <p class="readout" data-readout>
+      {who(finalPly.side)} plays <b>{finalPly.text}</b> <span>(move {moveNo(last)})</span>
+    </p>
+  </div>
+  <div class="track"><div data-track style="width:100%"></div></div>
+</figure>
+
+<script>
+  import { WINS } from "../data/wins";
+  import { replay, rowCol } from "../lib/checkers";
+
+  const root = document.querySelector<HTMLElement>("[data-replay]")!;
+  const games = WINS.map((win) => ({ win, ...replay(win.moves.split(" ")) }));
+  const pieces = [...root.querySelectorAll<HTMLElement>("[data-piece]")];
+  const squares = new Map([...root.querySelectorAll<HTMLElement>("[data-square]")].map((e) => [Number(e.dataset.square), e]));
+  const readout = root.querySelector<HTMLElement>("[data-readout]")!;
+  const track = root.querySelector<HTMLElement>("[data-track]")!;
+  const verdict = root.querySelector<HTMLElement>("[data-verdict]")!;
+  const verdictTitle = root.querySelector<HTMLElement>("[data-verdict-title]")!;
+  const verdictNote = root.querySelector<HTMLElement>("[data-verdict-note]")!;
+  const playButton = root.querySelector<HTMLElement>('[data-act="play"]')!;
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
+  const STEP_MS = 1000;
+  const HOP_MS = 300;
+  const PAUSE_AT_END_MS = 4000;
+
+  let index = 0; // which win is on the board
+  let game = games[0];
+  let ply = game.plies.length;
+  let playing = false;
+  let visible = true;
+  let timer: number | undefined;
+  let animating = 0; // pending timeouts of a multi-jump
+
+  const end = () => game.plies.length;
+  const place = (e: HTMLElement, square: number) => {
+    const [r, c] = rowCol(square);
+    e.style.setProperty("--r", String(r));
+    e.style.setProperty("--c", String(c));
+  };
+  const who = (side: "b" | "w") => (side === game.win.regicide ? "Regicide" : game.win.opponent);
+  const colour = (side: "b" | "w") => (side === "w" ? "white" : "black");
+
+  function render(k: number) {
+    const { positions, plies, win } = game;
+    const seen = new Set<number>();
+    for (const [sq, p] of Object.entries(positions[k])) {
+      const e = pieces[p.id];
+      seen.add(p.id);
+      place(e, Number(sq));
+      e.classList.remove("gone");
+      e.classList.toggle("k", p.king);
+    }
+    pieces.forEach((e, id) => seen.has(id) || e.classList.add("gone"));
+    for (const e of squares.values()) e.classList.remove("last", "from");
+    const m = plies[k - 1];
+    if (m) {
+      squares.get(m.path[0])!.classList.add("last", "from");
+      squares.get(m.path[m.path.length - 1])!.classList.add("last");
+      readout.innerHTML = `${who(m.side)} plays <b>${m.text}</b> <span>(move ${Math.ceil(k / 2)})</span>`;
+    } else {
+      readout.innerHTML = `Win ${index + 1} of ${games.length} <span>against ${win.opponent}</span>`;
+    }
+    track.style.width = `${(k / end()) * 100}%`;
+    if (k === end()) {
+      verdictTitle.textContent = win.result;
+      verdictNote.textContent = `Win ${index + 1} of ${games.length}, after move ${Math.ceil(k / 2)} with Regicide playing ${colour(win.regicide)}`;
+    }
+    verdict.classList.toggle("show", k === end());
+  }
+
+  function go(k: number, animate: boolean) {
+    clearTimeout(animating);
+    k = Math.max(0, Math.min(end(), k));
+    const m = game.plies[k - 1];
+    // A multi-jump forward walks the piece through each landing square before the captured pieces go.
+    if (animate && k === ply + 1 && m.path.length > 2 && !reducedMotion.matches) {
+      const e = pieces[game.positions[ply][m.path[0]].id];
+      const hops = m.path.slice(1, -1);
+      let i = 0;
+      const hop = () => {
+        if (i < hops.length) {
+          place(e, hops[i++]);
+          animating = window.setTimeout(hop, HOP_MS);
+        } else render(k);
+      };
+      ply = k;
+      hop();
+      return;
+    }
+    ply = k;
+    render(k);
+  }
+
+  // Another win: the pieces jump to its start (or end) instead of sliding there from the last game.
+  function load(i: number, atEnd: boolean) {
+    clearTimeout(animating);
+    index = (i + games.length) % games.length;
+    game = games[index];
+    root.classList.add("still");
+    go(atEnd ? end() : 0, false);
+    requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove("still")));
+  }
+
+  function schedule() {
+    clearTimeout(timer);
+    if (!playing || !visible) return;
+    timer = window.setTimeout(
+      () => {
+        if (ply >= end()) load(index + 1, false);
+        else go(ply + 1, true);
+        schedule();
+      },
+      ply >= end() ? PAUSE_AT_END_MS : STEP_MS,
+    );
+  }
+
+  function setPlaying(on: boolean) {
+    playing = on;
+    root.classList.toggle("playing", on);
+    playButton.setAttribute("aria-label", on ? "Pause" : "Play");
+    schedule();
+  }
+
+  root.addEventListener("click", (event) => {
+    const act = (event.target as Element).closest<HTMLElement>("[data-act]")?.dataset.act;
+    if (!act) return;
+    if (act === "play") {
+      if (!playing && ply >= end()) load(index + 1, false);
+      setPlaying(!playing);
+      return;
+    }
+    setPlaying(false);
+    if (act === "first") go(0, false);
+    // Stepping past either end of a game moves on to the next win, or back to the previous one.
+    if (act === "prev") ply <= 0 ? load(index - 1, true) : go(ply - 1, false);
+    if (act === "next") ply >= end() ? load(index + 1, false) : go(ply + 1, true);
+  });
+
+  // Plays only while the board is on screen and the tab is open; picks up where it was.
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting && !document.hidden;
+    schedule();
+  }).observe(root);
+  document.addEventListener("visibilitychange", () => {
+    visible = !document.hidden;
+    schedule();
+  });
+
+  // With motion allowed, start from the first move of the first win.
+  if (!reducedMotion.matches) {
+    load(0, false);
+    setPlaying(true);
+  }
+</script>
+
+<style>
+  .replay { width: 100%; }
+  .frame {
+    padding: 10px; background: var(--frame); border-radius: 6px;
+    box-shadow: 0 30px 60px -30px rgb(0 0 0 / .7), inset 0 0 0 1px rgb(255 255 255 / .06);
+  }
+  .board { position: relative; display: grid; grid-template-columns: repeat(8, 1fr); aspect-ratio: 1; border-radius: 2px; overflow: hidden; }
+  .sq { position: relative; background: var(--sq-light); }
+  .sq.d { background: var(--sq-dark); }
+  .sq.d span {
+    position: absolute; top: 4%; left: 7%; font-size: clamp(7px, 1.4vw, 10px); line-height: 1;
+    color: rgb(255 255 255 / .32); font-variant-numeric: tabular-nums;
+  }
+  .sq.last::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 3px var(--gold); }
+  .sq.from::after { opacity: .45; }
+  .pieces { position: absolute; inset: 0; pointer-events: none; }
+  .defs { position: absolute; width: 0; height: 0; }
+  .p {
+    position: absolute; left: 0; top: 0; width: 12.5%; height: 12.5%; display: grid; place-items: center;
+    transform: translate(calc(var(--c) * 100%), calc(var(--r) * 100%));
+    transition: transform .34s cubic-bezier(.3, .7, .3, 1), opacity .3s, scale .3s;
+  }
+  .still .p { transition: none; }
+  .p svg { width: 80%; height: 80%; filter: drop-shadow(0 1px 1px rgb(0 0 0 / .35)); }
+  .p.w .rim { fill: #b9ae98; }
+  .p.w .face { fill: #efe8da; }
+  .p.w .ring { stroke: #d9cfbb; }
+  .p.w .shine { fill: rgb(255 255 255 / .7); }
+  .p.w .lit { fill: rgb(255 255 255 / .9); }
+  .p.w .cut { fill: rgb(95 75 40 / .35); }
+  .p.w .inlay { fill: rgb(120 98 58 / .6); }
+  .p.b .rim { fill: #0d0d0d; }
+  .p.b .face { fill: #2b2b2b; }
+  .p.b .ring { stroke: #454545; }
+  .p.b .shine { fill: rgb(255 255 255 / .14); }
+  .p.b .lit { fill: rgb(255 255 255 / .22); }
+  .p.b .cut { fill: rgb(0 0 0 / .7); }
+  .p.b .inlay { fill: url(#crown-inlay-black); }
+  .p .crown { display: none; }
+  .p.k .crown { display: inline; }
+  .p.gone { opacity: 0; scale: .5; }
+
+  .verdict { position: absolute; inset: 0; display: grid; place-items: center; pointer-events: none; opacity: 0; transition: opacity .6s; }
+  .verdict div {
+    background: rgb(26 7 13 / .86); color: var(--hero-ink); padding: .5em 1em .6em; border-radius: 4px; text-align: center;
+    font: 600 clamp(1.6rem, 4vw, 2.3rem)/1.05 var(--display); box-shadow: 0 0 0 1px var(--gold);
+  }
+  .verdict small { display: block; font: 400 .9rem/1.4 var(--text); color: var(--hero-soft); margin-top: .35em; }
+  .verdict.show { opacity: 1; }
+
+  .hud { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; }
+  .ctrl { display: flex; gap: 6px; }
+  .ctrl button {
+    width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--hero-rule); background: rgb(255 255 255 / .03);
+    color: var(--hero-ink); display: grid; place-items: center; cursor: pointer;
+  }
+  .ctrl button:hover { background: rgb(255 255 255 / .09); }
+  .ctrl :global(.i-pause), .playing .ctrl :global(.i-play) { display: none; }
+  .playing .ctrl :global(.i-pause) { display: block; }
+  .readout { text-align: right; font-size: .95rem; color: var(--hero-soft); font-variant-numeric: tabular-nums; }
+  .readout :global(b) { color: var(--hero-ink); font-weight: 600; }
+  .track { height: 2px; background: var(--hero-rule); margin-top: 14px; border-radius: 2px; overflow: hidden; }
+  .track div { height: 100%; background: var(--gold); transition: width .3s; }
+  @media (max-width: 420px) {
+    .readout :global(span) { display: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .p, .track div, .verdict { transition: none; }
+  }
+</style>
