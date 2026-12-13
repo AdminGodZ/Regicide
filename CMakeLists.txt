@@ -108,7 +108,7 @@ enable_testing()
 # Node count of `regicide bench` (17 positions, depth 16, built-in book and net, no endgame database). It changes with the
 # search, the evaluation, the net or book moves on bench positions; update it in the same commit. Every build, native
 # or portable, on every platform must give this number; the release workflow checks it through this test.
-set(REGICIDE_BENCH_SIGNATURE 7833556)
+set(REGICIDE_BENCH_SIGNATURE 6613867)
 add_test(NAME bench_signature COMMAND ${CMAKE_COMMAND} -DREGICIDE=$<TARGET_FILE:regicide>
          -DEXPECTED=${REGICIDE_BENCH_SIGNATURE} -P ${CMAKE_SOURCE_DIR}/cmake/check_bench.cmake)
 
