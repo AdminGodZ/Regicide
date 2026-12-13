@@ -83,6 +83,8 @@ if(REGICIDE_LTO)
   include(CheckIPOSupported)
   check_ipo_supported(RESULT ipo_ok OUTPUT ipo_msg)
   if(ipo_ok)
+    # The directory default only initializes targets created below this point.
+    set_property(TARGET regicide_core PROPERTY INTERPROCEDURAL_OPTIMIZATION_RELEASE ON)
     set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE ON)
   endif()
 endif()

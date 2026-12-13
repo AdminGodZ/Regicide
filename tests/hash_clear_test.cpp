@@ -90,6 +90,21 @@ void evaluator_change() {
     const Score got = warm.go(to_depth(1)).score, want = fresh.go(to_depth(1)).score;
     check(got == want, "after set_evaluator the score is the new evaluator's (" + std::to_string(got) +
                            ", a fresh engine " + std::to_string(want) + ")");
+
+    // Revisit the same quiet leaves with an empty transposition table and a warm evaluation cache.
+    // The sign must survive packing, and engines evaluating the same board must remain independent.
+    const auto negative = test_net::constant(-900);
+    check(bool(negative), "negative constant net loads");
+    if (!negative) return;
+    warm.set_evaluator(negative);
+    for (int i = 0; i < 2; ++i) {
+        warm.set_hash_mb(1);
+        fresh.set_hash_mb(1);
+        check(warm.go(to_depth(1)).score == -want && fresh.go(to_depth(1)).score == want,
+              "cached evaluations retain their sign and belong to one engine");
+    }
+    warm.set_evaluator(second);
+    check(warm.go(to_depth(1)).score == want, "switching back discards the negative evaluations");
 }
 
 void egdb_change() {

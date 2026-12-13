@@ -76,14 +76,27 @@ struct TimeControl {
 struct Worker {
     Worker(Engine& e, int id) : eng(e), tt(e.tt_), id(id) { clear(); }
 
-    Score evaluate(const Position& pos, int ply) { return net ? nn.evaluate(*net, pos, ply) : evaluator->linear(pos); }
+    // Quiet leaves return before writing the transposition table. Reuse just their static evaluations.
+    // The low 16 bits of the position key select a slot, so the other 48 bits and the score fit in one word.
+    Score evaluate(const Position& pos, int ply) {
+        static_assert(SCORE_KNOWN_WIN < (1 << 15));
+        const Key key = pos.key();
+        auto& slot = eval_cache[std::uint16_t(key)];
+        if (slot && (slot >> 16) == (key >> 16)) return std::int16_t(slot);
+        const Score value = net ? nn.evaluate(*net, pos, ply) : evaluator->linear(pos);
+        slot = (key & ~Key(0xffff)) | std::uint16_t(value);
+        return value;
+    }
     Score conversion_eval(const Position& pos, bool winning) const;
 
     void clear() {
+        clear_eval_cache();
         std::memset(history, 0, sizeof(history));
         std::memset(cont, 0, sizeof(cont));
         std::memset(killers, 0, sizeof(killers));
     }
+
+    void clear_eval_cache() { std::memset(eval_cache, 0, sizeof(eval_cache)); }
 
     void setup(const Position& root, const std::vector<Key>& game_keys, const std::vector<Move>& root_moves);
     void iterate(const Limits& limits, TimeControl& tc, const Engine::InfoFn* on_info);
@@ -108,6 +121,7 @@ struct Worker {
     const Evaluator* evaluator = nullptr;
     const nnue::Network* net = nullptr;  // the evaluator's network, if it has one
     nnue::AccumulatorStack nn;
+    std::uint64_t eval_cache[1 << 16];
 
     Position root;
     std::vector<RootMove> roots;
@@ -669,6 +683,12 @@ void Engine::set_threads(int n) {
 }
 
 void Engine::set_hash_mb(std::size_t mb) { tt_.resize(mb); }
+
+void Engine::set_evaluator(std::shared_ptr<const Evaluator> e) {
+    eval_ = std::move(e);
+    tt_.clear();
+    for (auto& w : workers_) w->clear_eval_cache();
+}
 
 void Engine::new_game() {
     tt_.clear();
