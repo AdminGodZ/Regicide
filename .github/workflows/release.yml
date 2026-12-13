@@ -76,10 +76,10 @@ jobs:
           curl -sSfL -o llvm-mingw.zip \
             "https://github.com/mstorsjo/llvm-mingw/releases/download/$LLVM_MINGW/llvm-mingw-$LLVM_MINGW-ucrt-x86_64.zip"
           echo "$LLVM_MINGW_SHA256 *llvm-mingw.zip" | sha256sum -c -
-          unzip -q llvm-mingw.zip
+          cmake -E tar xf llvm-mingw.zip
           curl -sSfL -o ninja.zip "https://github.com/ninja-build/ninja/releases/download/$NINJA_WIN/ninja-win.zip"
           echo "$NINJA_WIN_SHA256 *ninja.zip" | sha256sum -c -
-          mkdir -p ninja && unzip -q ninja.zip -d ninja
+          mkdir -p ninja && cmake -E chdir ninja cmake -E tar xf ../ninja.zip
           bin=$(cygpath -m "$RUNNER_TEMP/llvm-mingw-$LLVM_MINGW-ucrt-x86_64/bin")
           echo "$bin" >> "$GITHUB_PATH"
           cygpath -m "$RUNNER_TEMP/ninja" >> "$GITHUB_PATH"
