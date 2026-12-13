@@ -204,6 +204,19 @@ int main() {
         check(in2.avoids(p, moves[1]) && !in2.avoids(p, moves[0]), "v2 avoid entries survive a round trip");
         for (const Book::Entry& e : in2.avoid_entries())
             if (e.key == p.key()) check(e.count == 2 && e.depth == 30 && e.score == -80, "merged avoid entry");
+        // A partially replaced file must not silently turn into a smaller or unsearchable book.
+        std::filesystem::resize_file(v1, std::filesystem::file_size(v1) + 1);
+        check(!in1.load(v1), "refuse trailing data");
+        for (bool avoid : {false, true}) {
+            Book unsorted;
+            for (const Key key : {Key(2), Key(1)}) {
+                Book::Entry entry{};
+                entry.key = key;
+                if (avoid) unsorted.add_avoid(entry);
+                else unsorted.add(entry);
+            }
+            check(unsorted.save(v2) && !in2.load(v2) && in2.empty() && !in2.avoid_size(), "refuse unsorted keys");
+        }
         std::filesystem::remove(v1);
         std::filesystem::remove(v2);
     }

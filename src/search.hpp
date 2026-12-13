@@ -68,6 +68,7 @@ struct SearchResult {
     std::uint64_t nodes = 0;
     std::int64_t time_ms = 0;
     std::vector<Move> pv;
+    bool from_book = false;  // a stored score can rank moves but cannot justify an early win claim
 };
 
 // Tunable search parameters (exposed for automated tuning).

@@ -767,7 +767,7 @@ bool Engine::draws_at_once(const Move& m) const {
 // own rule draws, and a distance to a win says nothing about the no-progress count unless it is checked here.
 Engine::Claim Engine::claim(const SearchResult& r) const {
     if (draws_at_once(r.best)) return Claim::Draw;
-    if (r.score < SCORE_KNOWN_WIN) return Claim::None;
+    if (r.from_book || r.score < SCORE_KNOWN_WIN) return Claim::None;
     // The root itself is already a draw: its third occurrence (the last rev positions before it are the ones it can
     // repeat), or the no-progress limit reached.
     const int rev = root_.reversible_plies();
@@ -941,6 +941,7 @@ SearchResult Engine::go(const Limits& limits, InfoFn on_info) {
         root_.reversible_plies() == 0 && !db_root) {
         book_seed_ = book_seed_ * 6364136223846793005ull + 1442695040888963407ull;
         if (auto m = book_->probe(root_, book_margin_, book_seed_ >> 33, avoid_.get())) {
+            result.from_book = true;
             for (const Book::Entry& e : book_->lookup(root_))
                 if (Book::to_move(root_, e) == m) result.score = e.score;
             result.best = *m;
