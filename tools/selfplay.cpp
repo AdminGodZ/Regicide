@@ -6,7 +6,7 @@
 // --avoida/--avoidb <file|builtin> give an engine the avoid list of a book file (default: none).
 //
 // By default play every distinct position after 3 plies, twice with colours reversed.
-// --positions FILE uses a fixed FEN panel instead. --log-pairs prints one line per completed pair.
+// --positions FILE uses a fixed panel of FENs or opening lines. --log-pairs prints one line per completed pair.
 #include <algorithm>
 #include <atomic>
 #include <cmath>
@@ -71,7 +71,27 @@ std::vector<Position> openings_at(int plies) {
     return out;
 }
 
-// Each row is a fresh starting board, optionally followed by the score used to select it.
+// UHO panels contain FEN and an optional selection score. The holdout panels contain opening moves.
+// Both specify a fresh starting board. Requiring complete capture paths avoids ambiguous king moves.
+bool read_position(std::istringstream& row, std::string first, Position& p) {
+    if (first.size() > 1 && first[1] == ':') {
+        if (std::count(first.begin(), first.end(), ':') != 2 || !p.set_fen(first)) return false;
+        row >> std::ws;
+        int score;
+        std::string extra;
+        if (!row.eof() && (!(row >> score) || (row >> extra))) return false;
+    } else {
+        do {
+            Move m;
+            if (!parse_move(p, first, m) || move_text(p, m) != first) return false;
+            p.make_move(m);
+        } while (row >> first);
+        p.set_reversible_plies(0);
+    }
+    return p.pieces(BLACK) && p.pieces(WHITE) && popcount(p.pieces(BLACK)) <= 12 && popcount(p.pieces(WHITE)) <= 12 &&
+           !(p.men(BLACK) & promo_row(BLACK)) && !(p.men(WHITE) & promo_row(WHITE));
+}
+
 // Keep input order for the seeded shuffle. Reject duplicates so they cannot overweight a result.
 std::vector<Position> read_positions(const std::string& path) {
     std::ifstream input(path);
@@ -86,17 +106,11 @@ std::vector<Position> read_positions(const std::string& path) {
     while (std::getline(input, line)) {
         ++number;
         std::istringstream row(line.substr(0, line.find('#')));
-        std::string fen, extra;
-        if (!(row >> fen)) continue;
+        std::string first;
+        if (!(row >> first)) continue;
         Position p;
-        row >> std::ws;
-        int score;
-        const bool bad_score = !row.eof() && (!(row >> score) || (row >> extra));
-        if (bad_score || fen.size() < 2 || fen[1] != ':' || !p.set_fen(fen) || !p.pieces(BLACK) || !p.pieces(WHITE) ||
-            popcount(p.pieces(BLACK)) > 12 || popcount(p.pieces(WHITE)) > 12 ||
-            (p.men(BLACK) & promo_row(BLACK)) || (p.men(WHITE) & promo_row(WHITE)) ||
-            std::count(fen.begin(), fen.end(), ':') != 2) {
-            std::cerr << path << ':' << number << ": expected a starting FEN and optional integer score\n";
+        if (!read_position(row, first, p)) {
+            std::cerr << path << ':' << number << ": expected FEN with an optional integer score or legal opening moves\n";
             return {};
         }
         if (!seen.insert(p.key()).second) {

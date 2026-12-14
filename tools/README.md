@@ -37,11 +37,13 @@ CC BY-NC-SA). `build_guinn.sh` also runs the NN equivalence check (below).
 
 `selfplay` compares two Regicide configurations without opening books. Each position is played once with A as
 Black and once with A as White. Use `--positions` in place of the default three-ply starts to reproduce a panel.
-Each non-comment line contains one PDN FEN, optionally followed by the integer score used to select it. The
-score is ignored. A `#` starts a comment. Duplicate boards with the same side to move are rejected.
+Each line contains a PDN FEN (an optional integer selection score is ignored) or a sequence of legal moves
+from the start, as in `experiments/holdout/h4_unresolved156.txt`. Write full capture paths using `x`.
+Each resulting board starts a fresh game with no prior history. A `#` starts a comment. Duplicate boards
+with the same side to move are rejected, including transpositions.
 
 ```sh
-build/selfplay --positions starts.txt --evala candidate.nnue --nodes 500000 --threads 6 \
+build/selfplay --positions experiments/holdout/h4_unresolved156.txt --evala candidate.nnue --nodes 800000 --threads 6 \
   --egdb ~/regicide-data/egdb --draw-plies 79 --log-pairs > pairs.log
 ```
 
