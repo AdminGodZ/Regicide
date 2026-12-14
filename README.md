@@ -78,6 +78,10 @@ files for Windows (the CheckerBoard DLL and the terminal program) and Linux are 
 [`.github/workflows/release.yml`](.github/workflows/release.yml); the macOS program is built by hand with Apple's
 clang, as that file describes. The version is `project(... VERSION ...)` in `CMakeLists.txt`.
 
+The x86-64-v3 build checks for AVX-VNNI at runtime and uses it for the first hidden layer of the network
+when available. The CPU requirement stays at AVX2. To compare the AVX2 kernel on the same machine,
+configure with `-DREGICIDE_ARCH=x86-64-v3 -DREGICIDE_RUNTIME_VNNI=OFF`.
+
 ## Commands
 
 ```
