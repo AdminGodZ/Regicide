@@ -14,9 +14,10 @@ endif()
 option(REGICIDE_NATIVE "Optimize for the host CPU (-march=native)" ON)
 option(REGICIDE_LTO "Enable link-time optimization in Release builds" ON)
 # Files for other people's computers need a fixed target CPU instead of the build machine's. The release builds use
-# x86-64-v3 (AVX2, the NNUE fast path; AVX-VNNI is not used) and apple-m1 (NEON with dot product). Set, it replaces
+# x86-64-v3 (AVX2) and apple-m1 (NEON with dot product). Set, it replaces
 # REGICIDE_NATIVE in every build type: -march=<value> on x86-64, -mcpu=<value> on Arm.
 set(REGICIDE_ARCH "" CACHE STRING "Target CPU, e.g. x86-64-v3 or apple-m1 (empty: REGICIDE_NATIVE decides)")
+option(REGICIDE_RUNTIME_VNNI "Use AVX-VNNI for the sparse NNUE layer on capable AVX2 processors" ON)
 # Release files carry their C++ runtime, so they run without a compiler's runtime libraries installed: -static on
 # Windows (MinGW; the programs then import only system DLLs) and -static-libstdc++ -static-libgcc on Linux. macOS
 # needs nothing: its libc++ is part of the system.
@@ -56,6 +57,7 @@ add_library(regicide_core STATIC
   src/book.cpp
 )
 target_include_directories(regicide_core PUBLIC src)
+target_compile_definitions(regicide_core PRIVATE REGICIDE_RUNTIME_VNNI=$<BOOL:${REGICIDE_RUNTIME_VNNI}>)
 # Evaluation feature set (see eval.hpp); the built-in weights match the default.
 option(REGICIDE_EVAL_BANDS "Eval: two-row band patterns" ON)
 target_compile_definitions(regicide_core PUBLIC REGICIDE_EVAL_BANDS=$<BOOL:${REGICIDE_EVAL_BANDS}>)
