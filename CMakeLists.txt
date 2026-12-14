@@ -184,6 +184,10 @@ target_link_libraries(booklab_bookcmp PRIVATE regicide_core)
 
 add_executable(truth tools/truth.cpp)
 target_link_libraries(truth PRIVATE regicide_core)
+add_executable(relabel_test tests/relabel_test.cpp)
+target_include_directories(relabel_test PRIVATE tools)
+target_link_libraries(relabel_test PRIVATE regicide_core)
+add_test(NAME truth_relabel_own_value COMMAND relabel_test)
 
 add_executable(rescore tools/rescore.cpp)
 target_link_libraries(rescore PRIVATE regicide_core)

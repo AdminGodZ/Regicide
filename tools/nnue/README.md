@@ -10,6 +10,22 @@ PyTorch trainer for Regicide's NNUE evaluation (`src/nnue.hpp`). It reads the sa
 | `export.py` | Checkpoint to RGNN |
 | `check_export.py` | Exports a net and checks that Python's integer forward pass equals `regicide evaldata` |
 
+## Checking training results
+
+For self-play files in game order, `truth relabel` assigns the first known database result to earlier positions in
+the game. Each position covered by the database gets its own result, including after a missed win. Games that
+never reach the database keep their original results. The tool preserves position data, flags and search scores.
+Run it on the original games before shuffling or sampling individual positions. Older files without game-start
+flags use inferred game boundaries.
+
+```sh
+build/truth relabel --egdb ~/regicide-data/egdb --in games.bin --out labelled.bin
+build/truth labelcheck --egdb ~/regicide-data/egdb labelled.bin
+```
+
+`labelcheck` checks individual records, so it also works on shuffled data. It reports how many records the tables
+cover and returns a failure status if any covered result disagrees or a probe within the database limit fails.
+
 ## Network
 
 Two architectures, told apart by the version in the RGNN header (`--arch v1|v2`):
