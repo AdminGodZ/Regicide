@@ -162,8 +162,8 @@ private:
     friend struct Worker;
 
     std::optional<std::pair<Move, Score>> egdb_root_move(const Position& root, const std::vector<Move>& list) const;
-    bool draws_at_once(const Move& m) const;
-    bool allows_drawing_reply(const Move& m) const;
+    enum class Draw { None, Now, OnReply };
+    Draw draw_after(const Move& m, bool check_replies) const;
 
     TranspositionTable tt_;
     // Late-move reductions by depth and move number, filled from `params` by go(). Per engine: engines with
