@@ -33,6 +33,22 @@ CC BY-NC-SA). `build_guinn.sh` also runs the NN equivalence check (below).
 | Cake 1.22 | `build_cake.sh` | [hungerburg/capers](https://github.com/hungerburg/capers) `90cf176`, `cake/` | GPL fork of Cake 1.4. Book `xbook.bin`, Chinook 4-piece db. |
 | Simple Checkers 1.15 | `build_simplech.sh` | [eygilbert/CheckerBoard](https://github.com/eygilbert/CheckerBoard) `32f194f`, `source/simplech.c` | Weak sanity opponent. |
 
+## Fixed-position self-play
+
+`selfplay` compares two Regicide configurations without opening books. Each position is played once with A as
+Black and once with A as White. Use `--positions` in place of the default three-ply starts to reproduce a panel.
+Each non-comment line contains one PDN FEN, optionally followed by the integer score used to select it. The
+score is ignored. A `#` starts a comment. Duplicate boards with the same side to move are rejected.
+
+```sh
+build/selfplay --positions starts.txt --evala candidate.nnue --nodes 500000 --threads 6 \
+  --egdb ~/regicide-data/egdb --draw-plies 79 --log-pairs > pairs.log
+```
+
+The shuffle is deterministic. Each `PAIR index FEN black white` line records the zero-based scheduled index
+and A's two scores (1, 0.5 or 0). Complete pairs are flushed as they finish, so parallel workers can emit rows
+out of order. `--draw-plies 79` matches the search's no-progress limit. Omitting it keeps the historical 80.
+
 ## Running a match
 
 ```sh

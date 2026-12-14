@@ -5,17 +5,19 @@
 // --threads is the number of games played in parallel; --tha/--thb are search threads per engine.
 // --avoida/--avoidb <file|builtin> give an engine the avoid list of a book file (default: none).
 //
-// Every distinct position after 3 plies from the start is an opening; each is played twice with colours
-// reversed. Reports W/D/L for A, and Elo with a 95% interval from the pentanomial distribution of game pairs.
+// By default play every distinct position after 3 plies, twice with colours reversed.
+// --positions FILE uses a fixed FEN panel instead. --log-pairs prints one line per completed pair.
 #include <algorithm>
 #include <atomic>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <fstream>
 #include <iostream>
 #include <mutex>
 #include <set>
+#include <sstream>
 #include <string>
 #include <thread>
 #include <vector>
@@ -39,12 +41,12 @@ struct Config {
     std::size_t hash_mb = 16;
     int adjudicate_score = 600;
     int adjudicate_plies = 8;
-    // Draw after this many plies without a capture or man move. One ply later than the 79-ply rule the search and
-    // the match runner apply (NO_PROGRESS_PLIES in src/search.hpp, --no-progress in tools/match/main.cpp): the value
-    // predates that rule and was not changed with it. tools/datagen.cpp uses 60. The match runner's ply cap is 1000.
+    // Keep the historical self-play default. Use --draw-plies 79 to match the search and CheckerBoard runner.
     int draw_reversible = 80;
     int max_plies = 400;
     int opening_plies = 3;
+    std::string positions;
+    bool log_pairs = false;
     int egdb_pieces = 0;  // engines probe the database and games end on a database result
     int threads_a = 1, threads_b = 1;  // search threads per engine (Lazy SMP)
 };
@@ -66,6 +68,47 @@ std::vector<Position> openings_at(int plies) {
         }
     };
     rec(rec, Position(), plies);
+    return out;
+}
+
+// Each row is a fresh starting board, optionally followed by the score used to select it.
+// Keep input order for the seeded shuffle. Reject duplicates so they cannot overweight a result.
+std::vector<Position> read_positions(const std::string& path) {
+    std::ifstream input(path);
+    if (!input) {
+        std::cerr << "cannot open positions file " << path << '\n';
+        return {};
+    }
+    std::vector<Position> out;
+    std::set<Key> seen;
+    std::string line;
+    int number = 0;
+    while (std::getline(input, line)) {
+        ++number;
+        std::istringstream row(line.substr(0, line.find('#')));
+        std::string fen, extra;
+        if (!(row >> fen)) continue;
+        Position p;
+        row >> std::ws;
+        int score;
+        const bool bad_score = !row.eof() && (!(row >> score) || (row >> extra));
+        if (bad_score || fen.size() < 2 || fen[1] != ':' || !p.set_fen(fen) || !p.pieces(BLACK) || !p.pieces(WHITE) ||
+            popcount(p.pieces(BLACK)) > 12 || popcount(p.pieces(WHITE)) > 12 ||
+            (p.men(BLACK) & promo_row(BLACK)) || (p.men(WHITE) & promo_row(WHITE)) ||
+            std::count(fen.begin(), fen.end(), ':') != 2) {
+            std::cerr << path << ':' << number << ": expected a starting FEN and optional integer score\n";
+            return {};
+        }
+        if (!seen.insert(p.key()).second) {
+            std::cerr << path << ':' << number << ": duplicate position " << p.fen() << '\n';
+            return {};
+        }
+        out.push_back(p);
+    }
+    if (input.bad() || out.empty()) {
+        std::cerr << "empty or unreadable positions file " << path << '\n';
+        return {};
+    }
     return out;
 }
 
@@ -142,6 +185,8 @@ void report(const char* tag, const std::vector<int>& penta, int w, int d, int l)
 int main(int argc, char** argv) {
     Config cfg;
     cfg.limits.nodes = 20000;
+    cfg.limits.use_book = false;
+    bool have_plies = false;
     for (int i = 1; i < argc; ++i) {
         std::string k = argv[i];
         auto next = [&]() -> std::string { return i + 1 < argc ? argv[++i] : ""; };
@@ -158,8 +203,19 @@ int main(int argc, char** argv) {
         else if (k == "--threads") cfg.threads = std::stoi(next());
         else if (k == "--pairs") cfg.pairs = std::stoi(next());
         else if (k == "--hash") cfg.hash_mb = std::stoull(next());
-        else if (k == "--plies") cfg.opening_plies = std::stoi(next());
-        else if (k == "--tha") cfg.threads_a = std::stoi(next());
+        else if (k == "--plies") {
+            cfg.opening_plies = std::stoi(next());
+            have_plies = true;
+        } else if (k == "--positions") {
+            cfg.positions = next();
+            if (cfg.positions.empty()) return std::cerr << "--positions requires a file\n", 2;
+        } else if (k == "--log-pairs") cfg.log_pairs = true;
+        else if (k == "--draw-plies") {
+            std::istringstream value(next());
+            std::string extra;
+            if (!(value >> cfg.draw_reversible) || (value >> extra))
+                return std::cerr << "--draw-plies requires a positive integer\n", 2;
+        } else if (k == "--tha") cfg.threads_a = std::stoi(next());
         else if (k == "--thb") cfg.threads_b = std::stoi(next());
         else if (k == "--egdb") {
             if (!egdb::init(next(), 4096)) {
@@ -175,7 +231,11 @@ int main(int argc, char** argv) {
         }
     }
 
-    std::vector<Position> openings = openings_at(cfg.opening_plies);
+    if (have_plies && !cfg.positions.empty()) return std::cerr << "choose either --positions or --plies\n", 2;
+    if (cfg.draw_reversible < 1 || cfg.opening_plies < 0 || cfg.pairs < 0 || cfg.threads < 1)
+        return std::cerr << "invalid draw limit, plies, pairs or threads\n", 2;
+    auto openings = cfg.positions.empty() ? openings_at(cfg.opening_plies) : read_positions(cfg.positions);
+    if (openings.empty()) return 1;
     // Spread a partial run across the whole opening set.
     std::uint64_t shuffle_state = 0x9E3779B97F4A7C15ull;
     for (std::size_t i = openings.size(); i > 1; --i) {
@@ -236,6 +296,11 @@ int main(int argc, char** argv) {
             const double g1 = play_game(open, ea, eb, cfg);        // A is black
             const double g2 = 1.0 - play_game(open, eb, ea, cfg);  // A is white
             std::lock_guard lock(mu);
+            if (cfg.log_pairs) {
+                // Completion order varies across workers. The index identifies the scheduled pair.
+                std::printf("PAIR %d %s %.1f %.1f\n", i, open.fen().c_str(), g1, g2);
+                std::fflush(stdout);
+            }
             for (double g : {g1, g2}) (g == 1.0 ? w : g == 0.0 ? l : d)++;
             penta[int(std::lround((g1 + g2) * 2))]++;
             if (++done % 20 == 0 || done == pairs) report(done == pairs ? "final" : "     ", penta, w, d, l);
