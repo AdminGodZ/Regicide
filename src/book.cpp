@@ -33,11 +33,20 @@ bool Book::load(const unsigned char* data, std::size_t size) {
         return false;
     }
     const std::size_t header = version == 2 ? 16 : 12;
-    if (size < header + (std::size_t(count) + avoid_count) * sizeof(Entry)) return false;
+    if (size != header + (std::size_t(count) + avoid_count) * sizeof(Entry)) return false;
     entries_.resize(count);
-    std::memcpy(entries_.data(), data + header, std::size_t(count) * sizeof(Entry));
+    if (count) std::memcpy(entries_.data(), data + header, std::size_t(count) * sizeof(Entry));
     avoid_.resize(avoid_count);
-    std::memcpy(avoid_.data(), data + header + std::size_t(count) * sizeof(Entry), avoid_count * sizeof(Entry));
+    if (avoid_count)
+        std::memcpy(avoid_.data(), data + header + std::size_t(count) * sizeof(Entry), avoid_count * sizeof(Entry));
+    // Both lookups use lower_bound. An unordered file can silently miss moves or exclusions in a match.
+    const auto by_key = [](const Entry& a, const Entry& b) { return a.key < b.key; };
+    if (!std::is_sorted(entries_.begin(), entries_.end(), by_key) ||
+        !std::is_sorted(avoid_.begin(), avoid_.end(), by_key)) {
+        entries_.clear();
+        avoid_.clear();
+        return false;
+    }
     return true;
 }
 

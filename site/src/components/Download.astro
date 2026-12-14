@@ -1,5 +1,5 @@
 ---
-import { EGDB_GUIDE, RELEASED, RELEASE_PAGE, REPO, VERSION } from "../lib/site";
+import { EGDB_GUIDE, RELEASED, RELEASE_PAGE, REPO, VERSION, download } from "../lib/site";
 import Icon from "./Icon.astro";
 ---
 
@@ -26,7 +26,7 @@ import Icon from "./Icon.astro";
       <div class="actions">
         {
           RELEASED ? (
-            <a class="btn primary" href={RELEASE_PAGE}><Icon name="download" />Download for CheckerBoard</a>
+            <a class="btn primary" href={download("windows-checkerboard")}><Icon name="download" />Download for CheckerBoard</a>
           ) : (
             <span class="btn ghost" aria-disabled="true"><Icon name="clock" />Coming with version {VERSION}</span>
           )
@@ -38,20 +38,37 @@ import Icon from "./Icon.astro";
       <h3>In a terminal</h3>
       {
         RELEASED ? (
-          <p>One file. Set up a position, ask for the best move, or play it move by move.</p>
+          <p>
+            One file. Set up a position, ask for the best move, or play it move by move. For Windows and Linux on x86-64
+            with AVX2, and for Macs with Apple silicon.
+          </p>
         ) : (
           <p>Prebuilt files come with version {VERSION}. Today, build it with CMake and a C++26 compiler:</p>
         )
       }
-      <pre><code><span class="c">$</span> git clone {REPO}
+      {
+        RELEASED ? (
+          <pre><code><span class="c">$</span> ./regicide
+position startpos
+go movetime 1000
+<span class="c"># bestmove, then: play, moves, d, help</span></code></pre>
+        ) : (
+          <pre><code><span class="c">$</span> git clone {REPO}
 <span class="c">$</span> cd Regicide
 <span class="c">$</span> cmake -S . -B build -G Ninja
 <span class="c">$</span> cmake --build build
 <span class="c">$</span> ./build/regicide</code></pre>
+        )
+      }
       <div class="actions">
         {
           RELEASED ? (
-            <a class="btn ghost" href={RELEASE_PAGE}><Icon name="download" />All downloads</a>
+            <>
+              <a class="btn ghost" href={download("windows-x64")}><Icon name="download" />Windows</a>
+              <a class="btn ghost" href={download("macos-arm64")}><Icon name="download" />macOS</a>
+              <a class="btn ghost" href={download("linux-x64")}><Icon name="download" />Linux</a>
+              <a class="link" href={RELEASE_PAGE}>All files and checksums</a>
+            </>
           ) : (
             <a class="btn ghost" href={`${REPO}#quick-start`}><Icon name="github" />Build guide on GitHub</a>
           )
@@ -89,7 +106,9 @@ import Icon from "./Icon.astro";
   }
   pre code { font-size: inherit; }
   .c { color: var(--ink-soft); user-select: none; }
-  .card .actions { margin-top: auto; }
+  .card .actions { margin-top: auto; align-items: center; }
+  .actions .link { color: var(--ink-soft); font-size: .9rem; }
+  .actions .link:hover { color: var(--ink); }
   .db {
     margin-top: 24px; display: grid; grid-template-columns: auto 1fr auto; gap: 18px 24px; align-items: center;
     padding: 22px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);

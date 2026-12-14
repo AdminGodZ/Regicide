@@ -36,7 +36,6 @@ fill() {
 crlf() { sed 's/\r*$/\r/'; }   # text files in the Windows archives
 # pack NAME FORMAT: archive the staged folder NAME as zip or tar.gz.
 pack() {
-    find "$STAGE/$1" -exec touch -h -d "@$EPOCH" {} +
     rm -f "$OUT/$1.$2"
     if [ "$2" = zip ]; then
         python3 - "$STAGE" "$1" "$OUT/$1.zip" "$EPOCH" <<'PY'

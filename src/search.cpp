@@ -76,14 +76,27 @@ struct TimeControl {
 struct Worker {
     Worker(Engine& e, int id) : eng(e), tt(e.tt_), id(id) { clear(); }
 
-    Score evaluate(const Position& pos, int ply) { return net ? nn.evaluate(*net, pos, ply) : evaluator->linear(pos); }
+    // Quiet leaves return before writing the transposition table. Reuse just their static evaluations.
+    // The low 16 bits of the position key select a slot, so the other 48 bits and the score fit in one word.
+    Score evaluate(const Position& pos, int ply) {
+        static_assert(SCORE_KNOWN_WIN < (1 << 15));
+        const Key key = pos.key();
+        auto& slot = eval_cache[std::uint16_t(key)];
+        if (slot && (slot >> 16) == (key >> 16)) return std::int16_t(slot);
+        const Score value = net ? nn.evaluate(*net, pos, ply) : evaluator->linear(pos);
+        slot = (key & ~Key(0xffff)) | std::uint16_t(value);
+        return value;
+    }
     Score conversion_eval(const Position& pos, bool winning) const;
 
     void clear() {
+        clear_eval_cache();
         std::memset(history, 0, sizeof(history));
         std::memset(cont, 0, sizeof(cont));
         std::memset(killers, 0, sizeof(killers));
     }
+
+    void clear_eval_cache() { std::memset(eval_cache, 0, sizeof(eval_cache)); }
 
     void setup(const Position& root, const std::vector<Key>& game_keys, const std::vector<Move>& root_moves);
     void iterate(const Limits& limits, TimeControl& tc, const Engine::InfoFn* on_info);
@@ -108,6 +121,7 @@ struct Worker {
     const Evaluator* evaluator = nullptr;
     const nnue::Network* net = nullptr;  // the evaluator's network, if it has one
     nnue::AccumulatorStack nn;
+    std::uint64_t eval_cache[1 << 16];
 
     Position root;
     std::vector<RootMove> roots;
@@ -670,6 +684,12 @@ void Engine::set_threads(int n) {
 
 void Engine::set_hash_mb(std::size_t mb) { tt_.resize(mb); }
 
+void Engine::set_evaluator(std::shared_ptr<const Evaluator> e) {
+    eval_ = std::move(e);
+    tt_.clear();
+    for (auto& w : workers_) w->clear_eval_cache();
+}
+
 void Engine::new_game() {
     tt_.clear();
     for (auto& w : workers_) w->clear();
@@ -767,7 +787,7 @@ bool Engine::draws_at_once(const Move& m) const {
 // own rule draws, and a distance to a win says nothing about the no-progress count unless it is checked here.
 Engine::Claim Engine::claim(const SearchResult& r) const {
     if (draws_at_once(r.best)) return Claim::Draw;
-    if (r.score < SCORE_KNOWN_WIN) return Claim::None;
+    if (r.from_book || r.score < SCORE_KNOWN_WIN) return Claim::None;
     // The root itself is already a draw: its third occurrence (the last rev positions before it are the ones it can
     // repeat), or the no-progress limit reached.
     const int rev = root_.reversible_plies();
@@ -941,6 +961,7 @@ SearchResult Engine::go(const Limits& limits, InfoFn on_info) {
         root_.reversible_plies() == 0 && !db_root) {
         book_seed_ = book_seed_ * 6364136223846793005ull + 1442695040888963407ull;
         if (auto m = book_->probe(root_, book_margin_, book_seed_ >> 33, avoid_.get())) {
+            result.from_book = true;
             for (const Book::Entry& e : book_->lookup(root_))
                 if (Book::to_move(root_, e) == m) result.score = e.score;
             result.best = *m;

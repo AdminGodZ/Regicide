@@ -83,6 +83,8 @@ if(REGICIDE_LTO)
   include(CheckIPOSupported)
   check_ipo_supported(RESULT ipo_ok OUTPUT ipo_msg)
   if(ipo_ok)
+    # The directory default only initializes targets created below this point.
+    set_property(TARGET regicide_core PROPERTY INTERPROCEDURAL_OPTIMIZATION_RELEASE ON)
     set(CMAKE_INTERPROCEDURAL_OPTIMIZATION_RELEASE ON)
   endif()
 endif()
@@ -155,6 +157,8 @@ add_test(NAME cb_api COMMAND cb_api_test $<TARGET_FILE:regicide_cb>)
 
 add_executable(selfplay tools/selfplay.cpp)
 target_link_libraries(selfplay PRIVATE regicide_core)
+add_test(NAME selfplay_positions COMMAND ${CMAKE_COMMAND} -DSELFPLAY=$<TARGET_FILE:selfplay>
+         -P ${CMAKE_SOURCE_DIR}/cmake/check_selfplay.cmake)
 
 add_executable(datagen tools/datagen.cpp)
 target_link_libraries(datagen PRIVATE regicide_core)
@@ -184,6 +188,10 @@ target_link_libraries(booklab_bookcmp PRIVATE regicide_core)
 
 add_executable(truth tools/truth.cpp)
 target_link_libraries(truth PRIVATE regicide_core)
+add_executable(relabel_test tests/relabel_test.cpp)
+target_include_directories(relabel_test PRIVATE tools)
+target_link_libraries(relabel_test PRIVATE regicide_core)
+add_test(NAME truth_relabel_own_value COMMAND relabel_test)
 
 add_executable(rescore tools/rescore.cpp)
 target_link_libraries(rescore PRIVATE regicide_core)

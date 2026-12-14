@@ -6,6 +6,7 @@
 #include <dlfcn.h>
 #endif
 
+#include <chrono>
 #include <cstring>
 #include <filesystem>
 #include <iostream>
@@ -74,6 +75,49 @@ int main(int argc, char** argv) {
         return 1;
     }
 
+    // Loading a different book changes the move, preserves the selected mode and cannot manufacture a win claim.
+    {
+        const Position start;
+        MoveList moves;
+        generate_moves(start, moves);
+        const auto builtin = Book::builtin()->probe(start);
+        const Move chosen = (builtin == moves[1]) ? moves[2] : moves[1];
+        Book custom;
+        custom.add(Book::make_entry(start, chosen, 29999, 7));
+        custom.finalize();
+        const auto stamp = std::to_string(std::chrono::steady_clock::now().time_since_epoch().count());
+        const auto path = (std::filesystem::temp_directory_path() / ("regicide book " + stamp + ".bin")).string();
+        if (!custom.save(path)) return 1;
+        auto expect = [&](const std::string& cmd, const std::string& want) {
+            return command(cmd.c_str(), reply) == 1 && reply == want;
+        };
+        auto plays = [&](Move m) {
+            Position next = start;
+            next.make_move(m);
+            Board8x8 want, b;
+            to_board(next, want);
+            to_board(start, b);
+            char str[1024] = "";
+            int playnow = 1;  // off-book, the fallback is the first legal move
+            unsigned char cbmove[512];
+            return getmove(b, 2, 0.01, str, &playnow, 1, 0, cbmove) == 3 &&
+                   std::memcmp(b, want, sizeof(Board8x8)) == 0;
+        };
+        const bool loaded = expect("get bookfile", "builtin") && expect("set book 0", "0") &&
+                            expect("set bookfile " + path, "1") && expect("get bookfile", path) &&
+                            expect("get book", "0") && plays(moves[0]);
+        std::filesystem::remove(path);
+        if (!loaded || !expect("set book 3", "3") || !plays(chosen) ||
+            command(("set bookfile " + path).c_str(), reply) != 0 ||
+            command("set bookfile " REGICIDE_SOURCE_DIR "/src/weights/eval.bin", reply) != 0 ||
+            !expect("get bookfile", path) || !plays(chosen) || !expect("get avoidfile", "builtin") ||
+            !expect("set bookfile builtin", std::to_string(Book::builtin()->size())) ||
+            !expect("get bookfile", "builtin") || !plays(builtin.value_or(moves[0]))) {
+            std::cerr << "book file selection failed: " << reply << '\n';
+            return 1;
+        }
+    }
+
     // Avoid list: with every opening move but one avoided, that one is played; "set avoid 0" turns it off.
     {
         const Position start;
@@ -113,8 +157,8 @@ int main(int argc, char** argv) {
     }
 
     // Malformed commands are answered as not handled; none may throw out of the library.
-    for (const char* bad : {"set evalfile", "set avoidfile", "set dbpath", "set param tm_soft=abc", "set param tm_soft",
-                            "set", ""})
+    for (const char* bad : {"set evalfile", "set avoidfile", "set bookfile", "set dbpath", "set param tm_soft=abc",
+                            "set param tm_soft", "set", ""})
         if (command(bad, reply) != 0) {
             std::cerr << "malformed command accepted: '" << bad << "' -> " << reply << '\n';
             return 1;
