@@ -14,8 +14,8 @@ endif()
 option(REGICIDE_NATIVE "Optimize for the host CPU (-march=native)" ON)
 option(REGICIDE_LTO "Enable link-time optimization in Release builds" ON)
 # Files for other people's computers need a fixed target CPU instead of the build machine's. The release builds use
-# x86-64-v3 (AVX2) and apple-m1 (NEON with dot product). Set, it replaces
-# REGICIDE_NATIVE in every build type: -march=<value> on x86-64, -mcpu=<value> on Arm.
+# x86-64-v3 (AVX2) and apple-m1 (NEON with dot product). Set, it replaces REGICIDE_NATIVE in every build type:
+# -march=<value> on x86-64, -mcpu=<value> on Arm.
 set(REGICIDE_ARCH "" CACHE STRING "Target CPU, e.g. x86-64-v3 or apple-m1 (empty: REGICIDE_NATIVE decides)")
 option(REGICIDE_RUNTIME_VNNI "Use AVX-VNNI for the sparse NNUE layer on capable AVX2 processors" ON)
 # Release files carry their C++ runtime, so they run without a compiler's runtime libraries installed: -static on

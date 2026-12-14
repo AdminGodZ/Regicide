@@ -162,13 +162,21 @@ inline void affine_chunks(const std::int8_t* a, Chunk chunk, int count, const st
     for (int r = 0; r < R; ++r) vst1q_s32(out + 4 * r, s[0][r]);
 }
 #elif REGICIDE_NNUE_AVX2
-// SCReLU on 16 accumulators. For c in 0..255, c << 7 fits in a positive signed word, and the
-// high half of the product (c << 7) * c is exactly (c * c) >> 9.
-inline __m256i screlu16(const std::int16_t* v) {
-    static_assert(QA == 255);
-    const __m256i raw = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(v));
-    const __m256i c = _mm256_min_epi16(_mm256_max_epi16(raw, _mm256_setzero_si256()), _mm256_set1_epi16(QA));
-    return _mm256_mulhi_epi16(_mm256_slli_epi16(c, 7), c);
+// Appends the 4-byte chunks of a[n] that are not all zero, numbered from `base`, to nnz[count..], in order, and
+// returns the new count.
+inline int find_nnz(const std::int8_t* a, int n, std::uint16_t* nnz, int count, int base_chunk) {
+    const __m256i zero = _mm256_setzero_si256();
+    __m128i base = _mm_set1_epi16(std::int16_t(base_chunk));
+    for (int i = 0; i < n; i += 32) {
+        // Activations are 0..127, so a chunk read as int32 is non-zero exactly when it is positive.
+        const __m256i c = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(a + i));
+        const unsigned mask = unsigned(_mm256_movemask_ps(_mm256_castsi256_ps(_mm256_cmpgt_epi32(c, zero))));
+        const __m128i index = _mm_load_si128(reinterpret_cast<const __m128i*>(NNZ_TABLE.index[mask]));
+        _mm_storeu_si128(reinterpret_cast<__m128i*>(nnz + count), _mm_add_epi16(base, index));
+        count += NNZ_TABLE.count[mask];
+        base = _mm_add_epi16(base, _mm_set1_epi16(8));
+    }
+    return count;
 }
 
 // acc plus, in each 32-bit lane, the dot product of 4 unsigned bytes of x with 4 signed bytes of w.
@@ -488,27 +496,14 @@ int Network::transform(const std::int16_t* v, std::int8_t* out, std::uint16_t* n
             count += NNZ_TABLE.count[mask];
             index_base = vaddq_u16(index_base, vdupq_n_u16(8));
         }
-#elif REGICIDE_NNUE_AVX2
-        __m128i index_base = _mm_set1_epi16(std::int16_t(base));
-        for (int i = 0; i < ft; i += 32) {
-            // Packing works per 128-bit lane. Restore feature order before emitting the activations
-            // and use that same register to collect the nonzero 4-byte chunks for the first layer.
-            const __m256i packed = _mm256_packus_epi16(screlu16(v + i), screlu16(v + i + 16));
-            const __m256i a = _mm256_permute4x64_epi64(packed, 0xd8);
-            _mm256_storeu_si256(reinterpret_cast<__m256i*>(out + i), a);
-            // All bytes are 0..127, so a nonzero chunk is also positive as a signed int32.
-            const __m256i nz = _mm256_cmpgt_epi32(a, _mm256_setzero_si256());
-            const unsigned mask = unsigned(_mm256_movemask_ps(_mm256_castsi256_ps(nz)));
-            const __m128i index = _mm_load_si128(reinterpret_cast<const __m128i*>(NNZ_TABLE.index[mask]));
-            _mm_storeu_si128(reinterpret_cast<__m128i*>(nnz + count), _mm_add_epi16(index_base, index));
-            count += NNZ_TABLE.count[mask];
-            index_base = _mm_add_epi16(index_base, _mm_set1_epi16(8));
-        }
 #else
         for (int i = 0; i < ft; ++i) {
             const int c = std::clamp<int>(v[i], 0, QA);
             out[i] = std::int8_t((c * c) >> 9);
         }
+#if REGICIDE_NNUE_AVX2
+        count = find_nnz(out, ft, nnz, count, base);
+#endif
 #endif
         (void)nnz;
         (void)base;
