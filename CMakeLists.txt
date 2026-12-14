@@ -159,6 +159,8 @@ add_test(NAME cb_api COMMAND cb_api_test $<TARGET_FILE:regicide_cb>)
 
 add_executable(selfplay tools/selfplay.cpp)
 target_link_libraries(selfplay PRIVATE regicide_core)
+add_test(NAME selfplay_positions COMMAND ${CMAKE_COMMAND} -DSELFPLAY=$<TARGET_FILE:selfplay>
+         -P ${CMAKE_SOURCE_DIR}/cmake/check_selfplay.cmake)
 
 add_executable(datagen tools/datagen.cpp)
 target_link_libraries(datagen PRIVATE regicide_core)
