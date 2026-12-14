@@ -323,6 +323,15 @@ int main(int argc, char** argv) {
         // Review A round 7: after 1-5 White's 3-8 would make B:WK8:BK2,K5 for the third time.
         // Choosing 1-6 wins in the same distance without offering the draw.
         const int avoids_draw = claim("B:WK3:BK1,K2", "B:WK8:BK2,K5 5-1 8-3 1-5 3-8 5-1 8-3", "1-6");
+        // The root is Win/3, but 19-23 permits a third occurrence. After 19-24 the first conversion
+        // is four plies away. The same move can be claimed at 74 reversible plies but no longer at 75.
+        const std::string tail =
+            "2-6 11-8 5-9 8-3 9-5 3-7 5-1 7-2 6-10 2-6 10-7 6-9 1-5 9-6 7-2 6-1 5-9 1-6 9-13 6-1 2-7 1-6 7-11 "
+            "6-1 11-15 1-6 13-17 6-9 15-18 9-5 18-23 5-9 17-22 9-5 22-26 5-1 26-31 1-6 23-19 6-9 19-15 9-14 "
+            "31-26 14-17 26-23 17-14 15-11 14-17 11-8 17-21 23-27 21-25 8-11 25-22 27-24 22-18 11-8 18-23 8-12 "
+            "23-18 24-20 18-15 20-16 15-10 16-19 10-7 19-23 7-11 23-19 11-16 19-23 16-11 23-19 11-16";
+        const int alt74 = claim("B:WK16:BK12,K19", "B:WK11:BK2,K5 " + tail, "19-24");
+        const int alt75 = claim("B:WK16:BK12,K19", "W:WK16:BK2,K5 16-11 " + tail, "19-24");
         // B:WK30:BK25,K26 is a table draw. A search stopped before it has scored a move (playnow already set) plays
         // its first root move: not one into a table win for White (the first generated, 25-21, is), and it claims
         // nothing (3).
@@ -354,9 +363,11 @@ int main(int argc, char** argv) {
         std::cout << "table win claims: after 77 king moves " << late << " (not 1), without history " << fresh
                   << " (1); searched table win after 4 king moves " << searched << " (1), after 38 " << searched_late
                   << " (not 1); avoids a drawing reply with 1-6 " << avoids_draw << " (1)\n"
+                  << "19-24 after 74 king moves " << alt74 << " (1), after 75 " << alt75 << " (3)\n"
                   << "stopped at a table draw: " << stopped_move << (holds ? " keeps" : " gives up") << " the draw, "
                   << stopped << " (3)\n";
-        if (late == 1 || fresh != 1 || searched != 1 || searched_late == 1 || avoids_draw != 1 || !holds || stopped != 3)
+        if (late == 1 || fresh != 1 || searched != 1 || searched_late == 1 || avoids_draw != 1 || alt74 != 1 ||
+            alt75 != 3 || !holds || stopped != 3)
             return 1;
     }
     return 0;
