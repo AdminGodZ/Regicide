@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <iostream>
 #include <memory>
+#include <sstream>
 #include <string>
 #include <vector>
 
@@ -240,6 +241,49 @@ int main() {
         check(keeps_win(e.go(l).best), "play-now in WLD-only search avoids the drawing reply");
         e.set_stop_poll({});
         check(keeps_win(e.go(l).best), "WLD-only search avoids the drawing reply");
+    }
+
+    // Checking only the first reply failed these legal histories. The defender can force a draw
+    // several plies into the normal table line. These alternatives were verified by retrograde
+    // analysis with the boards already seen twice removed from the game graph.
+    struct Trap {
+        const char *start, *moves, *trap, *winning, *other;
+    };
+    const Trap traps[] = {
+        {"B:WK12:BK8,K24", "8-4 12-16 4-8 16-12 8-4 12-16", "24-20", "24-27", "24-28"},
+        {"B:WK12:BK15", "15-18 12-8 18-15 8-12 15-18 12-8", "18-14", "18-23", ""},
+        {"B:WK21:BK1,K9", "1-5 21-17 5-1 17-21 1-5 21-17 9-6 17-14 6-1 14-17 1-6 17-14", "6-1", "5-1", "6-2"},
+    };
+    for (const auto& t : traps) {
+        Position g;
+        check(g.set_fen(t.start), "trap start");
+        std::vector<Position> history;
+        std::istringstream line(t.moves);
+        for (std::string text; line >> text;) {
+            Move m;
+            if (!parse_move(g, text, m)) {
+                check(false, "illegal trap history");
+                break;
+            }
+            history.push_back(g);
+            g.make_move(m);
+        }
+        Engine e;
+        e.set_hash_mb(1);
+        e.set_egdb_pieces(3);
+        e.set_position(g, history);
+        Limits l;
+        l.depth = 4;
+        const SearchResult r = e.go(l);
+        const std::string best = move_text(g, r.best);
+        check((best == t.winning || best == t.other) && e.claim(r) == Engine::Claim::Win,
+              "find the forced win at " + g.fen() + ", chose " + best + " score " + std::to_string(r.score));
+        Move trap;
+        check(parse_move(g, t.trap, trap), "trap move is legal");
+        l.searchmoves = {trap};
+        const SearchResult only = e.go(l);
+        check(only.best == trap && only.score < SCORE_KNOWN_WIN && e.claim(only) == Engine::Claim::None,
+              "no win claim on a line refuted by a later repetition at " + g.fen());
     }
 
     test_egdb::remove(dir);

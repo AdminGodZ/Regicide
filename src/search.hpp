@@ -172,6 +172,7 @@ private:
     std::vector<std::unique_ptr<struct Worker>> workers_;
     Position root_;
     std::vector<Key> history_;
+    std::vector<Position> twice_;  // already seen twice in the current reversible run, including the root
     std::atomic<bool> stop_{false};
     std::function<bool()> stop_poll_;
     std::shared_ptr<const Evaluator> eval_ = Evaluator::builtin();

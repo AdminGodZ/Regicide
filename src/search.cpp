@@ -7,6 +7,7 @@
 #include <optional>
 #include <thread>
 
+#include "conversion.hpp"
 #include "egdb/egdb.hpp"
 #include "movegen.hpp"
 #include "nnue.hpp"
@@ -710,6 +711,13 @@ void Engine::set_position(const Position& root, const std::vector<Position>& his
         next = &*it;
     }
     root_.set_reversible_plies(rev);
+    // A later visit to one of these boards would end the game. Keep the boards themselves so the
+    // conversion proof can use their table distances to rule out irrelevant repetitions.
+    twice_.clear();
+    if (rev >= 4 && rev < NO_PROGRESS_PLIES) {
+        for (auto it = history.end() - rev; it != history.end(); ++it)
+            if (*it == root || std::find(it + 1, history.end(), *it) != history.end()) twice_.push_back(*it);
+    }
 }
 
 // Database play when the root is in the MTC tables and decided. The winner keeps the WLD win: at MTC 0 it plays a
@@ -897,7 +905,8 @@ SearchResult Engine::go(const Limits& limits, InfoFn on_info) {
         const auto draw =
             std::ranges::find_if(root_moves, [&](const Move& m) { return draw_after(m, false) == Draw::Now; });
         if (draw != root_moves.end()) db = std::pair{*draw, Score(SCORE_DRAW)};
-    } else if (db && conversion_ > 0) {
+    } else if (db && conversion_ > 0 &&
+               (!twice_.empty() || root_.reversible_plies() + SCORE_DB_WIN - db->second >= NO_PROGRESS_PLIES)) {
         const Draw draw = draw_after(db->first, true);
         if (draw != Draw::None) {
             std::vector<Move> safe;
@@ -905,10 +914,17 @@ SearchResult Engine::go(const Limits& limits, InfoFn on_info) {
                 if (draw_after(m, true) == Draw::None) safe.push_back(m);
             if (auto alt = egdb_root_move(root_, safe))
                 db = alt;
-            else if (draw == Draw::Now)
-                db.reset();
             else
                 db->second = SCORE_DRAW;  // the opponent can draw, so this is no longer a proven win
+        }
+        // Even a move that passes both immediate checks may have to revisit a board from the game
+        // several moves later. Check all defences before claiming it, or find another route.
+        if (db->second >= SCORE_KNOWN_WIN) {
+            const auto stop = [&] {
+                return stop_.load(std::memory_order_relaxed) || (stop_poll_ && stop_poll_()) ||
+                       (tc.hard_ms && elapsed_ms(tc.start) >= tc.hard_ms);
+            };
+            db = prove_conversion(root_, root_moves, twice_, db->first, stop);
         }
     }
     if (db.has_value()) {

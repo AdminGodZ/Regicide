@@ -50,6 +50,7 @@ add_library(regicide_core STATIC
   src/perft.cpp
   src/eval.cpp
   src/nnue.cpp
+  src/conversion.cpp
   src/search.cpp
   src/tt.cpp
   src/bench.cpp
