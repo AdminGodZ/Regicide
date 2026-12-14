@@ -1,9 +1,9 @@
 // Endgame-database truth for training data (DataRecord files written by datagen).
 //
 //   truth census  --egdb DIR FILE...                 piece-count histogram, games, database vs game result
-//   truth relabel --egdb DIR --in IN --out OUT       game results := database value of the game's first record
-//                                                    with <= database pieces (games that never get there keep
-//                                                    theirs); records are copied otherwise unchanged
+//   truth relabel --egdb DIR --in IN --out OUT       each known position gets its own result, earlier records
+//                                                    get the first known result, other fields stay unchanged
+//   truth labelcheck --egdb DIR FILE...              check stored results against each covered position
 //   truth pilot   --egdb DIR --n 200000 --min 9 --max 14 --nodes 10000,50000,200000 --threads 8 --seed 1
 //                 --out pilot.csv FILE...            searches random records with the database at each budget
 //   truth split   --in IN --out OUT --min 9 --max 12 --proven [--from F]   copies matching records (F: first
@@ -24,6 +24,7 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <map>
@@ -39,6 +40,7 @@
 #include "label.hpp"
 #include "movegen.hpp"
 #include "position.hpp"
+#include "relabel.hpp"
 #include "search.hpp"
 
 using namespace regicide;
@@ -59,13 +61,7 @@ bool same_game(const DataRecord& a, const DataRecord& b) {
     return true;
 }
 
-// Database value from black's point of view: 1 / 0 / -1, or 2 when unknown.
-int db_black(const DataRecord& r) {
-    const egdb::Wld w = egdb::probe(r.black, r.white, r.kings, r.color());
-    if (w == egdb::Wld::Unknown) return 2;
-    const int s = w == egdb::Wld::Win ? 1 : w == egdb::Wld::Loss ? -1 : 0;
-    return r.color() == BLACK ? s : -s;
-}
+using truth::db_black;
 
 struct Reader {
     std::FILE* f = nullptr;
@@ -178,30 +174,63 @@ int census(const std::vector<std::string>& files) {
 
 int relabel(const std::string& in, const std::string& out) {
     const int db = egdb::max_pieces();
+    std::error_code ec;
+    const auto bytes = std::filesystem::file_size(in, ec);
+    if (ec || bytes % sizeof(DataRecord)) return std::cerr << "invalid input " << in << '\n', 1;
+    if (std::filesystem::equivalent(in, out, ec)) return std::cerr << "input and output must differ\n", 1;
     std::FILE* o = std::fopen(out.c_str(), "wb");
     if (!o) {
         std::cerr << "cannot open " << out << '\n';
         return 1;
     }
-    long games = 0, changed = 0, records = 0;
-    bool flagged = false;
+    std::size_t games = 0, changed = 0, records = 0, changed_records = 0;
+    bool flagged = false, failed = false;
     for_each_game(in, [&](std::vector<DataRecord>& g) {
-        const auto it = std::find_if(g.begin(), g.end(), [&](const DataRecord& r) { return r.pieces() <= db; });
-        if (it != g.end()) {
-            const int v = db_black(*it);
-            if (v != 2 && v != g[0].result) {
-                ++changed;
-                for (auto& r : g) r.result = std::int8_t(v);
+        if (failed) return;
+        const auto count = truth::relabel_game(g, db);
+        changed += count != 0;
+        changed_records += count;
+        ++games;
+        records += g.size();
+        failed = std::fwrite(g.data(), sizeof(DataRecord), g.size(), o) != g.size();
+    }, &flagged);
+    if (std::fclose(o) != 0 || failed || records != bytes / sizeof(DataRecord))
+        return std::cerr << "incomplete relabel output " << out << '\n', 1;
+    std::printf("relabel %s -> %s: records %zu games %zu (boundaries: %s) relabelled %zu games, %zu records\n",
+                base(in).c_str(), base(out).c_str(), records, games, flagged ? "flags" : "heuristic", changed,
+                changed_records);
+    return 0;
+}
+
+// Check records directly. In a legacy file the corrected results can change inside a game, so inferring
+// game boundaries from them again would give misleading game counts.
+int labelcheck(const std::vector<std::string>& files) {
+    if (files.empty()) return std::cerr << "labelcheck needs a data file\n", 2;
+    const int db = egdb::max_pieces();
+    bool failed = false;
+    for (const auto& file : files) {
+        Reader in(file);
+        if (!in.f) return std::cerr << "cannot open " << file << '\n', 1;
+        std::size_t records = 0, checked = 0, wrong = 0, unknown = 0;
+        DataRecord r;
+        while (in.next(r)) {
+            ++records;
+            if (r.pieces() > db) continue;
+            const int value = db_black(r);
+            if (value == 2) ++unknown;
+            else {
+                ++checked;
+                wrong += r.result != value;
             }
         }
-        ++games;
-        records += long(g.size());
-        std::fwrite(g.data(), sizeof(DataRecord), g.size(), o);
-    }, &flagged);
-    std::fclose(o);
-    std::printf("relabel %s -> %s: records %ld games %ld (boundaries: %s) relabelled %ld\n", base(in).c_str(),
-                base(out).c_str(), records, games, flagged ? "flags" : "heuristic", changed);
-    return 0;
+        std::error_code ec;
+        if (std::ferror(in.f) || std::filesystem::file_size(file, ec) != records * sizeof(DataRecord) || ec)
+            return std::cerr << "incomplete input " << file << '\n', 1;
+        std::printf("%s: records %zu checked %zu unknown %zu wrong %zu\n", base(file).c_str(), records, checked,
+                    unknown, wrong);
+        failed |= wrong != 0 || unknown != 0;
+    }
+    return failed ? 1 : 0;
 }
 
 // Uniform random records with min..max pieces from the files (by global index), searched at each node budget.
@@ -428,7 +457,7 @@ int split(const std::string& in, const std::string& out, int lo, int hi, bool pr
 }  // namespace
 
 int main(int argc, char** argv) {
-    if (argc < 2) return std::cerr << "usage: truth census|relabel|pilot|split ...\n", 2;
+    if (argc < 2) return std::cerr << "usage: truth census|relabel|labelcheck|pilot|split ...\n", 2;
     const std::string cmd = argv[1];
     std::string egdb_dir, in, out = "pilot.csv", opponents;
     std::vector<std::string> files;
@@ -466,6 +495,7 @@ int main(int argc, char** argv) {
     if (cmd == "seeds") return seeds(files, lo, hi, opponents, out);
     if (egdb_dir.empty() || !egdb::init(egdb_dir, 4096)) return std::cerr << "cannot load egdb (--egdb DIR)\n", 1;
     if (cmd == "census") return census(files);
+    if (cmd == "labelcheck") return labelcheck(files);
     if (cmd == "relabel") return relabel(in, out);
     if (cmd == "pilot") return pilot(files, n, lo, hi, budgets, threads, seed, out);
     if (cmd == "fens") {  // --in F --min A --max B --n K --seed S: random records as "FEN database-value(stm)"
