@@ -1,7 +1,8 @@
 // A root the endgame database decides is played from the database, past the book and the avoid list: a book move
 // that throws the win is not taken, and the avoid list does not push the engine off the move it would choose.
 // The same for a root the database knows as a draw: neither a book move nor the avoid list makes it a loss.
-// Builds a 2..3-piece database (WLD and MTC) in a temporary directory; the engine uses only its WLD values.
+// Builds a 2..3-piece database in a temporary directory and checks both WLD-only and distance play.
+#include <algorithm>
 #include <iostream>
 #include <memory>
 #include <string>
@@ -168,6 +169,61 @@ int main() {
         e.new_game();
         e.set_position(g);  // the same board without its history: the table move
         check(e.go(l).best != repeat, "without the history the longest defence is played");
+    }
+
+    // From this board the distance move is 1-5. With this history White can answer 3-8, drawing on
+    // the third occurrence. An explicit request for 1-5 must still return that move without claiming a win.
+    {
+        Position g;
+        check(g.set_fen("B:WK8:BK2,K5"), "history start");
+        std::vector<Position> history;
+        for (const char* text : {"5-1", "8-3", "1-5", "3-8", "5-1", "8-3"}) {
+            Move m;
+            if (!parse_move(g, text, m)) {
+                check(false, "legal history");
+                break;
+            }
+            history.push_back(g);
+            g.make_move(m);
+        }
+        check(g.fen() == "B:WK3:BK1,K2" && probe(g) == Wld::Win, "reach the won board");
+        Engine e;
+        e.set_hash_mb(1);
+        e.set_evaluator(Evaluator::hce());
+        e.set_egdb_pieces(3);
+        Limits l;
+        l.depth = 4;
+        e.set_position(g);
+        const Move usual = e.go(l).best;
+        check(move_text(g, usual) == "1-5", "the ordinary table move without history");
+
+        auto keeps_win = [&](const Move& m) {
+            Position c = g;
+            c.make_move(m);
+            if (probe(c) != Wld::Loss || std::count(history.begin(), history.end(), c) >= 2) return false;
+            MoveList replies;
+            generate_moves(c, replies);
+            for (const Move& reply : replies) {
+                Position after = c;
+                after.make_move(reply);
+                if (std::count(history.begin(), history.end(), after) + (after == g) >= 2) return false;
+            }
+            return true;
+        };
+        check(!keeps_win(usual), "the ordinary move gives White a draw");
+        e.set_position(g, history);
+        l.searchmoves = {usual};
+        const SearchResult forced = e.go(l);
+        check(forced.best == usual && e.claim(forced) == Engine::Claim::None, "no win claim on the restricted move");
+        l.searchmoves.clear();
+        const SearchResult alt = e.go(l);
+        check(keeps_win(alt.best) && alt.nodes == 0, "choose a different table win before White can repeat");
+        check(e.claim(alt) == Engine::Claim::Win, "the alternative can be claimed");
+        e.set_egdb_mtc_pieces(0);
+        e.set_stop_poll([] { return true; });
+        check(keeps_win(e.go(l).best), "play-now in WLD-only search avoids the drawing reply");
+        e.set_stop_poll({});
+        check(keeps_win(e.go(l).best), "WLD-only search avoids the drawing reply");
     }
 
     test_egdb::remove(dir);
