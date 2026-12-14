@@ -171,13 +171,24 @@ int main() {
         check(e.go(l).best != repeat, "without the history the longest defence is played");
     }
 
-    // From this board the distance move is 1-5. With this history White can answer 3-8, drawing on
-    // the third occurrence. An explicit request for 1-5 must still return that move without claiming a win.
-    {
+    // Each normal table move permits White to return to the starting board for the third time.
+    // In the first two cases the alternative has the same distance. In the third it costs one more ply.
+    struct Case {
+        const char* start;
+        const char* moves[6];
+        const char *usual, *safe;
+        int distance;
+    };
+    const Case cases[] = {
+        {"B:WK8:BK2,K5", {"5-1", "8-3", "1-5", "3-8", "5-1", "8-3"}, "1-5", "1-6", 6},
+        {"B:WK16:BK3,K7", {"7-10", "16-12", "10-7", "12-16", "7-10", "16-12"}, "10-7", "10-15", 3},
+        {"B:WK11:BK12,K23", {"23-19", "11-16", "19-23", "16-11", "23-19", "11-16"}, "19-23", "19-24", 4},
+    };
+    for (const Case& t : cases) {
         Position g;
-        check(g.set_fen("B:WK8:BK2,K5"), "history start");
+        check(g.set_fen(t.start), "history start");
         std::vector<Position> history;
-        for (const char* text : {"5-1", "8-3", "1-5", "3-8", "5-1", "8-3"}) {
+        for (const char* text : t.moves) {
             Move m;
             if (!parse_move(g, text, m)) {
                 check(false, "legal history");
@@ -186,7 +197,7 @@ int main() {
             history.push_back(g);
             g.make_move(m);
         }
-        check(g.fen() == "B:WK3:BK1,K2" && probe(g) == Wld::Win, "reach the won board");
+        check(probe(g) == Wld::Win, "reach the won board");
         Engine e;
         e.set_hash_mb(1);
         e.set_evaluator(Evaluator::hce());
@@ -195,7 +206,7 @@ int main() {
         l.depth = 4;
         e.set_position(g);
         const Move usual = e.go(l).best;
-        check(move_text(g, usual) == "1-5", "the ordinary table move without history");
+        check(move_text(g, usual) == t.usual, "the ordinary table move without history at " + g.fen());
 
         auto keeps_win = [&](const Move& m) {
             Position c = g;
@@ -213,12 +224,17 @@ int main() {
         check(!keeps_win(usual), "the ordinary move gives White a draw");
         e.set_position(g, history);
         l.searchmoves = {usual};
-        const SearchResult forced = e.go(l);
-        check(forced.best == usual && e.claim(forced) == Engine::Claim::None, "no win claim on the restricted move");
+        SearchResult forced = e.go(l);
+        check(forced.best == usual && forced.score == SCORE_DRAW && e.claim(forced) == Engine::Claim::None,
+              "the opponent can draw but has yet to do so");
+        forced.score = SCORE_DB_WIN;
+        check(e.claim(forced) == Engine::Claim::None, "the claim independently checks a scoring move");
         l.searchmoves.clear();
         const SearchResult alt = e.go(l);
-        check(keeps_win(alt.best) && alt.nodes == 0, "choose a different table win before White can repeat");
-        check(e.claim(alt) == Engine::Claim::Win, "the alternative can be claimed");
+        check(move_text(g, alt.best) == t.safe && keeps_win(alt.best) && alt.nodes == 0,
+              "choose a different table win before White can repeat at " + g.fen());
+        check(alt.score == SCORE_DB_WIN - t.distance && e.claim(alt) == Engine::Claim::Win,
+              "the alternative is scored at its own distance at " + g.fen());
         e.set_egdb_mtc_pieces(0);
         e.set_stop_poll([] { return true; });
         check(keeps_win(e.go(l).best), "play-now in WLD-only search avoids the drawing reply");

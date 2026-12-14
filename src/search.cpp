@@ -894,7 +894,8 @@ SearchResult Engine::go(const Limits& limits, InfoFn on_info) {
     // drawing reply in this particular game. Only then look up an alternative, still requiring a table win.
     auto db = limits.infinite ? std::nullopt : egdb_root_move(root_, root_moves);
     if (conversion_ < 0 && !limits.infinite) {
-        const auto draw = std::ranges::find_if(root_moves, [&](const Move& m) { return draw_after(m, false) == Draw::Now; });
+        const auto draw =
+            std::ranges::find_if(root_moves, [&](const Move& m) { return draw_after(m, false) == Draw::Now; });
         if (draw != root_moves.end()) db = std::pair{*draw, Score(SCORE_DRAW)};
     } else if (db && conversion_ > 0) {
         const Draw draw = draw_after(db->first, true);
@@ -906,6 +907,8 @@ SearchResult Engine::go(const Limits& limits, InfoFn on_info) {
                 db = alt;
             else if (draw == Draw::Now)
                 db.reset();
+            else
+                db->second = SCORE_DRAW;  // the opponent can draw, so this is no longer a proven win
         }
     }
     if (db.has_value()) {

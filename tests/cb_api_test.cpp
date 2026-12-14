@@ -320,9 +320,9 @@ int main(int argc, char** argv) {
             "B:WK5,K21:BK6,K7 6-1 5-9 7-10 9-5 1-6 5-1 6-2 21-25 2-6 1-5 6-2 5-9 10-6 9-5 6-1 5-9 1-5 9-14 5-1 14-10 "
             "2-6 10-7 1-5 7-3 5-1 3-8 1-5 8-4 5-1 25-30 1-5 4-8 5-1 8-3 1-5 3-7 5-1 7-10",
             "6x15");
-        // Review A round 7: B:WK3:BK1,K2 for the second time; after 1-5 White's 3-8 makes B:WK8:BK2,K5 for the
-        // third time, a draw: no win claim (and 1-5 is still the move played).
-        const int reply_draw = claim("B:WK3:BK1,K2", "B:WK8:BK2,K5 5-1 8-3 1-5 3-8 5-1 8-3", "1-5");
+        // Review A round 7: after 1-5 White's 3-8 would make B:WK8:BK2,K5 for the third time.
+        // Choosing 1-6 wins in the same distance without offering the draw.
+        const int avoids_draw = claim("B:WK3:BK1,K2", "B:WK8:BK2,K5 5-1 8-3 1-5 3-8 5-1 8-3", "1-6");
         // B:WK30:BK25,K26 is a table draw. A search stopped before it has scored a move (playnow already set) plays
         // its first root move: not one into a table win for White (the first generated, 25-21, is), and it claims
         // nothing (3).
@@ -353,11 +353,10 @@ int main(int argc, char** argv) {
         test_egdb::remove(dir);
         std::cout << "table win claims: after 77 king moves " << late << " (not 1), without history " << fresh
                   << " (1); searched table win after 4 king moves " << searched << " (1), after 38 " << searched_late
-                  << " (not 1); the reply can repeat a third time " << reply_draw << " (not 1, not -1)\n"
+                  << " (not 1); avoids a drawing reply with 1-6 " << avoids_draw << " (1)\n"
                   << "stopped at a table draw: " << stopped_move << (holds ? " keeps" : " gives up") << " the draw, "
                   << stopped << " (3)\n";
-        if (late == 1 || fresh != 1 || searched != 1 || searched_late == 1 || reply_draw == 1 || reply_draw == -1 ||
-            !holds || stopped != 3)
+        if (late == 1 || fresh != 1 || searched != 1 || searched_late == 1 || avoids_draw != 1 || !holds || stopped != 3)
             return 1;
     }
     return 0;
