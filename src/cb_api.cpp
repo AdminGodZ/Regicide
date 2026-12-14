@@ -66,6 +66,8 @@ struct State {
     std::size_t hash_mb = 128;
     int threads = 1;
     int book_mode = 3;  // CB_BOOK_BEST_MOVES
+    std::string bookfile = "builtin";
+    std::shared_ptr<const Book> book = Book::builtin();
     std::string egdb_dir;
     std::size_t egdb_cache_mb = 4096;
     std::string evalfile = "builtin";
@@ -79,7 +81,7 @@ struct State {
     struct Shown {
         std::size_t hash_mb = 0;
         int threads = 0, book_mode = 0, egdb_pieces = 0;
-        std::string egdb_dir, evalfile, avoidfile;
+        std::string egdb_dir, evalfile, avoidfile, bookfile;
         bool avoid = false;
     };
     Shown shown;
@@ -88,11 +90,18 @@ struct State {
     // cannot be made, the last published values stay (a refused setting has changed none of them).
     void publish() noexcept {
         try {
-            Shown fresh{hash_mb, threads, book_mode, engine->egdb_pieces(), egdb_dir, evalfile, avoidfile, avoid};
+            Shown fresh{hash_mb, threads, book_mode, engine->egdb_pieces(), egdb_dir,
+                        evalfile, avoidfile, bookfile, avoid};
             std::lock_guard lock(shown_mutex);
             std::swap(shown, fresh);
         } catch (...) {
         }
+    }
+
+    void apply_book() {
+        // 0 = off, 1 = any book move, 2 = good moves (within 0.1 man), 3 = best moves only.
+        constexpr int margin[] = {0, 60, 10, 0};
+        engine->set_book(book_mode ? book : nullptr, margin[book_mode]);
     }
 };
 
@@ -129,7 +138,7 @@ State& state() {
     std::call_once(once, [] {
         s.engine = std::make_unique<Engine>();
         s.engine->set_hash_mb(s.hash_mb);
-        s.engine->set_book(Book::builtin());
+        s.apply_book();
         s.engine->set_avoid(s.avoid_list);
         load_egdb(s, library_dir() + "/egdb", s.egdb_cache_mb);
         s.publish();
@@ -289,6 +298,7 @@ CB_EXPORT int WINAPI enginecommand(const char* command, char reply[1024]) try {
         if (p1 == "hashsize") return answer(std::to_string(s.shown.hash_mb), 1);
         if (p1 == "threads") return answer(std::to_string(s.shown.threads), 1);
         if (p1 == "book") return answer(std::to_string(s.shown.book_mode), 1);
+        if (p1 == "bookfile") return answer(s.shown.bookfile, 1);
         if (p1 == "dbpath") return answer(s.shown.egdb_dir, 1);
         if (p1 == "dbpieces") return answer(std::to_string(s.shown.egdb_pieces), 1);
         if (p1 == "evalfile") return answer(s.shown.evalfile, 1);
@@ -338,18 +348,26 @@ CB_EXPORT int WINAPI enginecommand(const char* command, char reply[1024]) try {
             s.engine->set_avoid(s.avoid ? s.avoid_list : nullptr);
             return answer(s.avoid ? "1" : "0", 1);
         }
-        if (p1 == "avoidfile") {
-            // "set avoidfile <path|builtin>": the avoid list of a book file (RGBK version 2); paths may contain spaces.
-            const std::string full = command;
-            const std::string path = full.substr(full.find("avoidfile") + 10);
-            if (path == "builtin") {
-                s.avoid_list = Book::builtin();
-            } else {
+        if (p1 == "bookfile" || p1 == "avoidfile") {
+            // Keep the book and the extra avoid list independent. Paths may contain spaces.
+            if (p2.empty()) return answer("missing path", 0);
+            std::string tail;
+            std::getline(in, tail);
+            std::string path = p2 + tail;
+            std::shared_ptr<const Book> selected = Book::builtin();
+            if (path != "builtin") {
                 auto b = std::make_shared<Book>();
                 if (!b->load(path)) return answer("cannot load " + path, 0);
-                s.avoid_list = b;
+                selected = std::move(b);
             }
-            s.avoidfile = path;
+            if (p1 == "bookfile") {
+                s.bookfile = std::move(path);
+                s.book = std::move(selected);
+                s.apply_book();
+                return answer(std::to_string(s.book->size()), 1);
+            }
+            s.avoidfile = std::move(path);
+            s.avoid_list = std::move(selected);
             s.engine->set_avoid(s.avoid ? s.avoid_list : nullptr);
             return answer(std::to_string(s.avoid_list->avoid_size()), 1);
         }
@@ -382,10 +400,8 @@ CB_EXPORT int WINAPI enginecommand(const char* command, char reply[1024]) try {
             return answer(std::to_string(s.egdb_cache_mb), 1);
         }
         if (p1 == "book") {
-            // 0 = off, 1 = any book move, 2 = good moves (within 0.1 man), 3 = best moves only.
             s.book_mode = std::clamp(std::atoi(p2.c_str()), 0, 3);
-            const int margin[] = {0, 60, 10, 0};
-            s.engine->set_book(s.book_mode ? Book::builtin() : nullptr, margin[s.book_mode]);
+            s.apply_book();
             return answer(std::to_string(s.book_mode), 1);
         }
         if (p1 == "threads") {

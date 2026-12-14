@@ -148,6 +148,13 @@ book, r11f, **88,344 entries and 5 avoid entries** (1,413,600 bytes); an empty f
 book. At run time the book is switched off with `set book off` in the CLI or the engine command `set book 0` in
 CheckerBoard and the match runner.
 
+To test another RGBK file with the same DLL, send `set bookfile <path>` or pass
+`--option-a "set bookfile C:\regicide-match\candidate.bin"` to the runner. The command returns the entry count.
+`get bookfile` reports the selected path and `set bookfile builtin` restores the embedded book. The selection survives
+`set book 0` and takes effect again when you enable the book. Loading a file leaves the separate `avoidfile` setting
+alone. Book probes respect both the book's own exclusions and the enabled avoid list. A stored score ranks book
+moves but never triggers a CheckerBoard win claim.
+
 The book file can also carry an **avoid list**: (position, move) pairs the engine never plays at the root, unless
 every legal move is on it. Book probes never return an avoided move either; positions decided by the endgame
 database ignore the list. Books without avoid entries are still written as version 1; with them, version 2 (see
