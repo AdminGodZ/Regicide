@@ -56,4 +56,5 @@ this set. Report any shorter screens separately. No control games against Cake a
 build/selfplay --positions starts.txt --evala n9a.nnue --evalb n8q.nnue \
     --egdb "$DB" --nodes 500000 --threads 4 --tha 1 --thb 1 --hash 16 \
     --adjudicate 600 --draw-plies 79 --log-pairs > clean500k.log
+python3 experiments/cake-189k-20261214/check_panel.py starts.txt clean500k.log
 ```
