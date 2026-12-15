@@ -4,6 +4,9 @@
 
 namespace regicide::egdb::detail {
 
+// -1 leaves MTC unchanged, 0..78 is a clock-safe bound and 79 is a draw.
+int clock_correction(Bitboard black, Bitboard white, Bitboard kings, Color stm);
+
 // Unique for a canonical three-against-three board. Each of the six digits holds
 // a square and a king flag, ordered by side and then increasing square index.
 constexpr std::uint64_t six_key(const Pos& p) {

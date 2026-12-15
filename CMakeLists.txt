@@ -222,6 +222,9 @@ add_executable(egdb_test tests/egdb_test.cpp)
 target_link_libraries(egdb_test PRIVATE regicide_egdb)
 add_test(NAME egdb COMMAND egdb_test)
 add_test(NAME egdb_data COMMAND egdb_test --data)
+add_executable(clock_test tests/clock_test.cpp)
+target_link_libraries(clock_test PRIVATE regicide_core)
+add_test(NAME egdb_clock_bounds COMMAND clock_test)
 
 # The search probes the endgame database.
 set_target_properties(regicide_egdb PROPERTIES POSITION_INDEPENDENT_CODE ON)
