@@ -36,6 +36,10 @@ target_include_directories(match_process PUBLIC match)
 target_link_libraries(match_process PUBLIC Threads::Threads)
 add_executable(match match/main.cpp match/openings.cpp match/stats.cpp)
 target_link_libraries(match PRIVATE cbt_common match_process)
+if(TARGET regicide_egdb)
+  target_link_libraries(match PRIVATE regicide_egdb)
+  target_compile_definitions(match PRIVATE REGICIDE_MATCH_EGDB=1)
+endif()
 
 # Drive the same protocol and clock fixtures through both process implementations.
 add_executable(engine_process_test match/engine_process_test.cpp)
