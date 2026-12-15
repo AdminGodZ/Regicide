@@ -65,4 +65,36 @@ foreach(args "0;100000" "4;1")
     message(FATAL_ERROR "a limited search must leave the result unresolved: ${out} ${err}")
   endif()
 endforeach()
+# Black has to take 9x18. Neither of the two remaining kings can force a
+# win. A single certificate proves only the chosen side can avoid a loss.
+set(exchange "B:W14,K32:BK9")
+foreach(side B W)
+  execute_process(COMMAND "${PROVE}" "${db}" ${side} "${exchange}" 0 100 0 --hold --to-six
+                  RESULT_VARIABLE rc OUTPUT_FILE "${db}/hold.tsv")
+  if(NOT rc EQUAL 0)
+    message(FATAL_ERROR "expected a holding strategy for ${side}")
+  endif()
+  execute_process(COMMAND "${VERIFY}" "${db}" ${side} "${exchange}" "${db}/hold.tsv" --to-six --hold
+                  RESULT_VARIABLE rc OUTPUT_VARIABLE out)
+  if(NOT rc EQUAL 0 OR NOT out MATCHES "verified hold ${side} .* 2 boards")
+    message(FATAL_ERROR "could not independently verify the ${side} hold: ${out}")
+  endif()
+  execute_process(COMMAND "${VERIFY}" "${db}" ${side} "${exchange}" "${db}/hold.tsv"
+                  RESULT_VARIABLE rc ERROR_QUIET)
+  if(rc EQUAL 0)
+    message(FATAL_ERROR "a holding strategy is not a win")
+  endif()
+endforeach()
+# A losing two-piece leaf cannot support a hold, even with matching colour tags.
+file(WRITE "${db}/false.tsv" "B:W14:B9\thold\tW\n")
+execute_process(COMMAND "${VERIFY}" "${db}" W B:W14:B9 "${db}/false.tsv" --hold
+                RESULT_VARIABLE rc ERROR_VARIABLE err)
+if(rc EQUAL 0 OR NOT err MATCHES "WLD does not support")
+  message(FATAL_ERROR "accepted a loss as a hold: ${err}")
+endif()
+execute_process(COMMAND "${PROVE}" "${db}" W B:W14:B9 0 10 0 --hold
+                RESULT_VARIABLE rc OUTPUT_VARIABLE out ERROR_VARIABLE err)
+if(NOT rc EQUAL 1 OR NOT out STREQUAL "" OR NOT err MATCHES "unresolved")
+  message(FATAL_ERROR "claimed a hold for a losing side: ${out} ${err}")
+endif()
 file(REMOVE_RECURSE "${db}")

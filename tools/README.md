@@ -121,7 +121,7 @@ The shuffle is deterministic. Each `PAIR index FEN black white` line records the
 and A's two scores (1, 0.5 or 0). Complete pairs are flushed as they finish, so parallel workers can emit rows
 out of order. `--draw-plies 79` matches the search's no-progress limit. Omitting it keeps the historical 80.
 
-## Checking a win above the database limit
+## Checking a match claim above the database limit
 
 The match runner can end a game on an engine claim. To check the claim, `booklab_prove` looks for a
 forced route from the final FEN to a terminal win or a winning WLD position. It uses neither the playing
@@ -148,6 +148,42 @@ winner needs one move at each turn and the opponent needs every legal reply. A l
 or `immobile` and the winning colour. The verifier rejects cycles, third occurrences and the 79-ply
 draw before reaching a leaf. A WLD leaf with legal moves requires a fresh clock. The certificate ends
 at that table result and does not establish how long the rest of the game would take.
+
+Pass `--to-six` to **both** programs to require every playable leaf to have at most six
+pieces, where the clock corrections apply. The prover can still use larger tables to rule
+out branches. This can take much more work than checking through first entry into WLD8.
+
+For a draw, use `--hold` separately for each colour. A hold covers every opposing reply
+and allows either a win or a draw at a table leaf. A shorter remaining clock may turn a
+table win into a draw, so a hold can also use a leaf reached by a quiet king move.
+The verifier requires both the flag and a `hold` row to accept a table draw. **Both**
+colours must independently succeed from the same played history to establish a draw.
+
+```sh
+for side in B W; do
+    build/booklab_prove "$DB" "$side" "$FINAL_FEN" 12 5000000 --hold > "$side.tsv" &&
+    build/booklab_verify "$DB" "$side" startpos "$side.tsv" played.txt --hold || exit 1
+done
+```
+
+A search limit, a missing strategy or a rejected certificate leaves the claim unresolved.
+These tools do not change the runner's recorded result.
+
+To process a complete ordered match, use a new output directory for each audit.
+
+```sh
+python3 tools/booklab/audit_match.py results/cake --bin build --db "$DB" --out checks/cake
+```
+
+The script first validates the entire match as for `export_match.py`. It then records each
+rule ending or checks each claim from `startpos` including the opening moves. It saves the
+original scores, search limits, played histories, compressed strategies and verifier outputs.
+Each completed game is flushed to `checks.jsonl`. A completed audit also has `summary.json`.
+
+Choose `--decisive` for wins and losses only, or repeat `--game 279` with specific game numbers.
+Use `--win-visits`, `--hold-visits`, `--quiet` and `--cache-bits` to bound each search. The
+optional `--to-six` applies to both programs. Exit 0 covers all selected games. Exit 1 means
+at least one claim is unresolved or its strategy was rejected. Exit 2 signals an error.
 
 ## Running a match
 

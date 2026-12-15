@@ -1,4 +1,4 @@
-// Find a forced route to a win in the WLD tables. A failed bounded search says nothing about
+// Find a forced route to a win or a non-loss in the WLD tables. A failed bounded search says nothing about
 // the game result. booklab_verify independently checks the certificate against the played game.
 #include <algorithm>
 #include <array>
@@ -11,6 +11,7 @@
 #include <unordered_set>
 #include <vector>
 
+#include "claim_options.hpp"
 #include "egdb/egdb.hpp"
 #include "movegen.hpp"
 
@@ -43,15 +44,21 @@ struct Limit {};
 
 class Prover {
 public:
-    Prover(Color goal, std::uint64_t budget, unsigned cache_bits)
-        : goal_(goal), budget_(budget), table_(std::size_t{1} << cache_bits) {}
+    Prover(Color goal, std::uint64_t budget, unsigned cache_bits, const ClaimOptions& options)
+        : goal_(goal), budget_(budget), pieces_(options.limit(available_)), hold_(options.hold),
+          table_(std::size_t{1} << cache_bits) {}
 
     // Only non-captures use depth. Every edge decreases either the material or the depth, including
-    // captures at the horizon. A win needs one successful move and a defence needs all of them.
+    // captures at the horizon. The chosen side needs one successful move, its opponent all of them.
     bool solve(const Position& p, int depth) {
         if (visits >= budget_) throw Limit{};
         ++visits;
-        if (p.piece_count() <= pieces_) return won(p);
+        if (p.piece_count() <= available_) {
+            const bool succeeds = acceptable(p);
+            // A larger table can prune a failed branch, but --to-six must
+            // demonstrate the continuation to a smaller leaf on success.
+            if (!succeeds || p.piece_count() <= pieces_) return succeeds;
+        }
         auto& slot = table_[p.key() & (table_.size() - 1)];
         Entry e{p.pieces(BLACK), p.pieces(WHITE), p.kings(), p.side_to_move()};
         if (slot.matches(p)) {
@@ -109,8 +116,8 @@ public:
         if (!emitted_.insert(p).second) return;
         const char winner = goal_ == BLACK ? 'B' : 'W';
         if (p.piece_count() <= pieces_) {
-            if (!won(p)) throw std::runtime_error("invalid WLD leaf");
-            std::cout << p.fen() << "\tWLD\t" << winner << '\n';
+            if (!acceptable(p)) throw std::runtime_error("invalid WLD leaf");
+            std::cout << p.fen() << (hold_ ? "\thold\t" : "\tWLD\t") << winner << '\n';
             return;
         }
         MoveList list;
@@ -133,15 +140,18 @@ public:
     std::uint64_t visits = 0;
 
 private:
-    bool won(const Position& p) const {
+    bool acceptable(const Position& p) const {
         const auto v = egdb::probe_for_play(p.pieces(BLACK), p.pieces(WHITE), p.kings(), p.side_to_move());
         if (v == egdb::Wld::Unknown) throw std::runtime_error("missing WLD value at " + p.fen());
-        return v == (p.side_to_move() == goal_ ? egdb::Wld::Win : egdb::Wld::Loss);
+        return (hold_ && v == egdb::Wld::Draw) ||
+               v == (p.side_to_move() == goal_ ? egdb::Wld::Win : egdb::Wld::Loss);
     }
 
     Color goal_;
     std::uint64_t budget_;
-    const int pieces_ = egdb::max_pieces();  // checking all installed slices is a one-time operation
+    const int available_ = egdb::max_pieces();
+    const int pieces_;
+    const bool hold_;
     std::vector<Entry> table_;
     std::unordered_map<Position, Witness, Hash> witnesses_;
     std::unordered_set<Position, Hash> emitted_;
@@ -157,22 +167,25 @@ std::uint64_t number(std::string_view s) {
 }  // namespace
 
 int main(int argc, char** argv) try {
+    const ClaimOptions options(argc, argv);
     if ((argc != 6 && argc != 7) || (std::string_view(argv[2]) != "B" && std::string_view(argv[2]) != "W"))
-        throw std::runtime_error("usage: booklab_prove DB_DIR B|W FEN MAX_QUIET MAX_VISITS [CACHE_BITS] > proof.tsv");
+        throw std::runtime_error("usage: booklab_prove DB_DIR B|W FEN MAX_QUIET MAX_VISITS [CACHE_BITS] "
+                                 "[--hold] [--to-six] > proof.tsv");
     Position p;
     const auto depth = number(argv[4]), budget = number(argv[5]);
     const auto bits = argc == 7 ? number(argv[6]) : 21;
     if (bits > 26) throw std::runtime_error("cache bits must be in 0..26");
     if (!p.set_fen(argv[3]) || depth > 78 || !budget) throw std::runtime_error("bad position or limit");
     if (!egdb::init(argv[1], 0) || egdb::max_pieces() < 2) throw std::runtime_error("cannot load WLD tables");
-    Prover proof(argv[2][0] == 'B' ? BLACK : WHITE, budget, unsigned(bits));
+    Prover proof(argv[2][0] == 'B' ? BLACK : WHITE, budget, unsigned(bits), options);
     try {
         for (int d = 0; d <= int(depth); ++d) {
             if (!proof.solve(p, d)) continue;
             proof.emit(p);
             std::cout.flush();
             if (!std::cout) throw std::runtime_error("certificate write failed");
-            std::cerr << "certificate from " << p.fen() << " quiet " << d << " visits " << proof.visits << '\n';
+            std::cerr << (options.hold ? "hold certificate from " : "certificate from ") << p.fen()
+                      << " quiet " << d << " visits " << proof.visits << '\n';
             return 0;
         }
     } catch (const Limit&) {
