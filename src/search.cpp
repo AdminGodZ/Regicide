@@ -920,7 +920,7 @@ SearchResult Engine::go(const Limits& limits, InfoFn on_info) {
             std::ranges::find_if(root_moves, [&](const Move& m) { return draw_after(m, false) == Draw::Now; });
         if (draw != root_moves.end()) {
             db = std::pair{*draw, Score(SCORE_DRAW)};
-        } else if (db && root_moves.size() > 1 &&
+        } else if (db &&
                    (!twice_.empty() || root_.reversible_plies() + SCORE_DB_WIN + db->second >= NO_PROGRESS_PLIES)) {
             if (auto m = saving_defence(root_, root_moves, twice_, stop_proof))
                 db = std::pair{*m, Score(SCORE_DRAW)};
@@ -957,6 +957,7 @@ SearchResult Engine::go(const Limits& limits, InfoFn on_info) {
     }
     // Without distances, apply the same preference before searching, even when stopped before the first
     // iteration. When every table win allows a draw, keep those wins: the opponent may miss the draw.
+    std::optional<Move> emergency;
     if (conversion_ > 0 && !analysis) {
         std::vector<Move> winning, safe;
         for (const Move& m : root_moves) {
@@ -968,7 +969,15 @@ SearchResult Engine::go(const Limits& limits, InfoFn on_info) {
             winning.push_back(m);
             if (!limits.infinite && root_.reversible_plies() && draw_after(m, true) == Draw::None) safe.push_back(m);
         }
-        if (!limits.infinite) avoid_short_draws(root_, twice_, safe);
+        if (safe.size() > 1 && (!twice_.empty() || root_.reversible_plies() + 6 >= NO_PROGRESS_PLIES)) {
+            auto candidates = safe;
+            avoid_short_draws(root_, twice_, candidates);
+            // Removing a refuted move can affect reductions and hash reuse among
+            // the remaining moves. Keep the original list for a real search
+            // unless the check has ruled out all but one choice.
+            if (candidates.size() == 1) safe = std::move(candidates);
+            else emergency = candidates.front();
+        }
         if (!winning.empty()) root_moves = safe.empty() ? std::move(winning) : std::move(safe);
     }
     // A drawn root keeps the draw. A completed search does not play into a database loss, but one stopped before it
@@ -1034,6 +1043,10 @@ SearchResult Engine::go(const Limits& limits, InfoFn on_info) {
     result.completed_score = main.completed_score;
     result.partial = main.partial;
     result.pv = main.roots[0].pv;
+    if (emergency && result.depth == 0 && !result.partial) {
+        result.best = *emergency;
+        result.pv = {*emergency};
+    }
     for (const auto& w : workers_) result.nodes += w->nodes.load();
     result.time_ms = elapsed_ms(tc.start);
     return result;
