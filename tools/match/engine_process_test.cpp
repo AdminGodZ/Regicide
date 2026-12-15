@@ -16,6 +16,12 @@
 
 namespace {
 
+#ifdef _WIN32
+constexpr auto null_log = "NUL";
+#else
+constexpr auto null_log = "/dev/null";
+#endif
+
 // The scripted engine. Rejects every configuration command and answers the warm-up search at once. With `slow`,
 // takes 60 ms to accept a position containing "SLOW" and answers later searches only when told to stop.
 int mock(bool slow) {
@@ -47,11 +53,11 @@ int rejected(const char* self) {
     match::EngineSpec s = spec(self, "--mock");
     s.cmds = {"set unsupported 1"};
     std::string err;
-    match::Engine strict(s, "/dev/null");
+    match::Engine strict(s, null_log);
     const bool refused = !strict.launch(err);
     strict.kill();
     s.allow_rejected = true;
-    match::Engine allowed(s, "/dev/null");
+    match::Engine allowed(s, null_log);
     const bool overridden = allowed.launch(err);  // prints the runner's one-line warning
     allowed.kill();
     if (!refused) std::cerr << "FAIL: a rejected option stops the launch\n";
@@ -60,7 +66,7 @@ int rejected(const char* self) {
 }
 
 int deadline(const char* self) {
-    match::Engine e(spec(self, "--mock-slow"), "/dev/null");
+    match::Engine e(spec(self, "--mock-slow"), null_log);
     std::string err;
     if (!e.launch(err)) {
         std::cerr << "FAIL: launch: " << err << '\n';
@@ -78,13 +84,48 @@ int deadline(const char* self) {
     return r.status == match::GoResult::Status::Ok && r.elapsed >= .03 ? 0 : 1;
 }
 
+// Start another process before closing the first one. A leaked write handle in the second
+// process would hide EOF on the first. The large line also tests reads across pipe boundaries.
+int pipes(const char* self) {
+    using Read = match::Process::Read;
+    const std::vector<std::string> args = {self, "--echo", "", "a path with spaces\\", "a\"b", "a\\\"b"};
+    std::string error, line;
+    match::Process receiver, other;
+    if (!receiver.start(args, null_log, error) || !other.start({self, "--mock"}, null_log, error)) {
+        std::cerr << error << '\n';
+        return 1;
+    }
+    const auto deadline = match::Clock::now() + std::chrono::seconds(8);
+    for (std::size_t i = 2; i < args.size(); ++i)
+        if (receiver.read_line(line, deadline) != Read::Line || line != args[i]) {
+            std::cerr << "argument " << i << " mismatch\n";
+            return 1;
+        }
+    if (!receiver.send("test") || receiver.read_line(line, deadline) != Read::Line ||
+        line != "test" + std::string(16000, 'x') || receiver.read_line(line, deadline) != Read::Eof) {
+        std::cerr << "missing response or EOF while another worker is alive\n";
+        return 1;
+    }
+    other.kill();
+    return other.running() ? 1 : 0;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
     const std::string what = argc > 1 ? argv[1] : "";
+    if (what == "--echo") {
+        for (int i = 2; i < argc; ++i) std::cout << argv[i] << '\n';
+        std::cout.flush();
+        std::string line;
+        if (!std::getline(std::cin, line)) return 1;
+        std::cout << line << std::string(16000, 'x') << '\n';
+        return 0;
+    }
     if (what == "--mock" || what == "--mock-slow") return mock(what == "--mock-slow");
     if (what == "rejected") return rejected(argv[0]);
     if (what == "deadline") return deadline(argv[0]);
-    std::cerr << "usage: engine_process_test rejected|deadline\n";
+    if (what == "pipes") return pipes(argv[0]);
+    std::cerr << "usage: engine_process_test rejected|deadline|pipes\n";
     return 2;
 }
