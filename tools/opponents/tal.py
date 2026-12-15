@@ -6,6 +6,7 @@ import hashlib
 import itertools
 import os
 from pathlib import Path
+import shlex
 import shutil
 import struct
 import subprocess
@@ -103,12 +104,75 @@ def prepare(args):
                 raise ValueError(f"missing Tal release file: {name}")
         if args.six:
             shutil.copyfile(args.six, folder / SIX)
-        paths = sorted(p for p in folder.rglob("*") if p.is_file())
+        paths = sorted(p for p in folder.rglob("*") if p.is_file() and p.name.lower() != "cstal.ini")
         with (folder / "SHA256SUMS").open("w", encoding="utf-8", newline="\n") as out:
             for p in paths:
                 print(digest(p), p.relative_to(folder).as_posix(), sep="  ", file=out)
         folder.rename(dest)
     print(f"Checkers System Tal {VERSION}, {6 if args.six else 5} pieces: {dest / 'cstal64.dll'}")
+
+
+def windows_path(path):
+    return subprocess.check_output(["wslpath", "-w", path.resolve(strict=True)], text=True).strip()
+
+
+def preflight(host, engine, settings, expected, output):
+    # Tal can return success together with an explanatory message for an invalid setting.
+    # Read back the actual values before starting the timed processes.
+    commands = settings + list(expected)
+    dialog = "".join(f"cmd {cmd}\n" for cmd in commands) + "quit\n"
+    result = subprocess.run([host, engine], input=dialog, text=True, capture_output=True, timeout=90)
+    output.write_text(dialog + result.stdout + result.stderr, encoding="utf-8")
+    result.check_returncode()
+    replies = [line for line in result.stdout.splitlines() if line.startswith("reply ")]
+    if len(replies) != len(commands) or "ready" not in result.stdout.splitlines():
+        raise ValueError(f"invalid cbhost preflight, see {output}")
+    for cmd, reply in zip(commands, replies):
+        if not (reply == "reply 1" or reply.startswith("reply 1 ")):
+            raise ValueError(f"{engine} rejected {cmd}: {reply}")
+        if cmd in expected and reply[7:].strip() != expected[cmd]:
+            raise ValueError(f"{engine} returned {reply} for {cmd}, expected {expected[cmd]}")
+
+
+def match(args):
+    directory = args.directory.resolve(strict=True)
+    six = (directory / SIX).exists()
+    if six:
+        check_six(directory / SIX)
+    listed = {}
+    for line in (directory / "SHA256SUMS").read_text(encoding="utf-8").splitlines():
+        checksum, name = line.split("  ", 1)
+        listed[name] = checksum
+    for name in FILES + ((SIX,) if six else ()):
+        if listed.get(name) != digest(directory / name):
+            raise ValueError(f"missing or changed Tal file: {name}")
+    if six != (SIX in listed):
+        raise ValueError("Tal table coverage differs from the prepared directory")
+    host = str(args.host.resolve(strict=True))
+    regicide = windows_path(args.regicide)
+    tal = windows_path(directory / "cstal64.dll")
+    if any('"' in p for p in (host, regicide, tal)):
+        raise ValueError("engine paths cannot contain double quotes")
+    settings_a = ["set hashsize 128", "set threads 1", "set book 3", f"set dbpath {windows_path(args.db)}"]
+    settings_b = ["set hashsize 128", "set threads 1", "set book 1", "set enable_wld 1"]
+    if args.book:
+        settings_a.append(f"set bookfile {windows_path(args.book)}")
+    shared = {"get hashsize": "128", "get threads": "1", "get gametype": "21"}
+    args.out.mkdir(parents=True)
+    preflight(host, regicide, settings_a, {**shared, "get book": "3", "get dbpieces": "8"},
+              args.out / "regicide-preflight.txt")
+    preflight(host, tal, settings_b, {**shared, "name": "Checkers System Tal 1.0", "get book": "1",
+              "get enable_wld": "1", "get max_dbpieces": "6" if six else "5",
+              "get dbfile": "data/egdb6d.bin" if six else ""}, args.out / "tal-preflight.txt")
+    cmd = [str(args.runner.resolve(strict=True)), "-a", f'exec:"{host}" "{regicide}"',
+           "-b", f'exec:"{host}" "{tal}"', "--openings", args.openings, "--movetime", "0.5", "-c", "1",
+           "--pairs-together", "--cb-claims", "--cb-move-limit", "200", "--pdn-comments", "-o", str(args.out)]
+    for side, settings in (("a", settings_a), ("b", settings_b)):
+        for item in settings:
+            cmd.extend(["--option-" + side, item])
+    (args.out / "command.txt").write_text(shlex.join(cmd) + "\n", encoding="utf-8")
+    shutil.copyfile(directory / "SHA256SUMS", args.out / "tal-sha256.txt")
+    os.execv(cmd[0], cmd)
 
 
 def main():
@@ -121,11 +185,22 @@ def main():
     install.add_argument("directory", type=Path)
     install.add_argument("--archive", type=Path, help="use an existing copy of the official release ZIP")
     install.add_argument("--six", type=Path, help="use the generated egdb6d.bin alongside the bundled tables")
+    play = actions.add_parser("match", help="run Regicide against the prepared Tal DLL from WSL")
+    play.add_argument("directory", type=Path)
+    play.add_argument("--runner", type=Path, default=Path("build/tools/match"), help="Linux match executable")
+    play.add_argument("--host", required=True, type=Path, help="Windows cbhost.exe")
+    play.add_argument("--regicide", required=True, type=Path, help="Windows regicide_cb.dll")
+    play.add_argument("--db", required=True, type=Path, help="Regicide eight-piece directory")
+    play.add_argument("--book", type=Path, help="optional Regicide book for a separate experiment")
+    play.add_argument("--openings", default="acf156", help="ACF deck or runner opening file")
+    play.add_argument("--out", type=Path, required=True, help="a new match directory")
     args = parser.parse_args()
     if args.action == "tables":
         if args.threads < 1:
             parser.error("--threads must be positive")
         tables(args)
+    elif args.action == "match":
+        match(args)
     else:
         prepare(args)
 
@@ -133,5 +208,5 @@ def main():
 if __name__ == "__main__":
     try:
         main()
-    except (OSError, ValueError, struct.error, subprocess.CalledProcessError, zipfile.BadZipFile) as error:
+    except (OSError, ValueError, struct.error, subprocess.SubprocessError, zipfile.BadZipFile) as error:
         sys.exit(str(error))
