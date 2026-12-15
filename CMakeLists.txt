@@ -215,6 +215,8 @@ endif()
 
 add_executable(egdb_gen tools/egdb_gen.cpp)
 target_link_libraries(egdb_gen PRIVATE regicide_egdb)
+add_executable(egdb_clock EXCLUDE_FROM_ALL tools/egdb_clock.cpp)
+target_link_libraries(egdb_clock PRIVATE regicide_egdb)
 
 add_executable(egdb_test tests/egdb_test.cpp)
 target_link_libraries(egdb_test PRIVATE regicide_egdb)
