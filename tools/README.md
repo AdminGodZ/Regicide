@@ -149,6 +149,28 @@ or `immobile` and the winning colour. The verifier rejects cycles, third occurre
 draw before reaching a leaf. A WLD leaf with legal moves requires a fresh clock. The certificate ends
 at that table result and does not establish how long the rest of the game would take.
 
+## Checking an opening against a real opponent
+
+`booklab_reply` tests a proposed sequence without crediting either engine with a result.
+Feed it one unique ID and a space-separated line of legal PDN moves per row. The first
+three moves form the ballot. The engine plays the side due to move after the last supplied
+move. It must reproduce that side's earlier turns, including book moves and compulsory
+captures, before it gets to answer the line. Each query starts a new game in the same host.
+
+```sh
+printf 'a 9-13 21-17 6-9 25-21 11-15\n' \\
+  | build/booklab_reply --log engine.log --movetime 0.5 --option 'set book 3' \\
+      -- build/tools/cbhost /path/to/engine.so > answers.tsv
+```
+
+Here the host must play White's 25-21 on ply 4 before it is asked for ply 6.
+The clock uses the match runner's CheckerBoard time bank, reset flag and charge for
+each actual call. Output includes the before and after FENs, clock, charged time and
+engine diagnostics. A final `reply` row means the line was reached. A `deviation` or
+an earlier `claim` ends the query at that point. Invalid input, a bad reply or a
+failed host stops the run. Keep the full log and test promising choices in complete
+colour-reversed games.
+
 ## Running a match
 
 On Windows the tools build produces `match.exe` and `cbhost.exe`. Keep them together to load DLLs

@@ -271,6 +271,8 @@ if(REGICIDE_TOOLS)
   add_executable(jump_test tests/jump_test.cpp)
   target_link_libraries(jump_test PRIVATE regicide_core cbt_common)
   add_test(NAME jump_paths COMMAND jump_test)
+  add_executable(booklab_reply tools/booklab/reply.cpp)
+  target_link_libraries(booklab_reply PRIVATE cbt_common match_process)
   find_package(Python3 QUIET COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
     set(panel_dir "${CMAKE_SOURCE_DIR}/experiments/n9a")
@@ -281,6 +283,8 @@ if(REGICIDE_TOOLS)
     add_test(NAME tal_opponent COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_SOURCE_DIR}/tests/tal_test.py)
     add_test(NAME export_match COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_SOURCE_DIR}/tests/export_match_test.py
              $<TARGET_FILE:booklab_replay>)
+    add_test(NAME booklab_reply COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_SOURCE_DIR}/tests/reply_test.py
+             $<TARGET_FILE:booklab_reply>)
   endif()
 
   # Generate with the engine's move generator. Independently replay with the tournament referee.
