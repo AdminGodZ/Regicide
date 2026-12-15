@@ -66,7 +66,7 @@ class Arch(collections.namedtuple("Arch", "version ft l1 l2 buckets")):
                                                          self.l1, self.l2, self.buckets)
 
 
-V1 = Arch(1, 1024, 32, 32, 8)  # the built-in net's architecture (n4c)
+V1 = Arch(1, 1024, 32, 32, 8)  # the built-in net's architecture
 V2 = Arch(2, 512, 32, 32, 8)   # default sizes for --arch v2
 DEFAULTS = {"v1": V1, "v2": V2}
 
@@ -152,9 +152,24 @@ def kept_indices(m, min_pieces, chunk=1 << 22):
     return np.concatenate(parts) if parts else np.empty(0, np.uint32)
 
 
+def valid_start(records, valid_frac):
+    """Keep whole games together when the file carries game-start markers."""
+    if not 0 <= valid_frac < 1:
+        raise ValueError("valid_frac must be in [0, 1)")
+    size = len(records)
+    cut = size - int(size * valid_frac)
+    if cut == size or not (int(records[0]["stm"]) & GAME_START):
+        return cut  # Legacy files have only record boundaries.
+    for i in range(cut, size, 65536):
+        flags = np.flatnonzero(records["stm"][i:i+65536] & GAME_START)
+        if len(flags):
+            return i + int(flags[0])
+    return size
+
+
 class Data:
     """Several DataRecord files, memory-mapped. The last `valid_frac` of each file is held out for validation
-    (files are written game by game, so this keeps validation games apart from training games).
+    (rounded forward to a game boundary in files with GAME_START flags).
     min_pieces > 0 leaves out every record with fewer pieces (training and validation).
 
     groups (piece-count lower bounds, e.g. [9, 13, 17]; the first must equal min_pieces) with weights: phase-balanced
@@ -167,12 +182,12 @@ class Data:
         cache = {}
         for f in files:
             m = np.memmap(f, dtype=RECORD, mode="r")
-            nv = int(len(m) * valid_frac)
+            start = valid_start(m, valid_frac)
             self.maps.append(m)
             if min_pieces > 0:
                 if f not in cache:
                     k = kept_indices(m, min_pieces)
-                    cut = np.searchsorted(k, len(m) - nv)
+                    cut = np.searchsorted(k, start)
                     cache[f] = (k[:cut], m[k[cut:].astype(np.int64)])
                 k, v = cache[f]
                 self.keep.append(k)
@@ -180,8 +195,8 @@ class Data:
                 self.valid_parts.append(v)
             else:
                 self.keep.append(None)
-                self.train_sizes.append(len(m) - nv)
-                self.valid_parts.append(m[len(m) - nv:])
+                self.train_sizes.append(start)
+                self.valid_parts.append(m[start:])
         self.train_ends = np.cumsum(self.train_sizes)
         self.n_train = int(self.train_ends[-1]) if files else 0
         self.n_valid = sum(len(v) for v in self.valid_parts)
@@ -501,8 +516,9 @@ def write_rgnn(path, qw):
 
 
 def read_rgnn(path):
-    data = open(path, "rb").read()
-    if data[:4] != b"RGNN":
+    with open(path, "rb") as f:
+        data = f.read()
+    if len(data) < 44 or data[:4] != b"RGNN":
         raise ValueError("not an RGNN file")
     h = struct.unpack("<10I", data[4:44])
     if h[1] != INPUTS or h[6:9] != (ACTIVATION, QA, QB):
@@ -516,6 +532,32 @@ def read_rgnn(path):
     if off != len(data):
         raise ValueError("RGNN size %d, expected %d" % (len(data), off))
     return qw
+
+
+@torch.no_grad()
+def from_rgnn(qw):
+    """Reconstruct trainable parameters at the exported quantisation points."""
+    if qw["out_scale"] <= 0:
+        raise ValueError("invalid output scale")
+    net = Net(qw["arch"], qw["out_scale"])
+    for name in ("ft", "l1", "l2", "out"):
+        layer = getattr(net, name)
+        weights = torch.from_numpy(qw[name + "_weight"].astype(np.float32))
+        bias = torch.from_numpy(qw[name + "_bias"].astype(np.float32))
+        if name == "ft":
+            layer.weight.copy_(weights.t() / QA)
+            layer.bias.copy_(bias / QA)
+        else:
+            layer.weight.copy_(weights / QB)
+            layer.bias.copy_(bias / (QH * QB))
+    net.clip_()
+    # An externally produced file can contain values outside the trainer's
+    # ranges, or biases that cannot round-trip through a float32 parameter.
+    check = quantise(net)
+    for name in ORDER:
+        if not np.array_equal(check[name], qw[name]):
+            raise ValueError(f"{name} cannot be represented exactly by the trainer")
+    return net
 
 
 def forward_int(qw, rec):
