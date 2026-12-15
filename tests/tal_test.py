@@ -8,6 +8,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 import zipfile
+import zlib
 
 TOOLS = Path(__file__).resolve().parents[1] / "tools"
 sys.path[:0] = [str(TOOLS / "opponents"), str(TOOLS / "booklab")]
@@ -22,7 +23,7 @@ class TalTests(unittest.TestCase):
             folder = Path(temp) / "private engine"
             with zipfile.ZipFile(archive, "w") as f:
                 for path in (*tal.FILES, "NOTICE"):
-                    f.writestr("release/" + path, b"fixture")
+                    f.writestr("release\\" + path.replace("/", "\\"), b"fixture")
             args = Namespace(directory=folder, archive=archive, six=None)
             with self.assertRaisesRegex(ValueError, "checksum"):
                 tal.prepare(args)
@@ -42,6 +43,19 @@ class TalTests(unittest.TestCase):
             path.write_bytes(b"RCEG")
             with self.assertRaisesRegex(ValueError, "complete six-piece"):
                 tal.check_six(path)
+
+    def test_reject_same_size_stale_cache(self):
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "egdb6d.bin"
+            cache = path.with_suffix(".bin.raw")
+            compressor = zlib.compressobj(wbits=-15)
+            data = compressor.compress(b"test") + compressor.flush()
+            path.write_bytes(b"header" + data)
+            cache.write_bytes(b"test".ljust(4096, b"\0"))
+            tal.check_cache(path, (0, len(data)))
+            cache.write_bytes(b"oops".ljust(4096, b"\0"))
+            with self.assertRaisesRegex(ValueError, "decoded table mismatch"):
+                tal.check_cache(path, (0, len(data)))
 
     def test_readback_must_match(self):
         transcript = "id name Checkers System Tal 1.0\nready\nreply 1 threads 1\nreply 1 1\n"
