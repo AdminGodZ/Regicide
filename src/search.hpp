@@ -166,9 +166,10 @@ private:
     Draw draw_after(const Move& m, bool check_replies) const;
 
     TranspositionTable tt_;
-    // Late-move reductions by depth and move number, filled from `params` by go(). Per engine: engines with
-    // different parameters search at the same time in one process (selfplay).
+    // Late-move reductions by depth and move number. Each engine in selfplay
+    // can use different coefficients. The zero table represents (0, 0).
     int lmr_[64][64] = {};
+    std::pair<int, int> lmr_coefficients_{};
     std::vector<std::unique_ptr<struct Worker>> workers_;
     Position root_;
     std::vector<Key> history_;
