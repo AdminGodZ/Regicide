@@ -98,9 +98,10 @@ python3 tools/booklab/export_match.py results/tal --replay build/booklab_replay 
 The JSON contains the opponent, version, game numbers of wins and losses, decisive replays, final
 positions and source hashes. `beyond200` lists games whose recorded play continued past the
 standard attempt limit. The exporter checks all 312 games against both files, replays the moves
-and checks the ballot order, colours, clock and engine ages. A restart, an incomplete game or an
-engine error rejects the run. The export describes the recorded results. Verify claims and engine
-settings separately before publishing a comparison.
+and checks the ballot order, colours, clock and engine ages. It uses `booklab_replay --match`
+to reconstruct the first rule ending, including immobilisation, repetition and 79 consecutive
+reversible plies. Any contradiction, restart, incomplete game or engine error rejects the run.
+Verify claims on still-playable boards and the engine settings separately before publication.
 
 ## Fixed-position self-play
 
