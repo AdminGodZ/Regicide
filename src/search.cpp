@@ -109,6 +109,12 @@ struct Worker {
 
     void clear_eval_cache() { std::memset(eval_cache, 0, sizeof(eval_cache)); }
 
+    void update_pv(int ply, const Move& m) {
+        pv[ply][ply] = m;
+        for (int k = ply + 1; k < pv_len[ply + 1]; ++k) pv[ply][k] = pv[ply + 1][k];
+        pv_len[ply] = std::max(pv_len[ply + 1], ply + 1);
+    }
+
     void setup(const Position& root, const std::vector<Key>& game_keys, const std::vector<Move>& root_moves);
     void iterate(const Limits& limits, TimeControl& tc, const Engine::InfoFn* on_info);
     Score search(Position& pos, Score alpha, Score beta, int depth, int ply, bool cut_node, int qext);
@@ -409,6 +415,26 @@ Score Worker::search(Position& pos, Score alpha, Score beta, int depth, int ply,
 
     const int ext = depth > 0 && moves.size() == 1 && P.single_reply_ext ? 1 : 0;
 
+    // A single move has no ordering or alternative to verify. It is always searched at full
+    // depth, including the usual extension above the horizon.
+    if (moves.size() == 1 && !is_root && !excluding) {
+        const Move m = moves[0];
+        Position child = pos;
+        child.make_move(m);
+        tt.prefetch(child.key() ^ rev_key(child.reversible_plies(), conversion));
+        if (net) nn.push(ply + 1, pos, m);
+        prev_to[ply + 1] = m.to;
+        const Score s = -search(child, -beta, -alpha, depth - 1 + ext, ply + 1, false, qext);
+        if (stopped()) return 0;
+        if (s > alpha) update_pv(ply, m);
+        if (s >= beta && !forced_capture && !is_promotion(pos, m))
+            update_quiet_stats(us, m, nullptr, 0, depth, ply);
+        const Bound bound = s >= beta ? BOUND_LOWER : s > alpha ? BOUND_EXACT : BOUND_UPPER;
+        tt.store(tt_key, score_to_tt(s, ply), eval, std::max(depth, -8), bound,
+                 s > alpha ? TTMove::make(m.from, m.to, 0) : TTMove{});
+        return s;
+    }
+
     // Singular extension: if every alternative to the hash move fails well below its score, the hash move is
     // forced in all but name and gets one extra ply. If an alternative also beats beta, cut (multi-cut).
     int tt_move_ext = 0;
@@ -514,9 +540,7 @@ Score Worker::search(Position& pos, Score alpha, Score beta, int depth, int ply,
             best = s;
             if (s > alpha) {
                 best_idx = int(n);
-                pv[ply][ply] = m;
-                for (int k = ply + 1; k < pv_len[ply + 1]; ++k) pv[ply][k] = pv[ply + 1][k];
-                pv_len[ply] = std::max(pv_len[ply + 1], ply + 1);
+                update_pv(ply, m);
                 if (s >= beta) {
                     if (quiet) update_quiet_stats(us, m, quiets.begin(), int(quiets.size()), depth, ply);
                     break;
