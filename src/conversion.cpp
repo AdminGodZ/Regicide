@@ -14,11 +14,11 @@ namespace {
 constexpr int MAX_EXPANSIONS = 32768;
 
 int distance(const Position& p) {
-    return egdb::probe_mtc(p.pieces(BLACK), p.pieces(WHITE), p.kings(), p.side_to_move());
+    return egdb::conversion_bound(p.pieces(BLACK), p.pieces(WHITE), p.kings(), p.side_to_move());
 }
 
 bool lost(const Position& p) {
-    return egdb::probe(p.pieces(BLACK), p.pieces(WHITE), p.kings(), p.side_to_move()) == egdb::Wld::Loss;
+    return egdb::probe_for_play(p.pieces(BLACK), p.pieces(WHITE), p.kings(), p.side_to_move()) == egdb::Wld::Loss;
 }
 
 // Force a win-preserving capture, man move or terminal move before the clock expires. A board seen

@@ -29,6 +29,40 @@ when the side to move has a capture). To realise a database win, play a move to 
 whose MTC is exactly `mtc - 1`, or a converting move into a lost position; progress is then
 guaranteed because conversions only ever go to "smaller" subslices. Draws return `MTC_DRAW`.
 
+### The 79-ply match rule
+
+The original tables have no no-progress clock. For the CheckerBoard rule a capture or **any**
+man move resets the count. A player can force such a reset and still be unable to win before
+the next deadline. In `B:WK3,6,29:BK7,K22,K28`, for example, 7-2 6-1 leads from a theoretical win
+with MTC 2 to another with MTC 81. The second win takes too long even from a fresh clock.
+
+`probe_for_play` applies 146 fresh-clock draws through six pieces. `conversion_bound` gives a
+conservative upper bound on the quiet plies needed before progress or immobilisation. Neither
+function checks a game's elapsed clock or repetitions. Search handles those separately.
+The original `probe` and `probe_mtc` functions keep the values used to build and verify raw tables.
+Seven- and eight-piece WLD values do not come with a bound on conversion.
+
+To reproduce the embedded data from complete WLD and MTC files through six pieces, run
+
+```sh
+cmake --build build --target egdb_clock
+build/egdb_clock "$REGICIDE_EGDB" build/clock.bin > build/clock.tsv
+cmake -E compare_files build/clock.bin src/egdb/clock.bin
+```
+
+The generator scans the raw distances. Across two to six pieces, only three-against-three
+endings exceed the limit. A sequence of king moves preserves the squares of all men. For
+each affected placement, the generator solves both turns together by retrograde analysis.
+It processes a placement before any others that can reach it by advancing a man. A newly
+drawn position can therefore invalidate an earlier reset. All other placements retain a
+decreasing MTC strategy with a safe reset. Captures leave five or fewer pieces.
+
+The TSV lists original distances at or above 79 and those requiring a larger bound. For
+play the generator also tightens any shorter successor bounds needed for strict descent
+against every defence. Each six-byte little-endian record holds one byte for that bound
+(79 means draw) and five for the complete canonical position key. No new database download
+or change to the on-disk tables is needed.
+
 ## Design
 
 **Canonical frame.** Positions are stored with the side to move moving down (as Black). White-to-move

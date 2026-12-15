@@ -16,7 +16,17 @@ namespace regicide {
 
 namespace {
 
+static_assert(NO_PROGRESS_PLIES == egdb::MATCH_DRAW_PLIES);
+
 using Clock = std::chrono::steady_clock;
+
+egdb::Wld game_value(const Position& p) {
+    return egdb::probe_for_play(p.pieces(BLACK), p.pieces(WHITE), p.kings(), p.side_to_move());
+}
+
+int conversion_plies(const Position& p) {
+    return egdb::conversion_bound(p.pieces(BLACK), p.pieces(WHITE), p.kings(), p.side_to_move());
+}
 
 std::int64_t elapsed_ms(Clock::time_point start) {
     return std::chrono::duration_cast<std::chrono::milliseconds>(Clock::now() - start).count();
@@ -278,7 +288,7 @@ Score Worker::search(Position& pos, Score alpha, Score beta, int depth, int ply,
             // position seen once before scores CONV_REPEAT, so that when every winning move repeats a position they
             // still rank above the moves that give the win away.
             if (seen >= 2) return SCORE_DRAW;
-            const egdb::Wld r = egdb::probe(pos.pieces(BLACK), pos.pieces(WHITE), pos.kings(), pos.side_to_move());
+            const egdb::Wld r = game_value(pos);
             return r == egdb::Wld::Win ? CONV_REPEAT : r == egdb::Wld::Loss ? -CONV_REPEAT : SCORE_DRAW;
         }
         // Mate distance pruning.
@@ -289,7 +299,7 @@ Score Worker::search(Position& pos, Score alpha, Score beta, int depth, int ply,
 
         // Endgame database: exact result. Wins prefer the shortest path into the database.
         if (pos.piece_count() <= egdb_pieces) {
-            const egdb::Wld r = egdb::probe(pos.pieces(BLACK), pos.pieces(WHITE), pos.kings(), pos.side_to_move());
+            const egdb::Wld r = game_value(pos);
             if (r != egdb::Wld::Unknown) {
                 tbhits.store(tbhits.load(std::memory_order_relaxed) + 1, std::memory_order_relaxed);
                 if (!conversion || r == egdb::Wld::Draw)
@@ -299,9 +309,7 @@ Score Worker::search(Position& pos, Score alpha, Score beta, int depth, int ply,
                 // Conversion search: with a distance the winner takes the fastest conversion and the loser the
                 // slowest; without one the position is searched on with the conversion eval.
                 if (pos.piece_count() <= mtc_pieces) {
-                    const int mtc = std::min(
-                        egdb::probe_mtc(pos.pieces(BLACK), pos.pieces(WHITE), pos.kings(), pos.side_to_move()),
-                        MTC_SCORE_CAP);
+                    const int mtc = std::min(conversion_plies(pos), MTC_SCORE_CAP);
                     if (mtc >= 0) return r == egdb::Wld::Win ? SCORE_DB_WIN - ply - mtc : -SCORE_DB_WIN + ply + mtc;
                 }
                 conv = r == egdb::Wld::Win ? 1 : -1;
@@ -723,24 +731,21 @@ void Engine::set_position(const Position& root, const std::vector<Position>& his
 // Database play when the root is in the MTC tables and decided. The winner keeps the WLD win: at MTC 0 it plays a
 // winning capture or man move, otherwise it prefers any winning capture or man move and else steps to the winning
 // king move with the smallest child MTC. The loser plays to the child with the largest MTC. Every man move counts
-// as progress here (the tables count only advances of the leading man), so this is not MTC-optimal play: it
-// always realises the win, because each move either captures (less material; MTC may then rise), makes progress
-// with a man, or lowers MTC, but not by the shortest route, and the loser does not always make the longest defence. Kept on purpose after the November 2026
-// review; see the note at the end of experiments/wld-conversion/RESULTS.md. Draws are left to the search.
+// as progress here (the tables count only advances of the leading man). Exclude any conversion that
+// lets the opponent draw under the match clock, even when it resets that clock. A theoretical win
+// that is drawn even with a fresh clock may still be played for a win, but cannot be claimed.
 std::optional<std::pair<Move, Score>> Engine::egdb_root_move(const Position& root,
                                                              const std::vector<Move>& list) const {
     if (!egdb_pieces_ || root.piece_count() > std::min({egdb_pieces_, egdb::max_mtc_pieces(), egdb_mtc_pieces_}))
         return std::nullopt;
-    auto probe = [](const Position& p) {
+    auto theoretical = [](const Position& p) {
         return egdb::probe(p.pieces(BLACK), p.pieces(WHITE), p.kings(), p.side_to_move());
     };
-    auto mtc = [](const Position& p) {
-        return egdb::probe_mtc(p.pieces(BLACK), p.pieces(WHITE), p.kings(), p.side_to_move());
-    };
-    const egdb::Wld r = probe(root);
+    const egdb::Wld r = theoretical(root);
     if (r != egdb::Wld::Win && r != egdb::Wld::Loss) return std::nullopt;
-    const int root_mtc = mtc(root);
-    if (root_mtc < 0) return std::nullopt;
+    const int root_mtc = conversion_plies(root);
+    const bool clock_draw = root_mtc == egdb::MTC_DRAW;
+    if (root_mtc < 0 && !clock_draw) return std::nullopt;
 
     const bool winning = r == egdb::Wld::Win;
     std::optional<Move> best;
@@ -754,9 +759,9 @@ std::optional<std::pair<Move, Score>> Engine::egdb_root_move(const Position& roo
         const bool converting = m.is_capture() || !(root.kings() & bit(m.from));
         if (winning) {
             // The child must be lost for the opponent: either no moves at all or a database loss.
-            if (!replies.empty() && probe(c) != egdb::Wld::Loss) continue;
+            if (!replies.empty() && (clock_draw ? theoretical(c) : game_value(c)) != egdb::Wld::Loss) continue;
             // At MTC 0 play a converting move; otherwise step to a child one ply closer to conversion.
-            const int cm = replies.empty() ? 0 : mtc(c);
+            const int cm = replies.empty() ? 0 : conversion_plies(c);
             const int key = root_mtc == 0 ? (converting ? 0 : 1000 + cm) : (converting ? -1 : cm);
             if (!best || key < best_key) {
                 best = m;
@@ -766,11 +771,13 @@ std::optional<std::pair<Move, Score>> Engine::egdb_root_move(const Position& roo
                 distance = converting || replies.empty() ? root_mtc : std::max(root_mtc, 1 + cm);
             }
         } else {
-            const int cm = replies.empty() ? -1000 : mtc(c);
+            const int cm = replies.empty() ? -1000 : conversion_plies(c);
+            if (clock_draw && cm == egdb::MTC_DRAW) return std::pair{m, SCORE_DRAW};
             if (!best || cm > best_key) best = m, best_key = cm;
         }
     }
     if (!best) return std::nullopt;
+    if (clock_draw) return std::pair{*best, SCORE_DRAW};
     return std::pair{*best, winning ? SCORE_DB_WIN - distance : -SCORE_DB_WIN + root_mtc};
 }
 
@@ -818,6 +825,9 @@ Engine::Claim Engine::claim(const SearchResult& r) const {
     const Draw draw = draw_after(r.best, win);
     if (draw == Draw::Now) return Claim::Draw;
     if (!win || draw == Draw::OnReply) return Claim::None;
+    // A WLD-only search may score a child without seeing how far the next
+    // conversion is. Never let it override a draw known at the root.
+    if (root_.piece_count() <= egdb_pieces_ && game_value(root_) == egdb::Wld::Draw) return Claim::None;
     // The root itself is already a draw: its third occurrence (the last rev positions before it are the ones it can
     // repeat), or the no-progress limit reached.
     const int rev = root_.reversible_plies();
@@ -893,7 +903,7 @@ SearchResult Engine::go(const Limits& limits, InfoFn on_info) {
     conversion_ = 0;
     bool db_root = false;  // the database knows the root's value, a draw included
     if (egdb_pieces_ && root_.piece_count() <= egdb_pieces_) {
-        const egdb::Wld r = egdb::probe(root_.pieces(BLACK), root_.pieces(WHITE), root_.kings(), root_.side_to_move());
+        const egdb::Wld r = game_value(root_);
         conversion_ = r == egdb::Wld::Win ? 1 : r == egdb::Wld::Loss ? -1 : 0;
         db_root = r != egdb::Wld::Unknown;
     }
@@ -949,9 +959,7 @@ SearchResult Engine::go(const Limits& limits, InfoFn on_info) {
             c.make_move(m);
             MoveList replies;
             generate_moves(c, replies);
-            if (!replies.empty() &&
-                egdb::probe(c.pieces(BLACK), c.pieces(WHITE), c.kings(), c.side_to_move()) != egdb::Wld::Loss)
-                continue;
+            if (!replies.empty() && game_value(c) != egdb::Wld::Loss) continue;
             winning.push_back(m);
             if (!limits.infinite && root_.reversible_plies() && draw_after(m, true) == Draw::None) safe.push_back(m);
         }
@@ -965,8 +973,7 @@ SearchResult Engine::go(const Limits& limits, InfoFn on_info) {
         for (const Move& m : root_moves) {
             Position c = root_;
             c.make_move(m);
-            if (egdb::probe(c.pieces(BLACK), c.pieces(WHITE), c.kings(), c.side_to_move()) != egdb::Wld::Win)
-                holding.push_back(m);
+            if (game_value(c) != egdb::Wld::Win) holding.push_back(m);
         }
         if (!holding.empty()) root_moves = std::move(holding);
     }

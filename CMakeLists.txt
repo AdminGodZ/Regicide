@@ -216,11 +216,16 @@ endif()
 
 add_executable(egdb_gen tools/egdb_gen.cpp)
 target_link_libraries(egdb_gen PRIVATE regicide_egdb)
+add_executable(egdb_clock EXCLUDE_FROM_ALL tools/egdb_clock.cpp)
+target_link_libraries(egdb_clock PRIVATE regicide_egdb)
 
 add_executable(egdb_test tests/egdb_test.cpp)
 target_link_libraries(egdb_test PRIVATE regicide_egdb)
 add_test(NAME egdb COMMAND egdb_test)
 add_test(NAME egdb_data COMMAND egdb_test --data)
+add_executable(clock_test tests/clock_test.cpp)
+target_link_libraries(clock_test PRIVATE regicide_core)
+add_test(NAME egdb_clock_bounds COMMAND clock_test)
 
 # The search probes the endgame database.
 set_target_properties(regicide_egdb PROPERTIES POSITION_INDEPENDENT_CODE ON)
@@ -261,4 +266,12 @@ add_test(NAME limit_singular COMMAND near_limit_pruning_test singular)
 option(REGICIDE_TOOLS "Build the match tools (cbhost, match runner)" ON)
 if(REGICIDE_TOOLS)
   add_subdirectory(tools)
+  # Generate with the engine's move generator. Independently replay with the tournament referee.
+  add_executable(booklab_prove tools/booklab/prove.cpp)
+  target_link_libraries(booklab_prove PRIVATE regicide_core)
+  add_executable(booklab_verify tools/booklab/verify.cpp)
+  target_link_libraries(booklab_verify PRIVATE cbt_common regicide_egdb)
+  add_test(NAME booklab_win_certificate COMMAND ${CMAKE_COMMAND} -DGEN=$<TARGET_FILE:egdb_gen>
+           -DPROVE=$<TARGET_FILE:booklab_prove> -DVERIFY=$<TARGET_FILE:booklab_verify>
+           -P ${CMAKE_SOURCE_DIR}/cmake/check_certificate.cmake)
 endif()
