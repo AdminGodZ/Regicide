@@ -39,7 +39,7 @@ L2           L1 -> L2      same
 output       L2 -> 1, int16 weights (x64)
 score        output * out_scale / (127 * 64) centi-men (out_scale 400), clamped to +-14999
 
-v1 (default, the built-in n4c: FT 1024, L1 32, L2 32, 8 buckets)
+v1 (default, the built-in n9a: FT 1024, L1 32, L2 32, 8 buckets)
              N = FT: the side to move's view only. Only the output layer has buckets by piece count.
 v2 (--arch v2, default FT 512, L1 32, L2 32, 8 buckets)
              N = 2 FT: the side to move's view followed by the opponent's, through the same FT weights.
@@ -132,11 +132,32 @@ Use the paths of your gen1/gen2 files for `--data`. The gen1 files have about 69
 Each epoch writes `runs/nn1/net_eNNN.nnue`, `ckpt_eNNN.pt` and `last.pt`. `config.json` records the arguments and
 the fitted K.
 
+## Fine-tuning an exported net
+
+Use `--init-net` to start a new run from the exact integer weights in an RGNN file.
+The trainer restores each layer's scale and layout and checks that re-exporting the
+clipped parameters reproduces every stored value. This works without the original
+training checkpoint. Use a new output directory and the same architecture and output
+scale as the source. Choose the new learning rate, score scale and epoch count explicitly.
+
+```sh
+.venv/bin/python tools/nnue/train.py --data fresh.bin --init-net src/weights/net.bin \
+    --out runs/finetune --arch v1 --ft 1024 --l1 32 --l2 32 --buckets 8 \
+    --out-scale 400 --k 102.39766405914318 --lambda 0.5 --epochs 6 --lr 0.00005 --lr-final 0.000003
+.venv/bin/python tools/nnue/test_train.py
+```
+
+The optimizer, step count and schedule start fresh. To continue an interrupted run with
+its existing optimizer, use `--resume` alone. A file carrying game-start markers reserves
+complete games by moving the validation cut forward to the next marked record. Legacy
+files keep the record-count split. Training stops if validation was requested and the
+combined validation set is empty after filtering. Use `--valid-frac 0` to disable it.
+
 ## Using a net
 
 - Engine: `set evalfile path/to/net.nnue` (or `set evalfile builtin`), and in CheckerBoard / the DLL,
   `enginecommand("set evalfile <path>")`. The header tells RGEV and RGNN files apart.
 - Tools: `selfplay --evala net.nnue` / `--evalb`, `datagen --evalfile net.nnue` take either format.
 - Built in: copy the net to `src/weights/net.bin` and rebuild. It then replaces the linear eval.
-  `src/weights/net.bin` is empty by default, and the linear eval is used. `ctest` checks that an embedded net loads.
+  An empty `src/weights/net.bin` selects the linear evaluator. `ctest` checks that an embedded net loads.
 - `regicide evaldata <net> <data.bin> [n]` prints the engine's eval of each record (used by `check_export.py`).
