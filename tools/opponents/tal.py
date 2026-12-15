@@ -2,6 +2,7 @@
 """Prepare Checkers System Tal for Windows CheckerBoard matches, or build its optional six-piece tables."""
 
 import argparse
+from contextlib import nullcontext
 import hashlib
 import itertools
 from math import comb
@@ -44,38 +45,43 @@ def check_six(path):
         if b and w and b + w <= 6 and (b, bm) >= (w, wm):
             free = 32 - bm - wm
             slots = 2 * comb(28, bm) * comb(28, wm) * comb(free, bk) * comb(free - bk, wk)
-            expected[(bm, bk, wm, wk)] = (slots + 4095) // 4096
+            expected[(bm, bk, wm, wk)] = slots
     with path.open("rb") as src:
         if src.read(16) != struct.pack("<4sIII", b"RCEG", 1, len(expected), 4096):
             raise ValueError("expected a complete six-piece Tal table")
-        blocks = 0
+        blocks, tails = 0, {}
         for _ in range(len(expected)):
             bm, bk, wm, wk, kind, first, count = struct.unpack("<5B3xII", src.read(16))
             signature = (bm, bk, wm, wk)
-            if expected.pop(signature, None) != count or kind != 0 or first != blocks:
+            slots = expected.pop(signature, 0)
+            if not slots or (slots + 4095) // 4096 != count or kind != 0 or first != blocks:
                 raise ValueError("invalid Tal distance table directory")
             blocks += count
+            tails[blocks - 1] = slots - (count - 1) * 4096
         offsets = struct.unpack(f"<{blocks + 1}I", src.read(4 * (blocks + 1)))
         if offsets[0] or src.tell() + offsets[-1] != path.stat().st_size:
             raise ValueError("incomplete Tal block data")
-        return offsets
+        return offsets, tails
 
 
-def check_cache(image, offsets):
+def check_blocks(image, offsets, tails):
     # rcheck reuses the decoded file by size alone. A same-size cache from a different
     # build must not override the packed table we just verified.
     cache = image.with_suffix(image.suffix + ".raw")
-    if not cache.exists():
-        return  # a fresh engine decodes the image on first use
-    with image.open("rb", buffering=1 << 20) as src, cache.open("rb", buffering=1 << 20) as raw:
+    reader = cache.open("rb", buffering=1 << 20) if cache.exists() else nullcontext()
+    with reader as raw, image.open("rb", buffering=1 << 20) as src:
         src.seek(-offsets[-1], os.SEEK_END)
-        for start, end in zip(offsets, offsets[1:]):
-            if end <= start:
+        for i, start in enumerate(offsets[:-1]):
+            n = offsets[i + 1] - start
+            if not 0 < n <= 8192:
                 raise ValueError("invalid Tal block offsets")
-            block = zlib.decompress(src.read(end - start), -15)
-            if len(block) > 4096 or block.ljust(4096, b"\0") != raw.read(4096):
+            decoder = zlib.decompressobj(-15)
+            block = decoder.decompress(src.read(n), 4097)
+            if not decoder.eof or decoder.unused_data or len(block) != tails.get(i, 4096):
+                raise ValueError(f"invalid Tal table block {i}")
+            if raw and block.ljust(4096, b"\0") != raw.read(4096):
                 raise ValueError(f"decoded table mismatch: {cache}")
-        if raw.read(1):
+        if raw and raw.read(1):
             raise ValueError(f"extra decoded table data: {cache}")
 
 
@@ -175,7 +181,7 @@ def match(args):
     if six != (SIX in listed):
         raise ValueError("Tal table coverage differs from the prepared directory")
     if six:
-        check_cache(directory / SIX, check_six(directory / SIX))
+        check_blocks(directory / SIX, *check_six(directory / SIX))
     host = str(args.host.resolve(strict=True))
     regicide = windows_path(args.regicide)
     tal = windows_path(directory / "cstal64.dll")
@@ -183,11 +189,13 @@ def match(args):
         raise ValueError("engine paths cannot contain double quotes")
     settings_a = ["set hashsize 128", "set threads 1", "set book 3", f"set dbpath {windows_path(args.db)}"]
     settings_b = ["set hashsize 128", "set threads 1", "set book 1", "set enable_wld 1"]
+    book = windows_path(args.book) if args.book else "builtin"
     if args.book:
-        settings_a.append(f"set bookfile {windows_path(args.book)}")
+        settings_a.append(f"set bookfile {book}")
     shared = {"get hashsize": "128", "get threads": "1", "get gametype": "21"}
     args.out.mkdir(parents=True)
-    preflight(host, regicide, settings_a, {**shared, "get book": "3", "get dbpieces": "8"},
+    preflight(host, regicide, settings_a, {**shared, "get book": "3", "get dbpieces": "8",
+              "get bookfile": book, "get evalfile": "builtin"},
               args.out / "regicide-preflight.txt", args.cpu)
     preflight(host, tal, settings_b, {**shared, "name": "Checkers System Tal 1.0", "get book": "1",
               "get enable_wld": "1", "get max_dbpieces": "6" if six else "5",
@@ -202,6 +210,10 @@ def match(args):
     command = subprocess.list2cmdline(cmd) if os.name == "nt" else shlex.join(cmd)
     (args.out / "command.txt").write_text(command + "\n", encoding="utf-8")
     shutil.copyfile(directory / "SHA256SUMS", args.out / "tal-sha256.txt")
+    with (args.out / "inputs-sha256.txt").open("w", encoding="utf-8") as out:
+        for path in [args.runner, args.host, args.regicide, args.book]:
+            if path:
+                print(digest(path), path.resolve(), sep="  ", file=out)
     if os.name == "nt":
         sys.exit(subprocess.call(cmd))
     os.execv(cmd[0], cmd)

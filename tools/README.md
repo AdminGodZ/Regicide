@@ -56,10 +56,18 @@ python3 "$TAL" match "$ENGINE" --runner build/tools/match \
   --db "$HOME/regicide-data/egdb" --out build/matches/tal-v1
 ```
 
-The `match` command also works with native Windows Python and `match.exe`. Use Windows paths for
-all files in that case. If using a host that supports `--cpu N`, pass that option to pin both engines.
-When a decoded six-piece cache is already present the wrapper compares it to the compressed image
-before playing, since the original engine reuses a cache of the expected size.
+With native Windows Python, use the Windows runner and Windows paths throughout. This PowerShell
+example uses the same prepared folder. Add `--cpu N` to pin both hosts to logical processor N.
+
+```powershell
+python tools/opponents/tal.py match C:\regicide-match\opponents\tal-v1 `
+  --runner build-win\tools\match.exe --host build-win\tools\cbhost.exe `
+  --regicide build-win\regicide_cb.dll --db C:\regicide-match\regicide\egdb `
+  --out build-win\matches\tal-v1
+```
+
+The wrapper decodes each six-piece block before playing. If a decoded cache is already present,
+it compares the contents too, since the original engine reuses a cache of the expected size.
 
 For the bundled five-piece profile skip `tables` and omit `--six`. For an offline install pass
 `--archive /path/to/Checkers-System-Tal-1.0-win64.zip` to `prepare`. The same digest is checked.
