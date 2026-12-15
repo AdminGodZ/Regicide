@@ -35,6 +35,7 @@ on:
       - tools/booklab/theory.py
       - tools/opponents/tal.py
       - tools/nnue/curate.py
+      - tools/paired/*.py
       - experiments/n9a/check.py
       - experiments/n9a/starts.txt
       - experiments/n9a/clean500k.log
