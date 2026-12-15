@@ -1,6 +1,7 @@
 #include "conversion.hpp"
 
 #include <algorithm>
+#include <cstdlib>
 #include <unordered_map>
 
 #include "egdb/egdb.hpp"
@@ -28,13 +29,34 @@ struct Choice {
     int rank = NO_PROGRESS_PLIES;
 };
 
-// Lower bound for a reversible path: each misplaced king must move at least
-// once. An odd number of plies gives the side to move one extra turn.
+// A reversible king step changes both coordinates by one. On an empty board
+// the minimum number of steps is the larger of the two coordinate differences.
+// Kings are interchangeable. By the triangle inequality an optimal assignment
+// can leave every square common to the two sets in place.
+int king_steps(Bitboard starts, Bitboard ends) {
+    if (!starts) return 0;
+    if (popcount(starts) > 3) return popcount(starts);  // cap the matching work
+    const auto file = [](int s) { return 2 * (s % 4) + (row_of(s) & 1); };
+    const int from = pop_lsb(starts);
+    int best = NO_PROGRESS_PLIES;
+    for (auto b = ends; b;) {
+        const int to = pop_lsb(b);
+        const int d = std::max(std::abs(row_of(from) - row_of(to)), std::abs(file(from) - file(to)));
+        best = std::min(best, d + king_steps(starts, ends ^ bit(to)));
+    }
+    return best;
+}
+
+// Ignoring other men, mandatory captures and the order of these steps gives
+// a lower bound. An odd number of plies gives the side to move one extra turn.
 int moves_needed(const Position& p, const Position& q) {
     const Color us = p.side_to_move();
     const int odd = us != q.side_to_move();
-    const int a = popcount(p.kings(us) & ~q.kings(us));
-    const int b = popcount(p.kings(~us) & ~q.kings(~us));
+    const auto steps = [&](Color c) {
+        const Bitboard changed = p.kings(c) ^ q.kings(c);
+        return king_steps(changed & p.kings(c), changed & q.kings(c));
+    };
+    const int a = steps(us), b = steps(~us);
     return std::max(2 * a - odd, 2 * b + odd);
 }
 
@@ -86,7 +108,7 @@ public:
     }
 
     // A strictly descending route can meet a blocked board only if it has time
-    // to move each misplaced king at least once, respecting the side to move.
+    // to move all kings to their target squares, respecting the side to move.
     bool clear(const Position& p, int d) const {
         if (d < 0 || std::ranges::find(twice_, p) != twice_.end()) return false;
         if (d <= first_block_) return true;
