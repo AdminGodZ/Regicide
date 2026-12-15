@@ -284,6 +284,12 @@ int main() {
         const SearchResult only = e.go(l);
         check(only.best == trap && only.score < SCORE_KNOWN_WIN && e.claim(only) == Engine::Claim::None,
               "no win claim on a line refuted by a later repetition at " + g.fen());
+        bool polled = false;
+        e.set_stop_poll([&] { return polled = true; });
+        const SearchResult stopped = e.go(l);
+        check(polled && stopped.best == trap && stopped.score < SCORE_KNOWN_WIN &&
+                  e.claim(stopped) == Engine::Claim::None,
+              "an interrupted proof cannot certify the fallback at " + g.fen());
     }
 
     test_egdb::remove(dir);
