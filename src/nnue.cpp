@@ -451,6 +451,26 @@ void Network::update(const std::int16_t* src, std::int16_t* const* dst, const De
     const std::int16_t* weight = ft_weight_.get();
     with_ft(arch_.ft, [&](auto ft) {
         auto row = [&](int feature) { return weight + std::size_t(feature) * ft; };
+        // A version-one evaluation often skips the opponent's view on the previous
+        // ply. For a pair of quiet moves all four rows are known before the loop.
+        // Keep the first result for siblings and produce both in one pass.
+        if (n == 2 && delta[0].nsub == 1 && delta[1].nsub == 1) {
+            const auto *a0 = row(delta[0].add), *s0 = row(delta[0].sub[0]);
+            const auto *a1 = row(delta[1].add), *s1 = row(delta[1].sub[0]);
+            auto *d0 = dst[0], *d1 = dst[1];
+            for (int i = 0; i < ft; ++i) {
+                const auto first = std::int16_t(src[i] + a0[i] - s0[i]);
+                d0[i] = first;
+                d1[i] = std::int16_t(first + a1[i] - s1[i]);
+            }
+            return;
+        }
+        if (n == 1 && delta[0].nsub == 1) {
+            const auto *a = row(delta[0].add), *s = row(delta[0].sub[0]);
+            auto* d = dst[0];
+            for (int i = 0; i < ft; ++i) d[i] = std::int16_t(src[i] + a[i] - s[i]);
+            return;
+        }
         // Unrolled (as clang does for 4 tiles), the tile no longer stays in registers: twice as slow.
 #if defined(__clang__)
 #pragma clang loop unroll(disable)
