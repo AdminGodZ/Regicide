@@ -72,6 +72,20 @@ CPU affinity and worker lifetime include `cstal/rcheck.exe`, the process launche
 The run directory contains preflight transcripts, file hashes, the exact runner command and normal
 match outputs. `--openings FILE` and `--book FILE` support separate discovery runs.
 
+## Exporting an ordered opponent match
+
+With a complete ACF156 directory, run
+
+```sh
+python3 tools/booklab/export_match.py results/tal --replay build/booklab_replay > tal.json
+```
+
+The JSON contains the opponent, version, game numbers of wins and losses, decisive replays, final
+positions and source hashes. The exporter checks all 312 games against both files, replays the moves
+and checks the ballot order, colours, clock and engine ages. A restart, an incomplete game or an
+engine error rejects the run. The export describes the recorded results. Verify claims and engine
+settings separately before publishing a comparison.
+
 ## Fixed-position self-play
 
 `selfplay` compares two Regicide configurations without opening books. Each position is played once with A as

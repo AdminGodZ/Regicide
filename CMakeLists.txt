@@ -263,5 +263,7 @@ if(REGICIDE_TOOLS)
   find_package(Python3 QUIET COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
     add_test(NAME tal_opponent COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_SOURCE_DIR}/tests/tal_test.py)
+    add_test(NAME export_match COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_SOURCE_DIR}/tests/export_match_test.py
+             $<TARGET_FILE:booklab_replay>)
   endif()
 endif()
