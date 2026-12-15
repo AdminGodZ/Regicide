@@ -264,4 +264,13 @@ if(REGICIDE_TOOLS)
   if(Python3_Interpreter_FOUND)
     add_test(NAME tal_opponent COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_SOURCE_DIR}/tests/tal_test.py)
   endif()
+
+  # Generate with the engine's move generator. Independently replay with the tournament referee.
+  add_executable(booklab_prove tools/booklab/prove.cpp)
+  target_link_libraries(booklab_prove PRIVATE regicide_core)
+  add_executable(booklab_verify tools/booklab/verify.cpp)
+  target_link_libraries(booklab_verify PRIVATE cbt_common regicide_egdb)
+  add_test(NAME booklab_win_certificate COMMAND ${CMAKE_COMMAND} -DGEN=$<TARGET_FILE:egdb_gen>
+           -DPROVE=$<TARGET_FILE:booklab_prove> -DVERIFY=$<TARGET_FILE:booklab_verify>
+           -P ${CMAKE_SOURCE_DIR}/cmake/check_certificate.cmake)
 endif()
