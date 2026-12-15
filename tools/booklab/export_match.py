@@ -52,7 +52,8 @@ def beyond_limit(row):
     return attempts > 200
 
 
-def load(directory, replay):
+def checked_match(directory, replay):
+    """Return the public result and the full histories needed for independent claim checks."""
     files = {f: (directory / f).read_bytes() for f in ("results.csv", "games.pdn")}
     records = list(csv.DictReader(io.StringIO(files["results.csv"].decode("utf-8-sig"))))
     text = files["games.pdn"].decode("utf-8-sig")
@@ -137,12 +138,17 @@ def load(directory, replay):
                              result=caption, moves=" ".join(moves)))
 
     ends = replay_games(replay, games, records)
-    return dict(engine=engine, opponent=dict(name=name, version=version[0], wins=wins, losses=losses),
-                games=len(games), draws=len(games) - len(decisive),
-                beyond200=[int(row["game"]) for row in records if beyond_limit(row)],
-                wins=[g for g in decisive if g["game"] in wins], losses=[g for g in decisive if g["game"] in losses],
-                endpoints={g["game"]: ends[g["game"] - 1] for g in decisive},
-                sha256={k: hashlib.sha256(v).hexdigest() for k, v in files.items()})
+    public = dict(engine=engine, opponent=dict(name=name, version=version[0], wins=wins, losses=losses),
+                  games=len(games), draws=len(games) - len(decisive),
+                  beyond200=[int(row["game"]) for row in records if beyond_limit(row)],
+                  wins=[g for g in decisive if g["game"] in wins], losses=[g for g in decisive if g["game"] in losses],
+                  endpoints={g["game"]: ends[g["game"] - 1] for g in decisive},
+                  sha256={k: hashlib.sha256(v).hexdigest() for k, v in files.items()})
+    return public, list(zip(records, games, ends))
+
+
+def load(directory, replay):
+    return checked_match(directory, replay)[0]
 
 
 if __name__ == "__main__":

@@ -1,18 +1,49 @@
-"""Synthetic pair for the record format, using the real replay binary."""
+"""Synthetic match records, using the real replay binary."""
+import json
 from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from types import SimpleNamespace
 from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools/booklab"))
 import export_match as exporter  # noqa: E402
+import audit_match  # noqa: E402
 
 REPLAY = Path(sys.argv.pop(1))
 
 
 class MatchTests(unittest.TestCase):
+    def test_audit_requires_both_sides(self):
+        # The runner result picks the side to prove even on concessions. A
+        # draw needs two proofs. An exhausted second search is inconclusive.
+        source = [("0-1", "win claim"), ("1-0", "loss claim"), ("1/2-1/2", "draw claim"), ("1/2-1/2", "repetition")]
+        games = [(dict(game=str(i), result=r, termination=t), ["9-13", "21-17", "6-9"], "fen")
+                 for i, (r, t) in enumerate(source, 1)]
+        calls = []
+
+        def certify(args, stem, fen, moves, side, hold):
+            self.assertEqual(moves.read_text(), "9-13 21-17 6-9\n")
+            calls.append((side, hold))
+            return dict(status="unresolved" if hold and side == "W" else "verified")
+
+        with tempfile.TemporaryDirectory() as temp, patch.object(audit_match, "certify", certify), \
+                patch.object(audit_match, "checked_match", return_value=({"sha256": {}}, games)):
+            args = SimpleNamespace(bin=Path(temp), directory=temp, out=Path(temp) / "audit", game=None,
+                                   decisive=False, to_six=False, quiet=12, win_visits=100, hold_visits=10, cache_bits=1)
+            self.assertEqual(audit_match.audit(args), 1)
+            self.assertEqual(calls, [("W", False), ("B", False), ("B", True), ("W", True)])
+            summary = json.loads((args.out / "summary.json").read_text())
+            self.assertEqual(summary["counts"], dict(verified=2, unresolved=1, rule=1))
+            with self.assertRaises(FileExistsError):
+                audit_match.audit(args)
+            args.out = Path(temp) / "decisive"
+            args.decisive = True
+            self.assertEqual(audit_match.audit(args), 0)
+            self.assertEqual(calls[4:], [("W", False), ("B", False)])
+
     def test_rule_endings(self):
         loop = "1-5 32-28 5-1 28-32"
         # Position after the 75 reversible moves from the DLL boundary test.

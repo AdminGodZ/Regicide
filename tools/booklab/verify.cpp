@@ -1,4 +1,4 @@
-// Verify a win certificate with the match referee. This executable deliberately does not link
+// Verify a win or hold certificate with the match referee. This executable deliberately does not link
 // the engine, and reconstructs every legal reply, successor, terminal result and WLD lookup.
 #include <algorithm>
 #include <bit>
@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "checkers.hpp"
+#include "claim_options.hpp"
 #include "egdb/egdb.hpp"
 
 namespace {
@@ -40,7 +41,8 @@ struct Node {
 
 class Check {
 public:
-    explicit Check(Color goal) : goal_(goal) {}
+    Check(Color goal, const ClaimOptions& options)
+        : goal_(goal), pieces_(options.limit(regicide::egdb::max_pieces())), hold_(options.hold) {}
 
     void read(std::istream& file) {
         for (std::string line; std::getline(file, line);) {
@@ -66,8 +68,9 @@ public:
         }
         visit(board, quiet);
         require(visited_ == nodes_.size(), "certificate has unreachable rows");
-        std::cout << "verified " << (goal_ == Color::Black ? 'B' : 'W') << " from " << board.fen() << " after "
-                  << played.size() << " plies, " << visited_ << " boards, " << replies_ << " defensive replies, "
+        std::cout << (hold_ ? "verified hold " : "verified ") << (goal_ == Color::Black ? 'B' : 'W')
+                  << " from " << board.fen() << " after " << played.size() << " plies, "
+                  << visited_ << " boards, " << replies_ << " defensive replies, "
                   << wld_ << " WLD and " << terminal_ << " terminal leaves\n";
     }
 
@@ -87,20 +90,25 @@ private:
         auto moves = b.legal_moves();
         const auto& row = n.rows.front();
         const std::string winner = goal_ == Color::Black ? "B" : "W";
+        const bool leaf = row.move == "WLD" || (hold_ && row.move == "hold");
         if (moves.empty()) {
-            require(b.stm != goal_ && n.rows.size() == 1 && (row.move == "immobile" || row.move == "WLD") &&
+            require(b.stm != goal_ && n.rows.size() == 1 && (row.move == "immobile" || leaf) &&
                         row.target == winner, "wrong terminal result at " + fen);
             if (first) ++terminal_;
         } else {
             const auto old = past_.find(fen);
             require(quiet < 79 && (old == past_.end() || old->second < 2), "rule draw at " + fen);
-            if (row.move == "WLD") {
-                require(n.rows.size() == 1 && row.target == winner && !quiet &&
+            if (leaf) {
+                // Earlier repetition or a shorter clock can turn a table win
+                // into a draw, which is sufficient only for a hold certificate.
+                require(n.rows.size() == 1 && row.target == winner && (hold_ || !quiet) &&
                             std::popcount(b.occupied()) <= pieces_, "invalid WLD leaf " + fen);
                 const auto result = regicide::egdb::probe_for_play(
                     engine_squares(b.black), engine_squares(b.white), engine_squares(b.kings),
                     b.stm == Color::Black ? regicide::BLACK : regicide::WHITE);
-                require(result == (b.stm == goal_ ? Wld::Win : Wld::Loss), "WLD does not show a win at " + fen);
+                const bool won = result == (b.stm == goal_ ? Wld::Win : Wld::Loss);
+                require(won || (hold_ && row.move == "hold" && result == Wld::Draw),
+                        "WLD does not support the result at " + fen);
                 if (first) ++wld_;
             } else {
                 const bool defence = b.stm != goal_;
@@ -123,7 +131,8 @@ private:
     }
 
     Color goal_;
-    const int pieces_ = regicide::egdb::max_pieces();
+    const int pieces_;
+    const bool hold_;
     std::unordered_map<std::string, int> past_;
     std::unordered_map<std::string, Node> nodes_;
     std::size_t visited_ = 0, replies_ = 0, wld_ = 0, terminal_ = 0;
@@ -132,8 +141,10 @@ private:
 }  // namespace
 
 int main(int argc, char** argv) try {
+    const ClaimOptions options(argc, argv);
     if ((argc != 5 && argc != 6) || (std::string_view(argv[2]) != "B" && std::string_view(argv[2]) != "W"))
-        throw std::runtime_error("usage: booklab_verify DB_DIR B|W startpos|FEN proof.tsv [played-moves.txt]");
+        throw std::runtime_error("usage: booklab_verify DB_DIR B|W startpos|FEN proof.tsv [played-moves.txt] "
+                                 "[--hold] [--to-six]");
     Board start = Board::start();
     if (std::string_view(argv[3]) != "startpos") {
         const auto b = Board::from_fen(argv[3]);
@@ -141,7 +152,7 @@ int main(int argc, char** argv) try {
         start = *b;
     }
     require(regicide::egdb::init(argv[1], 0) && regicide::egdb::max_pieces() >= 2, "cannot load WLD tables");
-    Check check(argv[2][0] == 'B' ? Color::Black : Color::White);
+    Check check(argv[2][0] == 'B' ? Color::Black : Color::White, options);
     std::ifstream certificate(argv[4]);
     check.read(certificate);
     std::string moves;
