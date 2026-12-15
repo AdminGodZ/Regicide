@@ -239,7 +239,9 @@ void solve(Men men) {
         if (s.wld == Wld::Draw) return;
         s.old = has_capture(p) ? 0 : lookup_mtc(p);
         if (s.old < 0) throw std::runtime_error("missing MTC");
-        s.bound = std::max(s.depth, std::min(LIMIT - 1, s.old));
+        // Keep the exact rank of a rescued win. Capping every overlong
+        // distance at 78 makes a quick fallback indifferent to the clock.
+        s.bound = s.old >= LIMIT ? s.depth : std::max(s.depth, s.old);
     };
     a.walk(initial);
     if (!same) b.walk(initial);
