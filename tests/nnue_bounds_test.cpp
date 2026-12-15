@@ -39,6 +39,18 @@ int main() {
     check(net != nullptr, "the wide-output net loads");
     if (net) check(net->evaluate(Position()) == SCORE_KNOWN_WIN - 1, "the output sum is clamped, not wrapped");
 
+    for (int j = 0; j < 16; ++j) {
+        put<std::int32_t>(wide, test_net::L2_BIAS + j * 4, nnue::QH * nnue::QB);
+        put<std::int16_t>(wide, test_net::OUT_WEIGHT + j * 2, j < 8 ? INT16_MIN : INT16_MAX);
+    }
+    put<std::uint32_t>(wide, test_net::OUT_SCALE, nnue::QH * nnue::QB);
+    put<std::int32_t>(wide, test_net::OUT_BIAS, 8 * nnue::QH + 5);
+    const auto cancel = nnue::Network::load(wide.data(), wide.size());
+    check(cancel && cancel->evaluate(Position()) == 5, "extreme output products cancel exactly");
+    put<std::int32_t>(wide, test_net::OUT_BIAS, INT32_MIN);
+    const auto low = nnue::Network::load(wide.data(), wide.size());
+    check(low && low->evaluate(Position()) == -SCORE_KNOWN_WIN + 1, "negative output bias has headroom");
+
     const auto base = test_net::bytes();
     // Make the first output copy the sum of the 128 activations (plus a bias of 3). Equal weights
     // make the test independent of the feature permutation chosen when the net is loaded.
