@@ -647,6 +647,7 @@ bool SearchParams::set(const std::string& name, int value) {
         {"lmp_depth", &SearchParams::lmp_depth},               {"lmp_base", &SearchParams::lmp_base},
         {"fut_depth", &SearchParams::fut_depth},               {"fut_margin", &SearchParams::fut_margin},
         {"cont_hist", &SearchParams::cont_hist},               {"se_depth", &SearchParams::se_depth},
+        {"draw_pressure", &SearchParams::draw_pressure},
         {"se_margin", &SearchParams::se_margin},               {"razor_depth", &SearchParams::razor_depth},
         {"razor_margin", &SearchParams::razor_margin},     {"tm_soft", &SearchParams::tm_soft},
         {"tm_hard", &SearchParams::tm_hard},               {"tm_drop", &SearchParams::tm_drop},
@@ -975,11 +976,34 @@ SearchResult Engine::go(const Limits& limits, InfoFn on_info) {
     // the opponent, unless none would remain. A child the database does not know (its probe failed) is kept.
     if (db_root && conversion_ == 0 && !analysis && !limits.infinite) {
         std::vector<Move> holding;
+        std::size_t preferred = 0;
+        int best_losses = 0, best_total = 1;
         for (const Move& m : root_moves) {
             Position c = root_;
             c.make_move(m);
-            if (game_value(c) != egdb::Wld::Win) holding.push_back(m);
+            if (game_value(c) == egdb::Wld::Win) continue;
+            holding.push_back(m);
+            // The search returns the same value for every table draw. Break
+            // ties by the fraction of legal replies that lose. Only promote
+            // a board-only draw, never a theoretical loss held by the clock.
+            if (!params.draw_pressure || root_moves.size() == 1 || draw_after(m, true) != Draw::None ||
+                egdb::probe(c.pieces(BLACK), c.pieces(WHITE), c.kings(), c.side_to_move()) != egdb::Wld::Draw)
+                continue;
+            MoveList replies;
+            generate_moves(c, replies);
+            int losses = 0;
+            for (const Move& reply : replies) {
+                Position q = c;
+                q.make_move(reply);
+                losses += game_value(q) == egdb::Wld::Win;
+            }
+            if (losses * best_total > best_losses * int(replies.size())) {
+                best_losses = losses;
+                best_total = int(replies.size());
+                preferred = holding.size() - 1;
+            }
         }
+        if (preferred) std::swap(holding.front(), holding[preferred]);
         if (!holding.empty()) root_moves = std::move(holding);
     }
 

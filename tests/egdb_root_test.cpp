@@ -127,6 +127,50 @@ int main() {
         keeps("a database draw is not lost by an avoid list that names every drawing move");
     }
 
+    // On drawn boards with no history, the first choice should maximise
+    // the share of replies which turn the draw into a win for us.
+    {
+        Engine e;
+        e.set_egdb_pieces(3);
+        Limits l;
+        l.depth = 1;
+        int improved = 0;
+        for (int b = 0; b < 32; ++b)
+            for (int w = 0; w < 32; ++w) {
+                if (b == w) continue;
+                Position q;
+                q.set(bit(b), bit(w), bit(b) | bit(w), BLACK);
+                if (probe(q) != Wld::Draw) continue;
+                auto fraction = [&](const Move& m) {
+                    Position child = q;
+                    child.make_move(m);
+                    if (probe(child) != Wld::Draw) return -1.0;
+                    MoveList replies;
+                    generate_moves(child, replies);
+                    int wins = 0;
+                    for (const auto& r : replies) {
+                        Position after = child;
+                        after.make_move(r);
+                        wins += probe(after) == Wld::Win;
+                    }
+                    return double(wins) / double(replies.size());
+                };
+                MoveList legal;
+                generate_moves(q, legal);
+                double best = 0;
+                for (const Move& m : legal) best = std::max(best, fraction(m));
+                e.set_position(q);
+                e.params.draw_pressure = 0;
+                const double old = fraction(e.go(l).best);
+                e.params.draw_pressure = 1;
+                const auto r = e.go(l);
+                check(fraction(r.best) == best && r.score == 0 && e.claim(r) == Engine::Claim::None,
+                      "hold the draw and leave the narrowest defence at " + q.fen());
+                improved += best > old;
+            }
+        check(improved > 0, "table pressure changes a drawn choice");
+    }
+
     // The tables know the board, not the game: in a lost ending the move that repeats a position for the third
     // time draws at once and is played instead of the longest defence. Every Black move before it is the engine's
     // own table move.

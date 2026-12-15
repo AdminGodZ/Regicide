@@ -90,6 +90,7 @@ struct SearchParams {
     int fut_depth = 3;          // per-move futility pruning up to this depth (0 = off)
     int fut_margin = 60;
     int cont_hist = 1;          // use counter-move continuation history in ordering
+    int draw_pressure = 1;      // prefer drawn table moves with fewer drawing replies
     int se_depth = 4;           // singular extensions from this depth (99 = off); tune1: se4 vs se8 +13.5 at 300 ms
     int se_margin = 20;         // singular beta = tt score - se_margin * depth / 8 (tune1: 20 vs 40 +10.9 at 300 ms)
     int razor_depth = 0;        // razoring up to this depth (0 = off)
