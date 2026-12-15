@@ -4,6 +4,7 @@
 #include "egdb/platform.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
@@ -346,6 +347,13 @@ int detail::clock_correction(Bitboard black, Bitboard white, Bitboard kings, Col
             for (int j = 5; j >= 0; --j) entries[i] = (entries[i] << 8) | data[6 * i + j];
         return entries;
     }();
+    static_assert([] {
+        for (std::size_t i = 0; i < fixes.size(); ++i) {
+            if ((fixes[i] & 255) > MATCH_DRAW_PLIES) return false;
+            if (i && (fixes[i - 1] >> 8) >= (fixes[i] >> 8)) return false;
+        }
+        return !fixes.empty();
+    }());
     const auto key = detail::six_key(detail::from_colors(black, white, kings, stm));
     const auto end = std::end(fixes);
     const auto it = std::lower_bound(std::begin(fixes), end, key << 8);
@@ -354,7 +362,8 @@ int detail::clock_correction(Bitboard black, Bitboard white, Bitboard kings, Col
 
 Wld probe_for_play(Bitboard black, Bitboard white, Bitboard kings, Color stm) {
     const Wld value = probe(black, white, kings, stm);
-    if ((value == Wld::Win || value == Wld::Loss) && detail::clock_correction(black, white, kings, stm) == MATCH_DRAW_PLIES)
+    if ((value == Wld::Win || value == Wld::Loss) &&
+        detail::clock_correction(black, white, kings, stm) == MATCH_DRAW_PLIES)
         return Wld::Draw;
     return value;
 }
