@@ -42,7 +42,12 @@ def replay_games(exe, games):
 def load(directory, replay):
     files = {f: (directory / f).read_bytes() for f in ("results.csv", "games.pdn")}
     records = list(csv.DictReader(io.StringIO(files["results.csv"].decode("utf-8-sig"))))
-    pdn = list(parse_pdn(files["games.pdn"].decode("utf-8-sig")))
+    text = files["games.pdn"].decode("utf-8-sig")
+    pdn = list(parse_pdn(text))
+    # A runner game has one Event tag and ends with an explicit movetext result.
+    sections = re.split(r'(?m)^\[Event "', text)
+    if sections[0].strip() or len(sections) != len(pdn) + 1:
+        raise ValueError("missing or extra game header")
     ballots = deck()
     if len(records) != len(ballots) or len(pdn) != len(ballots):
         raise ValueError(f"expected {len(ballots)} games, got {len(records)} CSV rows and {len(pdn)} PDNs")
@@ -71,11 +76,17 @@ def load(directory, replay):
         moves = [m for m, _ in plies]
         check(tags["Opening"] == row["opening"] + ": " + opening and moves[:3] == opening.split(),
               f"wrong opening, expected ACF #{ballot}")
+        if row["opening"].startswith("ACF #"):
+            check(row["opening"].split(maxsplit=2)[:2] == ["ACF", f"#{ballot}"], "wrong ballot number")
         check(len(moves) > 3 and len(moves) == int(row["engine_plies"]) + 3, "wrong move count")
         check(row["first_claim"] == tags["FirstClaim"], "inconsistent claim")
         games.append(moves)
         res, reason = row["result"], row["termination"]
         check(res == tags["Result"] and res in ("1-0", "0-1", "1/2-1/2"), "incorrect or unfinished result")
+        check(sections[i].split()[-1] == res, "contradictory movetext result")
+        if reason in ("win claim", "loss claim", "draw claim"):
+            side = "B" if len(moves) % 2 else "W"
+            check(tags["FirstClaim"] == f"ply {len(moves)} {side} {reason.split()[0]}", "claim before final ply")
         mover = black if len(moves) % 2 else white
         if res == "1/2-1/2":
             check(reason in ("repetition", "no progress", "draw claim") and float(row["score_a"]) == .5,

@@ -27,7 +27,7 @@ class MatchTests(unittest.TestCase):
             a, b = "Regicide 1.0.0", "Checkers System Tal 1.0"
             for i, (black, white) in enumerate(((a, b), (b, a)), 1):
                 rows += f"{i},1,ACF #2,{black},{white},1-0,{2-i},loss claim,1,ply 4 W loss\n"
-                tags = dict(Round=f"1.{i}", Black=black, White=white, GameType=21, Result="1-0", Worker=0,
+                tags = dict(Event="test match", Round=f"1.{i}", Black=black, White=white, GameType=21, Result="1-0", Worker=0,
                             EngineGamesA=i-1, EngineGamesB=i-1, Opening="ACF #2: 9-13 21-17 6-9",
                             TimeControl="0.5s/move (CheckerBoard match rules)", FirstClaim="ply 4 W loss",
                             Termination=f"loss conceded by {white}")
@@ -44,6 +44,7 @@ class MatchTests(unittest.TestCase):
                 ("25-21", "26-9", "illegal move"),
                 ("9-13", "10-14", "wrong opening"),
                 ('[Result "1-0"]', '[Result "0-1"]', "unfinished result"),
+                ("} 1-0", "} 0-1", "contradictory movetext result"),
             ]:
                 pdn.write_text(text.replace(old, new))
                 with self.assertRaisesRegex(ValueError, why):
