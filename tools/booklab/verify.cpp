@@ -96,7 +96,7 @@ private:
             require(quiet < 79 && (old == past_.end() || old->second < 2), "rule draw at " + fen);
             if (row.move == "WLD") {
                 require(n.rows.size() == 1 && row.target == winner && !quiet &&
-                            std::popcount(b.occupied()) <= regicide::egdb::max_pieces(), "invalid WLD leaf " + fen);
+                            std::popcount(b.occupied()) <= pieces_, "invalid WLD leaf " + fen);
                 const auto result = regicide::egdb::probe(engine_squares(b.black), engine_squares(b.white),
                                                          engine_squares(b.kings),
                                                          b.stm == Color::Black ? regicide::BLACK : regicide::WHITE);
@@ -123,6 +123,7 @@ private:
     }
 
     Color goal_;
+    const int pieces_ = regicide::egdb::max_pieces();
     std::unordered_map<std::string, int> past_;
     std::unordered_map<std::string, Node> nodes_;
     std::size_t visited_ = 0, replies_ = 0, wld_ = 0, terminal_ = 0;

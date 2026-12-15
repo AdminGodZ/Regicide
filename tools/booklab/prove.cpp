@@ -36,7 +36,7 @@ struct Entry {
 
 struct Witness {
     int depth;
-    int choice;  // -1 for an opponent position, where every reply is needed
+    int choice;
 };
 
 struct Limit {};
@@ -48,8 +48,9 @@ public:
     // Only non-captures use depth. Every edge decreases either the material or the depth, including
     // captures at the horizon. A win needs one successful move and a defence needs all of them.
     bool solve(const Position& p, int depth) {
-        if (visits++ >= budget_) throw Limit{};
-        if (p.piece_count() <= egdb::max_pieces()) return won(p);
+        if (visits >= budget_) throw Limit{};
+        ++visits;
+        if (p.piece_count() <= pieces_) return won(p);
         auto& slot = table_[p.key() % table_.size()];
         Entry e{p.pieces(BLACK), p.pieces(WHITE), p.kings(), p.side_to_move()};
         if (slot.matches(p)) {
@@ -89,10 +90,13 @@ public:
         }
         if (success) {
             e.win = std::int8_t(depth);
-            // Preserve the shortest witness even if an entry was replaced during a longer search.
-            const Witness w{depth, attack ? int(e.hint) : -1};
-            auto [it, added] = witnesses_.try_emplace(p, w);
-            if (!added && depth < it->second.depth) it->second = w;
+            // Only the attacker's non-forced choices need storage. Preserve the shortest witness
+            // even if a table slot was replaced during a longer search.
+            if (attack && moves.size() > 1) {
+                const Witness w{depth, int(e.hint)};
+                auto [it, added] = witnesses_.try_emplace(p, w);
+                if (!added && depth < it->second.depth) it->second = w;
+            }
         } else {
             e.fail = std::int8_t(depth);
         }
@@ -103,7 +107,7 @@ public:
     void emit(const Position& p) {
         if (!emitted_.insert(p).second) return;
         const char winner = goal_ == BLACK ? 'B' : 'W';
-        if (p.piece_count() <= egdb::max_pieces()) {
+        if (p.piece_count() <= pieces_) {
             if (!won(p)) throw std::runtime_error("invalid WLD leaf");
             std::cout << p.fen() << "\tWLD\t" << winner << '\n';
             return;
@@ -115,7 +119,7 @@ public:
             std::cout << p.fen() << "\timmobile\t" << winner << '\n';
             return;
         }
-        const int choice = witnesses_.at(p).choice;
+        const int choice = p.side_to_move() == goal_ && list.size() > 1 ? witnesses_.at(p).choice : -1;
         for (int i = 0; i < int(list.size()); ++i) {
             if (choice >= 0 && choice != i) continue;
             Position q = p;
@@ -136,6 +140,7 @@ private:
 
     Color goal_;
     std::uint64_t budget_;
+    const int pieces_ = egdb::max_pieces();  // checking all installed slices is a one-time operation
     std::vector<Entry> table_;
     std::unordered_map<Position, Witness, Hash> witnesses_;
     std::unordered_set<Position, Hash> emitted_;
