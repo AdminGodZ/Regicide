@@ -20,9 +20,7 @@ import statistics
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from theory import parse_pdn, family, ballot_of, TIME, is_book  # noqa: E402
-
-NAMES = {"cake": "Cake", "kingsrow": "KingsRow", "guinn": "GuiNN", "regicide": "Regicide"}
+from theory import NAMES, parse_pdn, family, ballot_of, TIME, is_book  # noqa: E402
 
 
 def norm(name):

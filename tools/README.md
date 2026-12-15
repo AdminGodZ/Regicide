@@ -1,9 +1,8 @@
 # Benchmarking tools
 
-Native opponents and a match runner, so Regicide can be measured against strong engines on
-macOS. Cake and KingsRow are Windows-only CheckerBoard DLLs; here we build the strongest
-open engines natively and play them through the CheckerBoard engine API. Regicide exports the
-same API: the top-level CMake target `regicide_cb` builds it as a shared library
+Use the Windows CheckerBoard DLLs for release comparisons with Cake, KingsRow, GuiNN and
+Checkers System Tal. The native ports below also allow development matches on Linux and macOS.
+Regicide exports the same API. The top-level CMake target `regicide_cb` builds it as a shared library
 (`build/libregicide_cb.dylib` on macOS), which `match` loads through `cbhost` like any other engine.
 
 | Path | What |
@@ -29,9 +28,79 @@ CC BY-NC-SA). `build_guinn.sh` also runs the NN equivalence check (below).
 
 | Engine | Script | Source | Notes |
 |---|---|---|---|
-| GuiNN Checkers 2.06 | `build_guinn.sh` | [eygilbert/GuiNN_Checkers](https://github.com/eygilbert/GuiNN_Checkers) `615336a` | Neural-net eval, the strongest opponent. Nets `Nets206.gnn`, book `opening.gbk`, 4-piece db `database.jef`. |
+| GuiNN Checkers 2.06 | `build_guinn.sh` | [eygilbert/GuiNN_Checkers](https://github.com/eygilbert/GuiNN_Checkers) `615336a` | Nets `Nets206.gnn`, book `opening.gbk`, 4-piece db `database.jef`. |
 | Cake 1.22 | `build_cake.sh` | [hungerburg/capers](https://github.com/hungerburg/capers) `90cf176`, `cake/` | GPL fork of Cake 1.4. Book `xbook.bin`, Chinook 4-piece db. |
 | Simple Checkers 1.15 | `build_simplech.sh` | [eygilbert/CheckerBoard](https://github.com/eygilbert/CheckerBoard) `32f194f`, `source/simplech.c` | Weak sanity opponent. |
+
+## Checkers System Tal on Windows
+
+[Chris Whittington's Checkers System Tal 1.0](https://github.com/Chris-Whittington-Chess/Checkers-System-Tal/releases/tag/v1.0.0)
+ships a Windows x64 AVX2 DLL, a separate search executable, a net, a book and tables through five pieces.
+`tal.py` verifies the release ZIP and stages it in a fresh directory, keeping the DLL, its `cstal`
+folder and the upstream notices together. The DLL writes its own settings in that folder. Use a
+private copy per concurrent match. No CheckerBoard installation is needed.
+
+Run from the project root in WSL. Supply Windows executables via their WSL paths. The optional
+six-piece build uses the [pinned upstream sources](https://github.com/Chris-Whittington-Chess/Checkers-System-Tal/tree/8836208af608d17f51e35730c4396d8771a39c7f)
+with Git, Clang and Python 3. It requires about 9 GB of temporary space. Only the offline table builder
+is compiled. Finish the build before running timed matches.
+
+```sh
+TAL=tools/opponents/tal.py
+WORK="$HOME/regicide-data/tal-v1"
+ENGINE=/mnt/c/regicide-match/opponents/tal-v1
+python3 "$TAL" tables "$WORK" --threads 8
+python3 "$TAL" prepare "$ENGINE" --six "$WORK/egdb6d.bin"
+python3 "$TAL" match "$ENGINE" --runner build/tools/match \
+  --host build-win/tools/cbhost.exe --regicide build-win/regicide_cb.dll \
+  --db "$HOME/regicide-data/egdb" --out build/matches/tal-v1
+```
+
+With native Windows Python, use the Windows runner and Windows paths throughout. This PowerShell
+example uses the same prepared folder. Add `--cpu N` to pin both hosts to logical processor N.
+
+```powershell
+python tools/opponents/tal.py match C:\regicide-match\opponents\tal-v1 `
+  --runner build-win\tools\match.exe --host build-win\tools\cbhost.exe `
+  --regicide build-win\regicide_cb.dll --db C:\regicide-match\regicide\egdb `
+  --out build-win\matches\tal-v1
+```
+
+The wrapper decodes each six-piece block before playing. If a decoded cache is already present,
+it compares the contents too, since the original engine reuses a cache of the expected size.
+
+For the bundled five-piece profile skip `tables` and omit `--six`. For an offline install pass
+`--archive /path/to/Checkers-System-Tal-1.0-win64.zip` to `prepare`. The same digest is checked.
+
+The wrapper checks file hashes and reads back the settings in a probe process before starting a fresh
+pair of engines. It uses the [standard match profile](../docs/CHECKERBOARD_MATCH.md), with Tal's
+best-move book on (`set book 1`), 128 MiB hash, one thread and WLD enabled. Record the actual
+table coverage of each side separately. Tal uses five or six pieces, Regicide eight. When checking
+CPU affinity and worker lifetime include `cstal/rcheck.exe`, the process launched by `cstal64.dll`.
+The run directory contains preflight transcripts, file hashes, the exact runner command and normal
+match outputs. `--openings FILE` and `--book FILE` support separate discovery runs.
+
+The standard 200-search limit can leave games without a result when neither engine claims
+a draw. To play through to an actual result, add `--play-out` before starting the match.
+This disables the 200-search cutoff and leaves claims, threefold repetition and the 79-ply
+no-progress rule in force. The 16,000-ply safety limit is beyond the maximum possible legal
+game under these rules. Report this choice alongside the score. Never count an unfinished game
+as a draw.
+
+## Exporting an ordered opponent match
+
+With a complete ACF156 directory, run
+
+```sh
+python3 tools/booklab/export_match.py results/tal --replay build/booklab_replay > tal.json
+```
+
+The JSON contains the opponent, version, game numbers of wins and losses, decisive replays, final
+positions and source hashes. `beyond200` lists games whose recorded play continued past the
+standard attempt limit. The exporter checks all 312 games against both files, replays the moves
+and checks the ballot order, colours, clock and engine ages. A restart, an incomplete game or an
+engine error rejects the run. The export describes the recorded results. Verify claims and engine
+settings separately before publishing a comparison.
 
 ## Fixed-position self-play
 

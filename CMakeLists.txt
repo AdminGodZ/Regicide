@@ -268,6 +268,13 @@ add_test(NAME limit_singular COMMAND near_limit_pruning_test singular)
 option(REGICIDE_TOOLS "Build the match tools (cbhost, match runner)" ON)
 if(REGICIDE_TOOLS)
   add_subdirectory(tools)
+  find_package(Python3 QUIET COMPONENTS Interpreter)
+  if(Python3_Interpreter_FOUND)
+    add_test(NAME tal_opponent COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_SOURCE_DIR}/tests/tal_test.py)
+    add_test(NAME export_match COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_SOURCE_DIR}/tests/export_match_test.py
+             $<TARGET_FILE:booklab_replay>)
+  endif()
+
   # Generate with the engine's move generator. Independently replay with the tournament referee.
   add_executable(booklab_prove tools/booklab/prove.cpp)
   target_link_libraries(booklab_prove PRIVATE regicide_core)
