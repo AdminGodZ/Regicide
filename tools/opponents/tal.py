@@ -203,9 +203,12 @@ def match(args):
               "get enable_wld": "1", "get max_dbpieces": "6" if six else "5",
               "get dbfile": "data/egdb6d.bin" if six else ""}, args.out / "tal-preflight.txt", args.cpu)
     spec = f'exec:"{host}"' + (f" --cpu {args.cpu}" if args.cpu is not None else "")
+    # At most 24 * 7 man advances and 23 captures, with at most 79 plies
+    # per segment including the final one. The rule clock ends play first.
+    limits = ["--cb-move-limit", "0", "--max-plies", "16000"] if args.play_out else ["--cb-move-limit", "200"]
     cmd = [str(args.runner.resolve(strict=True)), "-a", f'{spec} "{regicide}"',
            "-b", f'{spec} "{tal}"', "--openings", args.openings, "--movetime", "0.5", "-c", "1",
-           "--pairs-together", "--cb-claims", "--cb-move-limit", "200", "--pdn-comments", "-o", str(args.out)]
+           "--pairs-together", "--cb-claims", *limits, "--pdn-comments", "-o", str(args.out)]
     for side, settings in (("a", settings_a), ("b", settings_b)):
         for item in settings:
             cmd.extend(["--option-" + side, item])
@@ -241,6 +244,7 @@ def main():
     play.add_argument("--db", required=True, type=Path, help="Regicide eight-piece directory")
     play.add_argument("--book", type=Path, help="optional Regicide book for a separate experiment")
     play.add_argument("--openings", default="acf156", help="ACF deck or runner opening file")
+    play.add_argument("--play-out", action="store_true", help="continue past 200 searches until a claim or rule result")
     play.add_argument("--out", type=Path, required=True, help="a new match directory")
     args = parser.parse_args()
     if args.action == "tables":

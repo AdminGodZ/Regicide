@@ -80,6 +80,13 @@ CPU affinity and worker lifetime include `cstal/rcheck.exe`, the process launche
 The run directory contains preflight transcripts, file hashes, the exact runner command and normal
 match outputs. `--openings FILE` and `--book FILE` support separate discovery runs.
 
+The standard 200-search limit can leave games without a result when neither engine claims
+a draw. To play through to an actual result, add `--play-out` before starting the match.
+This disables the 200-search cutoff and leaves claims, threefold repetition and the 79-ply
+no-progress rule in force. The 16,000-ply safety limit is beyond the maximum possible legal
+game under these rules. Report this choice alongside the score. Never count an unfinished game
+as a draw.
+
 ## Exporting an ordered opponent match
 
 With a complete ACF156 directory, run
@@ -89,7 +96,8 @@ python3 tools/booklab/export_match.py results/tal --replay build/booklab_replay 
 ```
 
 The JSON contains the opponent, version, game numbers of wins and losses, decisive replays, final
-positions and source hashes. The exporter checks all 312 games against both files, replays the moves
+positions and source hashes. `beyond200` lists games whose recorded play continued past the
+standard attempt limit. The exporter checks all 312 games against both files, replays the moves
 and checks the ballot order, colours, clock and engine ages. A restart, an incomplete game or an
 engine error rejects the run. The export describes the recorded results. Verify claims and engine
 settings separately before publishing a comparison.

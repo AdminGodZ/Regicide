@@ -39,6 +39,15 @@ def replay_games(exe, games):
     return ends
 
 
+def beyond_limit(row):
+    # Finding an immobile side costs an extra attempt unless the winning
+    # move carried a win claim. The referee checks this before the draw rules.
+    attempts = int(row["engine_plies"])
+    if row["termination"] == "no legal moves" and not row["first_claim"].endswith(" win"):
+        attempts += 1
+    return attempts > 200
+
+
 def load(directory, replay):
     files = {f: (directory / f).read_bytes() for f in ("results.csv", "games.pdn")}
     records = list(csv.DictReader(io.StringIO(files["results.csv"].decode("utf-8-sig"))))
@@ -112,6 +121,7 @@ def load(directory, replay):
     ends = replay_games(replay, games)
     return dict(engine=engine, opponent=dict(name=name, version=version[0], wins=wins, losses=losses),
                 games=len(games), draws=len(games) - len(decisive),
+                beyond200=[int(row["game"]) for row in records if beyond_limit(row)],
                 wins=[g for g in decisive if g["game"] in wins], losses=[g for g in decisive if g["game"] in losses],
                 endpoints={g["game"]: ends[g["game"] - 1] for g in decisive},
                 sha256={k: hashlib.sha256(v).hexdigest() for k, v in files.items()})

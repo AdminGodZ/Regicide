@@ -12,6 +12,14 @@ REPLAY = Path(sys.argv.pop(1))
 
 
 class MatchTests(unittest.TestCase):
+    def test_search_attempt_limit(self):
+        def exceeds(n, reason, claim="none"):
+            return exporter.beyond_limit(dict(engine_plies=n, termination=reason, first_claim=claim))
+        self.assertFalse(exceeds(200, "repetition"))
+        self.assertTrue(exceeds(201, "repetition"))
+        self.assertFalse(exceeds(200, "no legal moves", "ply 203 B win"))
+        self.assertTrue(exceeds(200, "no legal moves"))
+
     def test_deck(self):
         deck = exporter.deck()
         self.assertEqual(len(deck), 312)
@@ -39,6 +47,7 @@ class MatchTests(unittest.TestCase):
             self.assertEqual(data["opponent"], dict(name="Checkers System Tal", version="1.0", wins=[1], losses=[2]))
             self.assertEqual(data["wins"][0]["moves"], "9-13 21-17 6-9 25-21")
             self.assertEqual(data["losses"][0]["regicide"], "w")
+            self.assertEqual(data["beyond200"], [])
             for old, new, why in [
                 ('[EngineGamesB "1"]', '[EngineGamesB "0"]', "restart"),
                 ("25-21", "26-9", "illegal move"),
