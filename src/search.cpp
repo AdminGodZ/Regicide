@@ -963,6 +963,7 @@ SearchResult Engine::go(const Limits& limits, InfoFn on_info) {
             winning.push_back(m);
             if (!limits.infinite && root_.reversible_plies() && draw_after(m, true) == Draw::None) safe.push_back(m);
         }
+        if (!limits.infinite) avoid_short_draws(root_, twice_, safe);
         if (!winning.empty()) root_moves = safe.empty() ? std::move(winning) : std::move(safe);
     }
     // A drawn root keeps the draw. A completed search does not play into a database loss, but one stopped before it

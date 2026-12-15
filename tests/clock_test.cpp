@@ -81,6 +81,16 @@ int main() {
         const auto r = e.go(l);
         check(move_text(p, r.best) == "6-9" && r.score == SCORE_DB_WIN - 48 && e.claim(r) == Engine::Claim::Win,
               "force progress at " + p.fen());
+        e.set_stop_poll([] { return true; });
+        const auto stopped = e.go(l);
+        check(move_text(p, stopped.best) != "6-2" && e.claim(stopped) == Engine::Claim::None,
+              "immediate stop avoids the four-ply trap without claiming");
+        e.set_egdb_mtc_pieces(0);
+        const auto wld = e.go(l);
+        check(move_text(p, wld.best) != "6-2" && e.claim(wld) == Engine::Claim::None,
+              "WLD-only fallback avoids the same trap");
+        e.set_stop_poll({});
+        e.set_egdb_mtc_pieces(6);
         Move trap;
         if (!parse_move(p, "6-2", trap)) return 1;
         l.searchmoves = {trap};
