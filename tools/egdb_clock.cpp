@@ -6,13 +6,14 @@
 #include <array>
 #include <bit>
 #include <cstdint>
+#include <fstream>
 #include <iostream>
 #include <set>
 #include <stdexcept>
-#include <tuple>
 #include <vector>
 
 #include "egdb/build.hpp"
+#include "egdb/clock.hpp"
 #include "egdb/store.hpp"
 #include "egdb/verify.hpp"
 
@@ -22,7 +23,7 @@ using namespace regicide::egdb::detail;
 
 namespace {
 
-constexpr int LIMIT = 79;
+constexpr int LIMIT = MATCH_DRAW_PLIES;
 
 // Fixed men in one orientation. Each noncapturing man move, including a
 // promotion, reduces the total remaining steps to promotion by exactly one.
@@ -30,6 +31,7 @@ using Men = std::pair<Bitboard, Bitboard>;
 std::set<std::pair<int, Men>> pending;
 using Board = std::array<Bitboard, 4>;
 std::set<Board> draws;
+std::set<std::uint64_t> corrections;
 
 Board key(const Pos& p) { return {p.sm, p.sk, p.om, p.ok}; }
 
@@ -91,6 +93,7 @@ struct Side {
         Wld wld;
         std::uint8_t wait = 0;
         int depth = LIMIT;
+        int old = 0, bound = LIMIT;
     };
     std::vector<Cell> cells;
     std::vector<std::size_t> next;
@@ -142,6 +145,8 @@ struct Side {
         });
     }
 
+    Cell& cell(const Pos& p) { return cells.at(index_of(dims, p) - start); }
+
     void propagate(Side& parent, int depth, const std::vector<std::size_t>& current) const {
         for (const auto i : current) {
             Pos p;
@@ -155,6 +160,41 @@ struct Side {
                 s.depth = depth;
                 parent.next.push_back(j);
             });
+        }
+    }
+
+    // Exact clock distances can be much shorter than MTC. Keep MTC wherever
+    // it is a sufficient upper bound. Tighten the few king successors for
+    // which using the old distance would break strict descent. For a winning
+    // board one witness suffices. For a loss every reply must descend.
+    void tighten(const Pos& p, Cell& s, Side& other) {
+        if (!s.depth || s.depth == LIMIT) return;
+        const bool attack = s.wld == Wld::Win;
+        Pos choice;
+        Cell* selected = nullptr;
+        const bool ready = for_each_quiet(p, [&](const Pos& q, Quiet kind) {
+            if (kind != Quiet::King) return false;
+            auto& t = other.cell(q);
+            if (!attack) {
+                if (t.depth >= s.bound) throw std::runtime_error("invalid loss bound at " + describe(p));
+                if (t.bound >= s.bound) {
+                    t.bound = s.bound - 1;
+                    other.tighten(q, t, *this);
+                }
+                return false;
+            }
+            if (t.wld != Wld::Loss || t.depth >= s.bound) return false;
+            if (t.bound < s.bound) return true;
+            if (!selected || t.bound < selected->bound) {
+                selected = &t;
+                choice = q;
+            }
+            return false;
+        });
+        if (attack && !ready) {
+            if (!selected) throw std::runtime_error("missing win witness at " + describe(p));
+            selected->bound = s.bound - 1;
+            other.tighten(choice, *selected, *this);
         }
     }
 };
@@ -194,26 +234,41 @@ void solve(Men men) {
         a.propagate(b, d, ca);
         b.propagate(a, d, cb);
     }
+    const bool same = men == Men{rev(men.second), rev(men.first)};
+    auto initial = [](const Pos& p, Side::Cell& s, std::size_t) {
+        if (s.wld == Wld::Draw) return;
+        s.old = has_capture(p) ? 0 : lookup_mtc(p);
+        if (s.old < 0) throw std::runtime_error("missing MTC");
+        s.bound = std::max(s.depth, std::min(LIMIT - 1, s.old));
+    };
+    a.walk(initial);
+    if (!same) b.walk(initial);
+    a.walk([&](const Pos& p, Side::Cell& s, std::size_t) { a.tighten(p, s, same ? a : b); });
+    if (!same) b.walk([&](const Pos& p, Side::Cell& s, std::size_t) { b.tighten(p, s, a); });
     auto collect = [&](const Pos& p, const Side::Cell& s, std::size_t) {
         ++visited;
         if (s.wld == Wld::Draw || has_capture(p)) return;
-        const int old = lookup_mtc(p);
-        if (old < 0) throw std::runtime_error("missing MTC");
+        const int old = s.old;
         if (s.depth == LIMIT && draws.insert(key(p)).second) parents(p);
         if (s.depth > old) ++raised;
         if (s.depth < LIMIT && old >= LIMIT) ++rescued;
+        if (s.bound != old || s.depth == LIMIT) {
+            if (!((p.sm & bit(31)) || (p.om & bit(0))) || s.bound < s.depth)
+                throw std::runtime_error("unexpected correction at " + describe(p));
+            corrections.insert((six_key(p) << 8) | s.bound);
+        }
         if (s.depth > old || old >= LIMIT)
             std::cout << describe(p) << '\t' << int(s.wld) << '\t' << old << '\t' << s.depth << '\n';
     };
     a.walk(collect);
-    if (men != Men{rev(men.second), rev(men.first)}) b.walk(collect);
+    if (!same) b.walk(collect);
 }
 
 }  // namespace
 
 int main(int argc, char** argv) try {
-    if (argc != 2 || !init(argv[1], 0) || max_pieces() < 6 || max_mtc_pieces() < 6)
-        throw std::runtime_error("usage: egdb_clock DIR (complete WLD and MTC through 6 pieces required)");
+    if ((argc != 2 && argc != 3) || !init(argv[1], 0) || max_pieces() < 6 || max_mtc_pieces() < 6)
+        throw std::runtime_error("usage: egdb_clock DIR [clock.bin] (complete WLD and MTC through 6 pieces required)");
     seed();
     int groups = 0;
     while (!pending.empty()) {
@@ -225,7 +280,15 @@ int main(int argc, char** argv) try {
                       << " boards " << visited << " draws " << draws.size() << '\n';
     }
     std::cerr << "groups " << groups << " boards " << visited << " draws " << draws.size()
-              << " raised " << raised << " rescued " << rescued << '\n';
+              << " raised " << raised << " rescued " << rescued << " entries " << corrections.size() << '\n';
+    if (argc == 3) {
+        std::ofstream out(argv[2], std::ios::binary);
+        // Sorted six-byte records. One byte for the bound, then five for the full 36-bit key.
+        for (const auto value : corrections)
+            for (int i = 0; i < 6; ++i) out.put(char(value >> (8 * i)));
+        out.close();
+        if (!out) throw std::runtime_error("cannot write generated corrections");
+    }
     return !std::cout.flush();
 } catch (const std::exception& e) {
     std::cerr << e.what() << '\n';
