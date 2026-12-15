@@ -21,9 +21,9 @@ def deck():
     return [b for b in ballots for _ in range(2)]
 
 
-def replay_games(exe, games):
+def replay_games(exe, games, records):
     data = "".join(f"{i}\t\t{' '.join(moves)}\n" for i, moves in enumerate(games, 1))
-    result = subprocess.run([exe], input=data, text=True, capture_output=True, check=True)
+    result = subprocess.run([exe, "--match"], input=data, text=True, capture_output=True, check=True)
     ends = []
     for line in result.stdout.splitlines():
         event, *fields = line.split("\t")
@@ -31,8 +31,12 @@ def replay_games(exe, games):
             raise ValueError(f"ambiguous or illegal move in game {fields[0]} at index {fields[1]}: {fields[2]}")
         if event == "Z":
             i = len(ends) + 1
-            if i > len(games) or fields[:2] != [str(i), str(len(games[i - 1]))]:
+            if len(fields) != 4 or i > len(games) or fields[:2] != [str(i), str(len(games[i - 1]))]:
                 raise ValueError(f"incomplete replay at game {i}")
+            reason = records[i - 1]["termination"]
+            expected = "live" if reason.endswith(" claim") else reason
+            if fields[3] != expected:
+                raise ValueError(f"game {i}: {reason} contradicts replay ({fields[3]})")
             ends.append(fields[2])
     if len(ends) != len(games):
         raise ValueError("missing end positions")
@@ -93,22 +97,36 @@ def load(directory, replay):
         res, reason = row["result"], row["termination"]
         check(res == tags["Result"] and res in ("1-0", "0-1", "1/2-1/2"), "incorrect or unfinished result")
         check(sections[i].split()[-1] == res, "contradictory movetext result")
+        side = "B" if len(moves) % 2 else "W"
+        first = tags["FirstClaim"]
+        kinds = ("win", "loss", "draw")
+        claim = next((k for k in kinds if first == f"ply {len(moves)} {side} {k}"), None)
+        check(first == "none" or claim, "claim before final ply")
         if reason in ("win claim", "loss claim", "draw claim"):
-            side = "B" if len(moves) % 2 else "W"
-            check(tags["FirstClaim"] == f"ply {len(moves)} {side} {reason.split()[0]}", "claim before final ply")
+            check(reason == f"{claim} claim", "wrong final claim")
         mover = black if len(moves) % 2 else white
+        for tag, player in (("ClaimsA", engine), ("ClaimsB", rival)):
+            counts = " ".join(f"{k[0]}{int(mover == player and claim == k)}" for k in kinds)
+            check(tags[tag] == counts, "inconsistent claim counts")
         if res == "1/2-1/2":
             check(reason in ("repetition", "no progress", "draw claim") and float(row["score_a"]) == .5,
                   "inconsistent draw")
             if reason == "draw claim":
                 check(tags["Termination"] == f"draw claimed by {mover}", "draw claimant mismatch")
+            elif reason == "repetition":
+                check(tags["Termination"] == "threefold repetition", "wrong repetition tag")
+            else:
+                check(tags["Termination"] == "40-move rule (no capture or man move)", "wrong no-progress tag")
             continue
         winner = black if res == "1-0" else white
         won = winner == engine
         check(float(row["score_a"]) == int(won), "inconsistent winner")
         check(reason in ("win claim", "loss claim", "no legal moves"), f"non-playing result ({reason})")
         check((mover == winner) == (reason != "loss claim"), "termination contradicts result")
-        if reason != "no legal moves":
+        if reason == "no legal moves":
+            immobile = "white" if side == "B" else "black"
+            check(tags["Termination"] == f"{immobile} has no legal moves", "wrong immobile side")
+        else:
             verb = "win claimed" if reason == "win claim" else "loss conceded"
             check(tags["Termination"] == f"{verb} by {mover}", "claimant mismatch")
         (wins if won else losses).append(i)
@@ -118,7 +136,7 @@ def load(directory, replay):
         decisive.append(dict(opponent=name, game=i, ballot=ballot, regicide="b" if leg == 1 else "w",
                              result=caption, moves=" ".join(moves)))
 
-    ends = replay_games(replay, games)
+    ends = replay_games(replay, games, records)
     return dict(engine=engine, opponent=dict(name=name, version=version[0], wins=wins, losses=losses),
                 games=len(games), draws=len(games) - len(decisive),
                 beyond200=[int(row["game"]) for row in records if beyond_limit(row)],
