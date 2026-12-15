@@ -7,6 +7,7 @@
 #include <optional>
 #include <thread>
 
+#include "conversion.hpp"
 #include "egdb/egdb.hpp"
 #include "movegen.hpp"
 #include "nnue.hpp"
@@ -718,6 +719,13 @@ void Engine::set_position(const Position& root, const std::vector<Position>& his
         next = &*it;
     }
     root_.set_reversible_plies(rev);
+    // A later visit to one of these boards would end the game. Keep the boards themselves so the
+    // conversion proof can use their table distances to rule out irrelevant repetitions.
+    twice_.clear();
+    if (rev >= 4 && rev < NO_PROGRESS_PLIES) {
+        for (auto it = history.end() - rev; it != history.end(); ++it)
+            if (*it == root || std::find(it + 1, history.end(), *it) != history.end()) twice_.push_back(*it);
+    }
 }
 
 // Database play when the root is in the MTC tables and decided. The winner keeps the WLD win: at MTC 0 it plays a
@@ -742,6 +750,7 @@ std::optional<std::pair<Move, Score>> Engine::egdb_root_move(const Position& roo
     const bool winning = r == egdb::Wld::Win;
     std::optional<Move> best;
     int best_key = 0;
+    int distance = root_mtc;
     for (const Move& m : list) {
         Position c = root;
         c.make_move(m);
@@ -754,7 +763,13 @@ std::optional<std::pair<Move, Score>> Engine::egdb_root_move(const Position& roo
             // At MTC 0 play a converting move; otherwise step to a child one ply closer to conversion.
             const int cm = replies.empty() ? 0 : conversion_plies(c);
             const int key = root_mtc == 0 ? (converting ? 0 : 1000 + cm) : (converting ? -1 : cm);
-            if (!best || key < best_key) best = m, best_key = key;
+            if (!best || key < best_key) {
+                best = m;
+                best_key = key;
+                // A restriction (including the game history) can rule out every shortest route. A king move
+                // still has to fit its own distance to conversion inside the no-progress window for a win claim.
+                distance = converting || replies.empty() ? root_mtc : std::max(root_mtc, 1 + cm);
+            }
         } else {
             const int cm = replies.empty() ? -1000 : conversion_plies(c);
             if (clock_draw && cm == egdb::MTC_DRAW) return std::pair{m, SCORE_DRAW};
@@ -763,7 +778,7 @@ std::optional<std::pair<Move, Score>> Engine::egdb_root_move(const Position& roo
     }
     if (!best) return std::nullopt;
     if (clock_draw) return std::pair{*best, SCORE_DRAW};
-    return std::pair{*best, winning ? SCORE_DB_WIN - root_mtc : -SCORE_DB_WIN + root_mtc};
+    return std::pair{*best, winning ? SCORE_DB_WIN - distance : -SCORE_DB_WIN + root_mtc};
 }
 
 // The game ends as a draw at p, as the referee counts it, unless the side to move there has no move (the caller
@@ -777,57 +792,50 @@ static bool rule_draw(const Position& p, const std::vector<Key>& before) {
     return std::count(before.end() - std::ptrdiff_t(window), before.end(), p.key()) >= 2;
 }
 
-// The move from the root ends the game as a draw at once: it makes the third occurrence of a position or reaches
-// the no-progress limit (a move that leaves the opponent without a move wins instead).
-bool Engine::draws_at_once(const Move& m) const {
+// The game can end in a draw on our move, or the opponent can have a reply that draws. At either ply
+// leaving the other side without a move takes precedence over the draw rules.
+Engine::Draw Engine::draw_after(const Move& m, bool check_replies) const {
+    if (!root_.reversible_plies()) return Draw::None;
     Position c = root_;
     c.make_move(m);
+    if (!c.reversible_plies()) return Draw::None;
     MoveList replies;
     generate_moves(c, replies);
-    if (replies.empty()) return false;  // the move wins
+    if (replies.empty()) return Draw::None;
     std::vector<Key> before = history_;
     before.push_back(root_.key());
-    return rule_draw(c, before);
+    if (rule_draw(c, before)) return Draw::Now;
+    if (!check_replies) return Draw::None;
+    before.push_back(c.key());
+    for (const Move& reply : replies) {
+        Position g = c;
+        g.make_move(reply);
+        if (!rule_draw(g, before)) continue;
+        MoveList ours;
+        generate_moves(g, ours);
+        if (!ours.empty()) return Draw::OnReply;
+    }
+    return Draw::None;
 }
 
 // A claim is a statement about the game, which the scores do not see in full: the search does not look at its root's
 // own rule draws, and a distance to a win says nothing about the no-progress count unless it is checked here.
 Engine::Claim Engine::claim(const SearchResult& r) const {
-    if (draws_at_once(r.best)) return Claim::Draw;
-    if (r.from_book || r.score < SCORE_KNOWN_WIN) return Claim::None;
+    const bool win = !r.from_book && r.score >= SCORE_KNOWN_WIN;
+    const Draw draw = draw_after(r.best, win);
+    if (draw == Draw::Now) return Claim::Draw;
+    if (!win || draw == Draw::OnReply) return Claim::None;
     // A WLD-only search may score a child without seeing how far the next
     // conversion is. Never let it override a draw known at the root.
     if (root_.piece_count() <= egdb_pieces_ && game_value(root_) == egdb::Wld::Draw) return Claim::None;
     // The root itself is already a draw: its third occurrence (the last rev positions before it are the ones it can
     // repeat), or the no-progress limit reached.
     const int rev = root_.reversible_plies();
-    const std::size_t window = std::min<std::size_t>(history_.size(), std::size_t(rev));
-    if (rev >= NO_PROGRESS_PLIES ||
-        std::count(history_.end() - std::ptrdiff_t(window), history_.end(), root_.key()) >= 2)
-        return Claim::None;
-    // Nor may the opponent have a reply that ends the game as a draw: the third occurrence of the position after it
-    // (the game before it now also holds the root and the position after our move), or the no-progress limit. A
-    // reply that leaves us without a move would not be part of a winning score.
-    {
-        Position c = root_;
-        c.make_move(r.best);
-        std::vector<Key> before = history_;
-        before.push_back(root_.key());
-        before.push_back(c.key());
-        MoveList replies;
-        generate_moves(c, replies);
-        for (const Move& m : replies) {
-            Position g = c;
-            g.make_move(m);
-            MoveList ours;
-            generate_moves(g, ours);
-            if (!ours.empty() && rule_draw(g, before)) return Claim::None;
-        }
-    }
+    if (rule_draw(root_, history_)) return Claim::None;
     // The plies the game must go on before the win is in hand, each of which may be a king move (no progress); the
     // win is sure when none of them can reach the limit:
     // - a mate score is SCORE_WIN - d, d the plies up to and including the move that leaves the opponent without a
-    //   move. That last move wins whatever the count says (the referee, draws_at_once), so only the d - 1 plies
+    //   move. That last move wins whatever the count says (the referee, draw_after), so only the d - 1 plies
     //   before it count: rev + d - 1 < NO_PROGRESS_PLIES;
     // - from a won root in the database (a conversion search: egdb_root_move, Worker::search) a database score is
     //   SCORE_DB_WIN - ply - mtc: ply plies to the table position, then mtc plies (egdb::probe_mtc) before the
@@ -900,15 +908,39 @@ SearchResult Engine::go(const Limits& limits, InfoFn on_info) {
         db_root = r != egdb::Wld::Unknown;
     }
 
-    // The database tables know the board, not the game. A move that makes the third occurrence of a position, or
-    // reaches the no-progress limit, ends the game as a draw whatever the tables say: a lost root takes it, and a
-    // won root does not play it from the tables (the search below then looks for a winning move that does not).
+    // Take an immediate draw from a loss. At a table win check the actual game when
+    // the clock or a twice-seen board can invalidate an otherwise winning strategy.
     auto db = limits.infinite ? std::nullopt : egdb_root_move(root_, root_moves);
+    const auto stop_proof = [&] {
+        return stop_.load(std::memory_order_relaxed) || (stop_poll_ && stop_poll_()) ||
+               (tc.hard_ms && elapsed_ms(tc.start) >= tc.hard_ms);
+    };
     if (conversion_ < 0 && !limits.infinite) {
-        const auto draw = std::ranges::find_if(root_moves, [&](const Move& m) { return draws_at_once(m); });
-        if (draw != root_moves.end()) db = std::pair{*draw, Score(SCORE_DRAW)};
-    } else if (db && conversion_ > 0 && draws_at_once(db->first)) {
-        db.reset();
+        const auto draw =
+            std::ranges::find_if(root_moves, [&](const Move& m) { return draw_after(m, false) == Draw::Now; });
+        if (draw != root_moves.end()) {
+            db = std::pair{*draw, Score(SCORE_DRAW)};
+        } else if (db && root_moves.size() > 1 &&
+                   (!twice_.empty() || root_.reversible_plies() + SCORE_DB_WIN + db->second >= NO_PROGRESS_PLIES)) {
+            if (auto m = saving_defence(root_, root_moves, twice_, stop_proof))
+                db = std::pair{*m, Score(SCORE_DRAW)};
+        }
+    } else if (db && conversion_ > 0 &&
+               (!twice_.empty() || root_.reversible_plies() + SCORE_DB_WIN - db->second >= NO_PROGRESS_PLIES)) {
+        const Draw draw = draw_after(db->first, true);
+        if (draw != Draw::None) {
+            std::vector<Move> safe;
+            for (const Move& m : root_moves)
+                if (draw_after(m, true) == Draw::None) safe.push_back(m);
+            if (auto alt = egdb_root_move(root_, safe))
+                db = alt;
+            else
+                db->second = SCORE_DRAW;  // the opponent can draw, so this is no longer a proven win
+        }
+        // Even a move that passes both immediate checks may have to revisit a board from the game
+        // several moves later. Check all defences before claiming it, or find another route.
+        if (db->second >= SCORE_KNOWN_WIN)
+            db = prove_conversion(root_, root_moves, twice_, db->first, stop_proof);
     }
     if (db.has_value()) {
         result.best = db->first;
@@ -923,19 +955,20 @@ SearchResult Engine::go(const Limits& limits, InfoFn on_info) {
         }
         return result;
     }
-    // A won root keeps the win. The search already ranks winning moves first (Worker::search), but when every line
-    // ends in a real draw (a third occurrence, the no-progress limit), a move into a database draw would tie with
-    // them; the referee may still let the game go on, and the opponent may still go wrong.
+    // Without distances, apply the same preference before searching, even when stopped before the first
+    // iteration. When every table win allows a draw, keep those wins: the opponent may miss the draw.
     if (conversion_ > 0 && !analysis) {
-        std::vector<Move> winning;
+        std::vector<Move> winning, safe;
         for (const Move& m : root_moves) {
             Position c = root_;
             c.make_move(m);
             MoveList replies;
             generate_moves(c, replies);
-            if (replies.empty() || game_value(c) == egdb::Wld::Loss) winning.push_back(m);
+            if (!replies.empty() && game_value(c) != egdb::Wld::Loss) continue;
+            winning.push_back(m);
+            if (!limits.infinite && root_.reversible_plies() && draw_after(m, true) == Draw::None) safe.push_back(m);
         }
-        if (!winning.empty()) root_moves = std::move(winning);
+        if (!winning.empty()) root_moves = safe.empty() ? std::move(winning) : std::move(safe);
     }
     // A drawn root keeps the draw. A completed search does not play into a database loss, but one stopped before it
     // has scored a move plays the first root move: leave out the moves whose child the database gives as a win for

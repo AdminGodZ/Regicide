@@ -162,7 +162,8 @@ private:
     friend struct Worker;
 
     std::optional<std::pair<Move, Score>> egdb_root_move(const Position& root, const std::vector<Move>& list) const;
-    bool draws_at_once(const Move& m) const;
+    enum class Draw { None, Now, OnReply };
+    Draw draw_after(const Move& m, bool check_replies) const;
 
     TranspositionTable tt_;
     // Late-move reductions by depth and move number, filled from `params` by go(). Per engine: engines with
@@ -171,6 +172,7 @@ private:
     std::vector<std::unique_ptr<struct Worker>> workers_;
     Position root_;
     std::vector<Key> history_;
+    std::vector<Position> twice_;  // already seen twice in the current reversible run, including the root
     std::atomic<bool> stop_{false};
     std::function<bool()> stop_poll_;
     std::shared_ptr<const Evaluator> eval_ = Evaluator::builtin();
