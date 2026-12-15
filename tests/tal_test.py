@@ -51,11 +51,15 @@ class TalTests(unittest.TestCase):
             compressor = zlib.compressobj(wbits=-15)
             data = compressor.compress(b"test") + compressor.flush()
             path.write_bytes(b"header" + data)
+            offsets = (0, len(data))
+            tal.check_blocks(path, offsets, {0: 4})  # before rcheck creates its cache
+            with self.assertRaisesRegex(ValueError, "invalid Tal table block"):
+                tal.check_blocks(path, offsets, {0: 5})
             cache.write_bytes(b"test".ljust(4096, b"\0"))
-            tal.check_cache(path, (0, len(data)))
+            tal.check_blocks(path, offsets, {0: 4})
             cache.write_bytes(b"oops".ljust(4096, b"\0"))
             with self.assertRaisesRegex(ValueError, "decoded table mismatch"):
-                tal.check_cache(path, (0, len(data)))
+                tal.check_blocks(path, offsets, {0: 4})
 
     def test_readback_must_match(self):
         transcript = "id name Checkers System Tal 1.0\nready\nreply 1 threads 1\nreply 1 1\n"

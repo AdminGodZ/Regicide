@@ -6,6 +6,7 @@
 #ifdef _WIN32
 #define NOMINMAX
 #define WIN32_LEAN_AND_MEAN
+#include <charconv>
 #include <fcntl.h>
 #include <io.h>
 #include <windows.h>
@@ -323,8 +324,11 @@ int run(Engine& eng, bool send_hist) {
 
 void usage() {
     std::fprintf(stderr,
-                 "usage: cbhost [--cwd DIR] [--no-gamehist] ENGINE.dylib\n"
+                 "usage: cbhost [--cwd DIR] [--no-gamehist] ENGINE\n"
                  "  Loads a CheckerBoard-API engine and speaks the cbhost line protocol on stdin/stdout.\n"
+#ifdef _WIN32
+                 "  --cpu N  Pin this host to logical CPU N in the current processor group before loading the DLL.\n"
+#endif
                  "  The working directory defaults to the engine's directory (engines find data files there).\n");
 }
 
@@ -337,6 +341,20 @@ int main(int argc, char** argv) {
         std::string a = argv[i];
         if (a == "--cwd" && i + 1 < argc) cwd = argv[++i];
         else if (a == "--no-gamehist") send_hist = false;
+#ifdef _WIN32
+        else if (a == "--cpu") {
+            if (++i == argc) { usage(); return 2; }
+            const char* end = argv[i] + std::strlen(argv[i]);
+            unsigned cpu;
+            const auto result = std::from_chars(argv[i], end, cpu);
+            if (result.ec != std::errc{} || result.ptr != end || cpu >= sizeof(DWORD_PTR) * 8 ||
+                !SetProcessAffinityMask(GetCurrentProcess(), DWORD_PTR(1) << cpu)) {
+                std::fprintf(stderr, "cannot pin cbhost to CPU %s\n", argv[i]);
+                return 2;
+            }
+            std::fprintf(stderr, "cbhost pinned to logical CPU %u\n", cpu);
+        }
+#endif
         else if (a == "-h" || a == "--help") { usage(); return 0; }
         else path = a;
     }

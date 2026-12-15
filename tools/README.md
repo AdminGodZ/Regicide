@@ -56,10 +56,18 @@ python3 "$TAL" match "$ENGINE" --runner build/tools/match \
   --db "$HOME/regicide-data/egdb" --out build/matches/tal-v1
 ```
 
-The `match` command also works with native Windows Python and `match.exe`. Use Windows paths for
-all files in that case. If using a host that supports `--cpu N`, pass that option to pin both engines.
-When a decoded six-piece cache is already present the wrapper compares it to the compressed image
-before playing, since the original engine reuses a cache of the expected size.
+With native Windows Python, use the Windows runner and Windows paths throughout. This PowerShell
+example uses the same prepared folder. Add `--cpu N` to pin both hosts to logical processor N.
+
+```powershell
+python tools/opponents/tal.py match C:\regicide-match\opponents\tal-v1 `
+  --runner build-win\tools\match.exe --host build-win\tools\cbhost.exe `
+  --regicide build-win\regicide_cb.dll --db C:\regicide-match\regicide\egdb `
+  --out build-win\matches\tal-v1
+```
+
+The wrapper decodes each six-piece block before playing. If a decoded cache is already present,
+it compares the contents too, since the original engine reuses a cache of the expected size.
 
 For the bundled five-piece profile skip `tables` and omit `--six`. For an offline install pass
 `--archive /path/to/Checkers-System-Tal-1.0-win64.zip` to `prepare`. The same digest is checked.
@@ -104,7 +112,52 @@ The shuffle is deterministic. Each `PAIR index FEN black white` line records the
 and A's two scores (1, 0.5 or 0). Complete pairs are flushed as they finish, so parallel workers can emit rows
 out of order. `--draw-plies 79` matches the search's no-progress limit. Omitting it keeps the historical 80.
 
+## Checking a win above the database limit
+
+The match runner can end a game on an engine claim. To check the claim, `booklab_prove` looks for a
+forced route from the final FEN to a terminal win or a winning WLD position. It uses neither the playing
+search nor an evaluator. `booklab_verify` replays the strategy with the independent match referee and
+checks the database at each leaf. Both programs use the same WLD tables.
+
+For example, put `10-15` into `played.txt` and use the three-king position before that move as the
+initial board. With two-piece tables, the verifier checks both White replies to 10-15.
+
+```sh
+build/booklab_prove "$DB" B W:WK12:BK3,K15 4 100000 > win.tsv
+build/booklab_verify "$DB" B B:WK12:BK3,K10 win.tsv played.txt
+```
+
+For an ordinary game supply `startpos` instead of the initial FEN and include every move, including
+the ballot, in the text file. Use space-separated PDN moves without tags or annotations. The prover
+arguments after the final FEN limit non-capturing plies and total visits, respectively. An optional
+final argument sets the cache to 2^N entries (0 through 26, default 21). Difficult positions can
+benefit from `24` (256 MiB for the table, plus memory for the proof). Exit 1 means
+unresolved. Exit 2 means an input or execution error. Only a successful verification confirms the route.
+
+Each certificate row gives a canonical FEN, a move and the successor FEN, separated by tabs. The
+winner needs one move at each turn and the opponent needs every legal reply. A leaf names `WLD`
+or `immobile` and the winning colour. The verifier rejects cycles, third occurrences and the 79-ply
+draw before reaching a leaf. A WLD leaf with legal moves requires a fresh clock. The certificate ends
+at that table result and does not establish how long the rest of the game would take.
+
 ## Running a match
+
+On Windows the tools build produces `match.exe` and `cbhost.exe`. Keep them together to load DLLs
+directly. The native runner gives each engine a separate Windows job so a timeout or an interrupted
+run also stops that host's child processes. The referee, opening order, claim handling and time bank
+are shared with the POSIX runner.
+
+```powershell
+.\build\tools\match.exe -a C:\engines\regicide_cb.dll -b C:\engines\cstal64.dll `
+  --option-a "set threads 1" --option-a "set hashsize 128" --option-a "set book 3" `
+  --option-b "set threads 1" --option-b "set hashsize 128" --option-b "set book 1" `
+  --option-b "set enable_wld 1" --openings acf156 --movetime 0.5 -c 1 `
+  --pairs-together --cb-claims --cb-move-limit 200 --pdn-comments -o results\tal
+```
+
+For a pinned single-game worker, use an engine specification such as
+`'exec:"C:\tools\cbhost.exe" --cpu 3 "C:\engines\cstal64.dll"'` on each side with a CPU available
+on that machine. Check the DLLs' database and opening-book settings separately before comparing results.
 
 ```sh
 build/tools/match -a build/opponents/cake/cake.dylib -b build/opponents/guinn/guinn.dylib \
