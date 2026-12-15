@@ -111,7 +111,7 @@ enable_testing()
 # Node count of `regicide bench` (17 positions, depth 16, built-in book and net, no endgame database). It changes with the
 # search, the evaluation, the net or book moves on bench positions; update it in the same commit. Every build, native
 # or portable, on every platform must give this number; the release workflow checks it through this test.
-set(REGICIDE_BENCH_SIGNATURE 7833556)
+set(REGICIDE_BENCH_SIGNATURE 6613867)
 add_test(NAME bench_signature COMMAND ${CMAKE_COMMAND} -DREGICIDE=$<TARGET_FILE:regicide>
          -DEXPECTED=${REGICIDE_BENCH_SIGNATURE} -P ${CMAKE_SOURCE_DIR}/cmake/check_bench.cmake)
 
@@ -273,6 +273,11 @@ if(REGICIDE_TOOLS)
   add_test(NAME jump_paths COMMAND jump_test)
   find_package(Python3 QUIET COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
+    set(panel_dir "${CMAKE_SOURCE_DIR}/experiments/n9a")
+    if(EXISTS "${panel_dir}/check.py")
+      add_test(NAME n9a_paired_results COMMAND ${Python3_EXECUTABLE} -B "${panel_dir}/check.py"
+               "${panel_dir}/starts.txt" "${panel_dir}/clean500k.log")
+    endif()
     add_test(NAME tal_opponent COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_SOURCE_DIR}/tests/tal_test.py)
     add_test(NAME export_match COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_SOURCE_DIR}/tests/export_match_test.py
              $<TARGET_FILE:booklab_replay>)

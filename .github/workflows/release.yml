@@ -34,6 +34,9 @@ on:
       - tools/booklab/export_match.py
       - tools/booklab/theory.py
       - tools/opponents/tal.py
+      - experiments/n9a/check.py
+      - experiments/n9a/starts.txt
+      - experiments/n9a/clean500k.log
 
 permissions:
   contents: read
