@@ -71,6 +71,15 @@ class TalTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "expected 2"):
                 tal.preflight("host", "tal", ["set threads 2"], {"get threads": "2"}, log)
 
+    def test_native_book_path(self):
+        path = r"C:\match data\new book.bin"
+        result = subprocess.CompletedProcess([], 0, "ready\nreply 1 C:\\\\match data\\\\new book.bin\n", "")
+        with tempfile.TemporaryDirectory() as temp, patch.object(tal.subprocess, "run", return_value=result):
+            log = Path(temp) / "log"
+            tal.preflight("host", "regicide", [], {"get bookfile": path}, log)
+            with self.assertRaisesRegex(ValueError, "expected"):
+                tal.preflight("host", "regicide", [], {"get bookfile": path + "x"}, log)
+
     def test_book_and_search_comments(self):
         pdn = ('[Black "Checkers System Tal 1.0"]\n[White "Regicide 1.0.0"]\n\n'
                '1. 9-13 {0.00s CST  9-13  book  value 7} 21-17 '

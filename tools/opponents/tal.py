@@ -164,7 +164,9 @@ def preflight(host, engine, settings, expected, output, cpu=None):
     for cmd, reply in zip(commands, replies):
         if not (reply == "reply 1" or reply.startswith("reply 1 ")):
             raise ValueError(f"{engine} rejected {cmd}: {reply}")
-        if cmd in expected and reply[7:].strip() != expected[cmd]:
+        # cbhost escapes backslashes in replies. The command takes the original
+        # Windows path, including any spaces, without those extra separators.
+        if cmd in expected and reply[7:].strip() != expected[cmd].replace("\\", "\\\\"):
             raise ValueError(f"{engine} returned {reply} for {cmd}, expected {expected[cmd]}")
 
 
