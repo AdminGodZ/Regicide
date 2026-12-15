@@ -7,7 +7,13 @@
 // pentanomial Elo with 95% CI, LOS and an optional GSPRT that can stop the match early.
 
 #include <signal.h>
+#ifdef _WIN32
+#define NOMINMAX
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#else
 #include <unistd.h>
+#endif
 #ifdef __APPLE__
 #include <mach-o/dyld.h>
 #endif
@@ -706,6 +712,11 @@ void worker(Match& m, int id) {
 // Command line
 
 std::string self_dir(const char* argv0) {
+#ifdef _WIN32
+    wchar_t buf[32768];
+    const auto n = GetModuleFileNameW(nullptr, buf, 32768);
+    if (n && n < 32768) return fs::path(buf).parent_path().string();
+#else
 #ifdef __APPLE__
     char buf[4096];
     uint32_t size = sizeof buf;
@@ -714,6 +725,7 @@ std::string self_dir(const char* argv0) {
     std::error_code ec;
     auto p = fs::canonical("/proc/self/exe", ec);
     if (!ec) return p.parent_path().string();
+#endif
     return fs::absolute(argv0).parent_path().string();
 }
 
@@ -745,7 +757,7 @@ void usage() {
     std::printf(R"(usage: match -a ENGINE -b ENGINE [options]
 
 Engines (A is the engine under test; results are reported from A's point of view):
-  -a, -b SPEC              a CheckerBoard engine .dylib/.so (run through cbhost), or
+  -a, -b SPEC              a CheckerBoard engine .dll/.dylib/.so (run through cbhost), or
                            exec:COMMAND for a program that speaks the cbhost protocol itself
   --name-a, --name-b NAME  display name (default: the engine's own name)
   --option-a, --option-b TEXT
@@ -898,7 +910,13 @@ bool parse_args(int argc, char** argv, Config& cfg) {
                              "on a draw claim (after the board's result)\n");
         return false;
     }
-    if (cfg.cbhost.empty()) cfg.cbhost = (fs::path(self_dir(argv[0])) / "cbhost").string();
+    if (cfg.cbhost.empty()) {
+        fs::path host = fs::path(self_dir(argv[0])) / "cbhost";
+#ifdef _WIN32
+        host += ".exe";
+#endif
+        cfg.cbhost = host.string();
+    }
     for (int e = 0; e < 2; ++e) {
         const std::string& s = engine_arg[e];
         if (s.rfind("exec:", 0) == 0) {
@@ -926,7 +944,9 @@ bool parse_args(int argc, char** argv, Config& cfg) {
 int main(int argc, char** argv) {
     Config cfg;
     if (!parse_args(argc, argv, cfg)) return 2;
+#ifndef _WIN32
     signal(SIGPIPE, SIG_IGN);
+#endif
     signal(SIGINT, on_sigint);
 
     Match m(cfg);

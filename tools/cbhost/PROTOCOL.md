@@ -15,6 +15,10 @@ The working directory defaults to the engine's directory, because engines open t
 files (books, nets, endgame databases) relative to it. Anything the engine prints to stdout is
 redirected to stderr, so stdout carries only protocol lines.
 
+On Windows, `--cpu N` pins the process to a zero-based logical CPU in its current processor group
+before loading the engine. An invalid or unavailable CPU prevents the host from starting. Inspect
+child processes as well when an engine launches a separate search executable.
+
 ## Conventions
 
 - One command per line, words separated by single spaces, `\n` line endings.
