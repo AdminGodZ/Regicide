@@ -6,7 +6,6 @@ import hashlib
 import json
 import math
 import pathlib
-import re
 
 PANEL_SHA256 = "68a7ec388af7ddfbab4057996231c22a0a9eaba76249547d8bb3af42f9d7f007"
 
@@ -35,7 +34,7 @@ def schedule(raw):
 
 def elo(score):
     s = max(1e-6, min(1 - 1e-6, score))
-    return 400 * math.log10(s / (1 - s))
+    return -400 * math.log10(1 / s - 1)
 
 
 def check(raw, log):
@@ -62,15 +61,18 @@ def check(raw, log):
         wdl = [games[2], games[1], games[0]]
         penta = [pairs[k] for k in range(5)]
         prefix = "final " if done == len(boards) else ""
-        summary = re.fullmatch(prefix + r"games (\d+)  A: \+(\d+) =(\d+) -(\d+)  score \S+  draws \S+"
-                               r"  elo .+  penta \[([0-9 ]+)\]", next(lines, "").strip())
-        require(summary is not None, f"invalid checkpoint at pair {done}")
-        require([int(x) for x in summary.groups()[:4]] == [2 * done, *wdl], f"wrong game totals at pair {done}")
-        require(list(map(int, summary[5].split())) == penta, f"wrong pair totals at pair {done}")
+        # Recreate even the rounded, displayed values. Use the same population
+        # variance of the opening pairs as the selfplay executable.
+        w, d, l = wdl
+        mean = (w + d / 2) / (2 * done)
+        variance = sum(count * (k / 4 - mean) ** 2 for k, count in enumerate(penta)) / done
+        se = math.sqrt(variance / done)
+        low, high = elo(mean - 1.96 * se), elo(mean + 1.96 * se)
+        expected = (f"{prefix}games {2 * done}  A: +{w} ={d} -{l}  score {mean:.4f}  "
+                    f"draws {100 * d / (2 * done):.1f}%  elo {elo(mean):+.1f} [{low:+.1f}, {high:+.1f}]  "
+                    f"penta [{' '.join(map(str, penta))}]")
+        require(next(lines, "").strip() == expected, f"wrong checkpoint at pair {done}, expected {expected}")
     require(next(lines, None) is None, "trailing output")
-    # Each pair supplies one percentage of available points. Use the selfplay variance convention.
-    mean = sum(map(sum, rows.values())) / (4 * len(rows))
-    se = math.sqrt(sum((sum(r) / 4 - mean) ** 2 for r in rows.values())) / len(rows)
     return {
         "panel_sha256": hashlib.sha256(raw).hexdigest(),
         "pairs": len(rows),
@@ -78,7 +80,7 @@ def check(raw, log):
         "pentanomial": penta,
         "score": mean,
         "elo": elo(mean),
-        "paired_95": [elo(mean - 1.96 * se), elo(mean + 1.96 * se)],
+        "paired_95": [low, high],
     }
 
 
