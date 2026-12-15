@@ -47,6 +47,8 @@ add_test(NAME match_pipe_roundtrip COMMAND engine_process_test pipes)
 add_executable(terminal_before_draw_test match/terminal_before_draw_test.cpp)
 target_link_libraries(terminal_before_draw_test PRIVATE match_process)
 add_test(NAME match_terminal_before_draw COMMAND terminal_before_draw_test $<TARGET_FILE:match>)
+add_test(NAME match_startup COMMAND ${CMAKE_COMMAND} -DMATCH=$<TARGET_FILE:match>
+         -DFAKE=$<TARGET_FILE:terminal_before_draw_test> -P ${CMAKE_CURRENT_SOURCE_DIR}/match/startup.cmake)
 
 if(NOT WIN32)
   # cbhost with a scripted CheckerBoard engine: a stop during the host's preparation, and what the bank is charged.

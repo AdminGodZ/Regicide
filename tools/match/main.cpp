@@ -27,6 +27,7 @@
 #include <ctime>
 #include <filesystem>
 #include <fstream>
+#include <latch>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -663,7 +664,7 @@ struct Match {
     }
 };
 
-void worker(Match& m, int id) {
+void worker(Match& m, int id, std::latch& startup) {
     const Config& cfg = m.cfg;
     std::unique_ptr<Engine> eng[2];
     for (int e = 0; e < 2; ++e) {
@@ -681,12 +682,16 @@ void worker(Match& m, int id) {
             engine_games[e] = 0;  // a new process (the first, a fresh one, or one that replaces a dead engine)
             if (!(launched ? eng[e]->restart(err) : eng[e]->launch(err))) {
                 m.set_fatal("worker " + std::to_string(id) + ": " + err);
+                if (!launched) startup.count_down();
                 return;
             }
         }
+        // No game may start until every initial engine instance has accepted its options.
+        if (!launched) startup.arrive_and_wait();
         launched = true;
         {
             std::lock_guard lock(m.mu);
+            if (!m.fatal.empty()) return;
             if (m.names[0].empty()) m.names[0] = eng[0]->name();
             if (m.names[1].empty()) m.names[1] = eng[1]->name();
         }
@@ -705,6 +710,7 @@ void worker(Match& m, int id) {
         task = cfg.pairs_together ? m.take_second_leg(*task) : std::nullopt;
         if (!task) task = m.take_task();
     }
+    if (!launched) startup.count_down();  // no task, e.g. the other worker took both legs
     for (auto& e : eng) e->kill();
 }
 
@@ -971,8 +977,9 @@ int main(int argc, char** argv) {
     std::fflush(stdout);
 
     int nworkers = int(std::min<long>(cfg.concurrency, m.total_games));
+    std::latch startup(nworkers);
     std::vector<std::thread> threads;
-    for (int i = 0; i < nworkers; ++i) threads.emplace_back(worker, std::ref(m), i);
+    for (int i = 0; i < nworkers; ++i) threads.emplace_back(worker, std::ref(m), i, std::ref(startup));
     for (auto& t : threads) t.join();
 
     std::string summary = m.summary();

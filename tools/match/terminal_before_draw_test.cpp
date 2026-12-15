@@ -12,6 +12,7 @@
 #include <iostream>
 #include <iterator>
 #include <string>
+#include <thread>
 
 #include "engine_process.hpp"
 
@@ -24,7 +25,17 @@ int fake() {
     std::string line;
     while (std::getline(std::cin, line)) {
         if (line == "quit") break;
-        if (line == "newgame" || line.rfind("position ", 0) == 0)
+        if (line.starts_with("cmd early ") || line.starts_with("cmd late ")) {
+            // Two workers, identical configuration, one rejection. Wait until both
+            // processes are in setup before releasing one ahead of the other.
+            const auto path = std::filesystem::path(line.substr(line.starts_with("cmd early ") ? 10 : 9));
+            const bool accept = std::filesystem::create_directory(path);
+            if (!accept) std::filesystem::create_directory(path / "other");
+            for (int i = 0; i < 500 && !std::filesystem::exists(path / "other"); ++i)
+                std::this_thread::sleep_for(std::chrono::milliseconds(10));
+            if (accept == line.starts_with("cmd early ")) std::this_thread::sleep_for(std::chrono::milliseconds(150));
+            std::cout << (accept ? "reply 1 ok\n" : "reply 0 rejected\n") << std::flush;
+        } else if (line == "newgame" || line.rfind("position ", 0) == 0)
             std::cout << "ok\n" << std::flush;
         else if (line.rfind("go ", 0) == 0)
             std::cout << "bestmove " << (searches++ == 0 ? "11-15" : "18-22") << " result unknown time 0\n"
