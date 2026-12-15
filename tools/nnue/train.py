@@ -59,7 +59,9 @@ def parse_args(argv=None):
     p.add_argument("--threads", type=int, default=0, help="torch CPU threads (0 = default)")
     p.add_argument("--loader-threads", type=int, default=2)
     p.add_argument("--compile", action="store_true", help="torch.compile the model (Linux/WSL)")
-    p.add_argument("--resume", help="checkpoint to continue from (its model, optimiser, K and epoch)")
+    source = p.add_mutually_exclusive_group()
+    source.add_argument("--resume", help="checkpoint to continue from (its model, optimiser, K and epoch)")
+    source.add_argument("--init-net", help="start a new training run with the weights of a compatible RGNN file")
     p.add_argument("--seed", type=int, default=1)
     p.add_argument("--max-minutes", type=float, default=0, help="stop (and export) after this long")
     return p.parse_args(argv)
@@ -89,11 +91,15 @@ def validate(model, valid, K, lam, device, quant):
         loss, _ = batch_loss(model, model.arch, t, K, lam, quant)
         total += loss.item() * len(valid[i:i + 65536])
         n += len(valid[i:i + 65536])
-    return total / max(1, n)
+    return total / n if n else None
 
 
 def main(argv=None):
     args = parse_args(argv)
+    if not 0 <= args.valid_frac < 1 or (args.valid_frac and args.valid_max <= 0):
+        sys.exit("validation needs --valid-frac in [0,1) and a positive --valid-max when enabled")
+    if min(args.batch, args.epochs, args.loader_threads) <= 0:
+        sys.exit("batch size, epochs and loader thread count must be positive")
     os.makedirs(args.out, exist_ok=True)
     device = torch.device("cuda" if args.device == "auto" and torch.cuda.is_available() else
                           "cpu" if args.device == "auto" else args.device)
@@ -102,6 +108,16 @@ def main(argv=None):
     torch.set_float32_matmul_precision("highest")  # the integer simulation needs exact float32 sums
     torch.manual_seed(args.seed)
     rng = np.random.default_rng(args.seed)
+
+    arch = nnue.make_arch(args.arch, args.ft, args.l1, args.l2, args.buckets)
+    if args.init_net:
+        qw = nnue.read_rgnn(args.init_net)
+        if qw["arch"] != arch or qw["out_scale"] != args.out_scale:
+            sys.exit("--init-net architecture and output scale must match this run")
+        model = nnue.from_rgnn(qw).to(device)
+        print(f"initial weights verified from {args.init_net}", flush=True)
+    else:
+        model = nnue.Net(arch, args.out_scale).to(device)
 
     groups = [int(x) for x in args.groups.split(",")] if args.groups else None
     weights = [float(x) for x in args.group_weights.split(",")] if args.group_weights else None
@@ -112,14 +128,14 @@ def main(argv=None):
             data.group_sizes, data.batch_split(args.batch).tolist()), flush=True)
     if data.n_train == 0:
         sys.exit("no training data")
+    if args.valid_frac and not data.n_valid:
+        sys.exit("no validation records after splitting games and filtering positions")
     valid = data.validation(args.valid_max, rng)
 
-    arch = nnue.make_arch(args.arch, args.ft, args.l1, args.l2, args.buckets)
     start_epoch, step, K = 1, 0, args.k
     ck = torch.load(args.resume, map_location=device) if args.resume else None
     if ck and nnue.arch_of_state(ck["model"]) != arch:
         sys.exit("--resume: the checkpoint is %s, the arguments ask for %s" % (nnue.arch_of_state(ck["model"]), arch))
-    model = nnue.Net(arch, args.out_scale).to(device)
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=args.wd)
     if ck:
         model.load_state_dict(ck["model"])
@@ -160,8 +176,9 @@ def main(argv=None):
             model.eval()
             vf = validate(model, valid, K, args.lam, device, False)
             vq = validate(model, valid, K, args.lam, device, True)
-            print("epoch %3d  lr %.2e  train %.6f  valid %.6f  valid(int) %.6f%s  %.0f pos/s" %
-                  (epoch, opt.param_groups[0]["lr"], train_loss / steps_per_epoch, vf, vq,
+            valid_scores = "valid %.6f  valid(int) %.6f" % (vf, vq) if vf is not None else "validation disabled"
+            print("epoch %3d  lr %.2e  train %.6f  %s%s  %.0f pos/s" %
+                  (epoch, opt.param_groups[0]["lr"], train_loss / steps_per_epoch, valid_scores,
                    "  [qat]" if quant else "", steps_per_epoch * args.batch / (time.time() - te)), flush=True)
             ck = {"model": model.state_dict(), "optimizer": opt.state_dict(), "epoch": epoch, "step": step,
                   "K": K, "args": vars(args)}
