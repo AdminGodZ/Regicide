@@ -100,6 +100,35 @@ int main() {
         }
     }
 
+    // A compulsory reply still belongs in the PV and in the child's hash entry.
+    // Exercise a multi-jump below the horizon, a lone quiet and a promotion.
+    {
+        Engine engine;
+        auto check_reply = [&](const char* board, const char* first, const char* forced, int depth) {
+            Position p = fen(board);
+            Move m, reply;
+            if (!parse_move(p, first, m)) std::abort();
+            engine.new_game();
+            engine.set_position(p);
+            p.make_move(m);
+            MoveList moves;
+            generate_moves(p, moves);
+            if (moves.size() != 1 || !parse_move(p, forced, reply)) std::abort();
+            Limits l = to_depth(depth);
+            l.searchmoves = {m};
+            const auto r = engine.go(l);
+            check(r.pv.size() >= 2 && r.pv[0] == m && r.pv[1] == reply, std::string("PV includes ") + forced);
+            TTData e;
+            check(engine.hash().probe(p.key(), e) && find_move(moves, e.move) == 0,
+                  std::string("hash includes ") + forced);
+        };
+        engine.params.single_reply_ext = 0;
+        check_reply("W:W17,22:B9", "17-14", "9x18x25", 1);
+        engine.params.single_reply_ext = 1;
+        check_reply("W:WK32:B4", "32-28", "4-8", 3);
+        check_reply("W:WK1:B28", "1-5", "28-32", 3);
+    }
+
     // Result fields.
     {
         Engine engine;
