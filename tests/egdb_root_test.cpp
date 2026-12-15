@@ -172,6 +172,28 @@ int main() {
         check(e.go(l).best != repeat, "without the history the longest defence is played");
     }
 
+    // Black must play 4-8. White's 1-6 then repeats the initial position for
+    // the third time and 1-5 is a table draw. Only the next move can claim.
+    {
+        Position g;
+        check(g.set_fen("B:WK6:BK8"), "single saving move start");
+        std::vector<Position> history;
+        for (const char* text : {"8-4", "6-1", "4-8", "1-6", "8-4", "6-1"}) {
+            Move m;
+            if (!parse_move(g, text, m)) return 1;
+            history.push_back(g);
+            g.make_move(m);
+        }
+        Engine e;
+        e.set_egdb_pieces(3);
+        e.set_position(g, history);
+        Limits l;
+        l.depth = 4;
+        const auto saved = e.go(l);
+        check(move_text(g, saved.best) == "4-8" && saved.score == SCORE_DRAW &&
+                  e.claim(saved) == Engine::Claim::None, "score the sole saving move as a draw");
+    }
+
     // Each normal table move permits White to return to the starting board for the third time.
     // In the first two cases the alternative has the same distance. In the third it costs one more ply.
     struct Case {
