@@ -1,6 +1,7 @@
 #pragma once
 
 #include <functional>
+#include <optional>
 #include <utility>
 #include <vector>
 
@@ -13,5 +14,10 @@ namespace regicide {
 std::pair<Move, Score> prove_conversion(const Position& root, const std::vector<Move>& moves,
                                        const std::vector<Position>& twice, Move fallback,
                                        const std::function<bool()>& stop);
+
+// A lost MTC root can sometimes hold a draw by forcing the opponent back
+// through a repeated board or past the no-progress deadline.
+std::optional<Move> saving_defence(const Position& root, const std::vector<Move>& moves,
+                                   const std::vector<Position>& twice, const std::function<bool()>& stop);
 
 }  // namespace regicide
