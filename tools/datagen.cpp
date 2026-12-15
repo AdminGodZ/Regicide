@@ -2,6 +2,7 @@
 //
 //   datagen --games 100000 --nodes 5000 --threads 12 --out data/run1.bin [--evalfile w.bin] [--egdb DIR]
 //           [--seeds seeds.txt [--seed-frac 0.5] [--seed-plies 2-4]]
+//           [--indexed-from FIRST] [--adjudicate-egdb DIR (instead of --egdb)]
 //
 // Each game starts with a few uniformly random plies, then both sides play with a fixed node budget.
 // Every quiet position (side to move has no capture) is written with its search score and the game result. The result is
@@ -15,18 +16,25 @@
 // The first record of every game carries DataRecord::GAME_START. Write a new file per run (the normal case); --out
 // appends only to a file whose records carry those flags, never to a file written by an older datagen. Proven
 // labels follow tools/label.hpp.
+// --adjudicate-egdb uses the match referee's table policy and 79-ply rule, without early score adjudication.
+// --indexed-from seeds each attempted game independently. The same range yields the same games regardless of
+// worker count. Whole games are still written in completion order.
 #include <atomic>
+#include <charconv>
 #include <cstdint>
 #include <cstdio>
 #include <cstring>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <limits>
 #include <mutex>
 #include <random>
 #include <string>
 #include <thread>
 #include <vector>
 
+#include "common/adjudication.hpp"
 #include "datafile.hpp"
 #include "egdb/egdb.hpp"
 #include "movegen.hpp"
@@ -51,6 +59,8 @@ struct Config {
     int draw_reversible = 60;
     int max_plies = 300;
     std::uint64_t seed = 1;
+    bool indexed = false;
+    std::uint64_t first = 0;
     std::string out = "datagen.bin";
     std::string evalfile;
     int egdb_pieces = 0;
@@ -63,6 +73,7 @@ struct Config {
 
 int main(int argc, char** argv) {
     Config cfg;
+    cbt::GameTables referee;
     for (int i = 1; i < argc; ++i) {
         std::string k = argv[i];
         auto next = [&]() -> std::string { return i + 1 < argc ? argv[++i] : "0"; };
@@ -93,14 +104,29 @@ int main(int argc, char** argv) {
             std::printf("seeds: %zu positions\n", cfg.seeds.size());
         }
         else if (k == "--seed") cfg.seed = std::stoull(next());
+        else if (k == "--indexed-from") {
+            if (cfg.indexed || i + 1 == argc) return std::cerr << "need one starting index\n", 2;
+            const std::string value = next();
+            const auto end = value.data() + value.size();
+            const auto [ptr, err] = std::from_chars(value.data(), end, cfg.first);
+            if (err != std::errc{} || ptr != end) return std::cerr << "invalid starting index\n", 2;
+            cfg.indexed = true;
+        }
         else if (k == "--out") cfg.out = next();
         else if (k == "--evalfile") cfg.evalfile = next();
-        else if (k == "--egdb") {
-            if (!egdb::init(next(), 4096)) {
+        else if (k == "--egdb" || k == "--adjudicate-egdb") {
+            if (cfg.egdb_pieces) return std::cerr << "choose one table policy\n", 2;
+            const bool match = k == "--adjudicate-egdb";
+            if (!(match ? referee.load(next()) : egdb::init(next(), 4096))) {
                 std::cerr << "cannot load egdb\n";
                 return 1;
             }
             cfg.egdb_pieces = egdb::max_pieces();
+            if (match) {
+                cfg.draw_reversible = egdb::MATCH_DRAW_PLIES;
+                std::printf("referee: WLD%d draws, fresh MTC%d wins, %d reversible plies\n",
+                            referee.wld, referee.mtc, cfg.draw_reversible);
+            }
         }
         else {
             std::cerr << "unknown option " << k << '\n';
@@ -108,6 +134,12 @@ int main(int argc, char** argv) {
         }
     }
 
+    if (cfg.games <= 0 || cfg.threads <= 0 || cfg.games > std::numeric_limits<long>::max() - cfg.threads ||
+        !cfg.nodes || cfg.random_min < 0 || cfg.random_max < cfg.random_min || cfg.random_max > 16000 ||
+        cfg.seed_rmax > 16000 ||
+        cfg.seed_rmin < 0 || cfg.seed_rmax < cfg.seed_rmin || !(cfg.seed_frac >= 0 && cfg.seed_frac <= 1) ||
+        cfg.first > std::numeric_limits<std::uint64_t>::max() - std::uint64_t(cfg.games - 1))
+        return std::cerr << "invalid game count, sampling range, threads or nodes\n", 2;
     std::shared_ptr<const Evaluator> ev = Evaluator::builtin();
     if (!cfg.evalfile.empty() && !(ev = Evaluator::from_file(cfg.evalfile))) {
         std::cerr << "cannot load " << cfg.evalfile << '\n';
@@ -118,8 +150,14 @@ int main(int argc, char** argv) {
     // a legacy file (no flag on its first record) would mix guessed and marked game boundaries.
     if (std::FILE* old = std::fopen(cfg.out.c_str(), "rb")) {
         DataRecord first;
-        const bool has = std::fread(&first, sizeof first, 1, old) == 1;
+        const std::size_t bytes = std::fread(&first, 1, sizeof first, old);
+        const bool has = bytes == sizeof first;
+        std::error_code ec;
+        const auto size = std::filesystem::file_size(cfg.out, ec);
+        const bool invalid = std::ferror(old) || ec || size % sizeof first || (size && !has);
         std::fclose(old);
+        if (invalid || (cfg.indexed && has))
+            return std::cerr << "invalid output or existing indexed data: use a new file\n", 1;
         if (has && !first.game_start()) {
             std::cerr << cfg.out << " exists and was written without game-start flags: use a new file\n";
             return 1;
@@ -135,6 +173,7 @@ int main(int argc, char** argv) {
     std::atomic<long> ends[4] = {0, 0, 0, 0};  // no legal moves, draw rule (repetition/length), database, adjudicated
     std::atomic<long> results[3] = {0, 0, 0};  // black loss, draw, black win
     std::mutex mu;
+    std::atomic<bool> failed{false};
 
     auto worker = [&](int tid) {
         std::mt19937_64 rng(cfg.seed * 1000003 + tid);
@@ -144,9 +183,11 @@ int main(int argc, char** argv) {
         engine.set_egdb_pieces(cfg.egdb_pieces);
         Limits limits;
         limits.nodes = cfg.nodes;
+        limits.use_book = false;
         std::vector<DataRecord> game;
 
-        while (next_game++ < cfg.games) {
+        for (long index; !failed && (index = next_game++) < cfg.games;) {
+            if (cfg.indexed) rng.seed(cfg.seed * 1000003 + (cfg.first + std::uint64_t(index)) * 0x9e3779b97f4a7c15ULL);
             const bool from_seed =
                 !cfg.seeds.empty() && double(rng() % 1000000) < cfg.seed_frac * 1000000.0;
             Position pos = from_seed ? cfg.seeds[rng() % cfg.seeds.size()] : Position();
@@ -167,6 +208,7 @@ int main(int argc, char** argv) {
             engine.new_game();
             {
                 Limits quick;
+                quick.use_book = false;
                 quick.nodes = 2000;
                 engine.set_position(pos, history);
                 if (std::abs(engine.go(quick).sound_score()) > cfg.max_opening_score) continue;
@@ -185,14 +227,17 @@ int main(int argc, char** argv) {
                 }
                 int reps = 0;
                 for (const Position& h : history) reps += h == pos;
-                if (reps >= 2 || pos.reversible_plies() >= cfg.draw_reversible || ply >= cfg.max_plies) {
+                if (reps >= 2 || pos.reversible_plies() >= cfg.draw_reversible ||
+                    (!referee.wld && ply >= cfg.max_plies)) {
                     ends[1]++;
                     break;
                 }
                 // The database knows the exact result: label the game with it and stop.
                 if (pos.piece_count() <= cfg.egdb_pieces) {
-                    const egdb::Wld r =
-                        egdb::probe(pos.pieces(BLACK), pos.pieces(WHITE), pos.kings(), pos.side_to_move());
+                    const egdb::Wld r = referee.wld
+                        ? referee.probe(pos.pieces(BLACK), pos.pieces(WHITE), pos.kings(), pos.side_to_move(),
+                                        pos.reversible_plies())
+                        : egdb::probe(pos.pieces(BLACK), pos.pieces(WHITE), pos.kings(), pos.side_to_move());
                     if (r != egdb::Wld::Unknown) {
                         const int stm_result = r == egdb::Wld::Win ? 1 : r == egdb::Wld::Loss ? -1 : 0;
                         result = pos.side_to_move() == BLACK ? stm_result : -stm_result;
@@ -208,7 +253,9 @@ int main(int argc, char** argv) {
                 const auto lab = label_of(r);
                 if (!lab) incomplete++;
                 else if (lab->partial_loss && !lab->proven) partial_losses++;
-                if (!list[0].is_capture() && lab) {
+                // At a live table root conversion scores rank moves and may be returned without a search.
+                // Leave such records out, as in the original generator that stopped on entering the tables.
+                if (!list[0].is_capture() && lab && (!referee.wld || pos.piece_count() > referee.wld)) {
                     if (!lab->proven) game.push_back(DataRecord::make(pos, lab->score));
                     else if (cfg.egdb_pieces > 0) game.push_back(DataRecord::make_proven(pos, lab->score));
                 }
@@ -223,7 +270,7 @@ int main(int argc, char** argv) {
                                                                        : 0;
                 run = sign != 0 && sign == last_sign ? run + 1 : sign != 0;
                 last_sign = sign;
-                if (run >= cfg.adjudicate_plies) {
+                if (!referee.wld && run >= cfg.adjudicate_plies) {
                     result = sign;
                     ends[3]++;
                     break;
@@ -237,7 +284,8 @@ int main(int argc, char** argv) {
             positions += long(game.size());
             {
                 std::lock_guard lock(mu);
-                std::fwrite(game.data(), sizeof(DataRecord), game.size(), out);
+                if (!game.empty() && std::fwrite(game.data(), sizeof(DataRecord), game.size(), out) != game.size())
+                    failed = true;
             }
             const long g = results[0] + results[1] + results[2];
             if (g % 1000 == 0) {
@@ -253,7 +301,7 @@ int main(int argc, char** argv) {
     std::vector<std::thread> pool;
     for (int t = 0; t < cfg.threads; ++t) pool.emplace_back(worker, t);
     for (auto& t : pool) t.join();
-    std::fclose(out);
+    if (std::fclose(out) != 0 || failed) return std::cerr << "data write failed\n", 1;
     std::printf("done: games %ld positions %ld\n", results[0] + results[1] + results[2], positions.load());
     return 0;
 }

@@ -121,6 +121,33 @@ The shuffle is deterministic. Each `PAIR index FEN black white` line records the
 and A's two scores (1, 0.5 or 0). Complete pairs are flushed as they finish, so parallel workers can emit rows
 out of order. `--draw-plies 79` matches the search's no-progress limit. Omitting it keeps the historical 80.
 
+### Using the same referee for training and matches
+
+Both `datagen` and `selfplay` accept the match runner's `--adjudicate-egdb DIR` in place of
+`--egdb DIR`. This uses the 79-ply rule, third occurrences and immobility, plus database draws
+and decisive results on a fresh clock with a known conversion bound through six pieces.
+Play continues past unsupported table wins, including seven and eight pieces. Scores and
+fixed game lengths no longer end the game. The generator still records search labels only
+above the tables. A final game result describes play from the starting board. Individual
+search labels can still disagree with that result.
+
+```sh
+build/datagen --indexed-from 0 --games 12000 --seed 700 --random-min 9 --random-max 19 \
+  --nodes 75000 --threads 12 --adjudicate-egdb "$DB" --out fresh.bin
+python3 tools/nnue/curate.py fresh.bin --out training.bin --exclude experiments/n9a/starts.txt \
+  --exclude frozen/primary/positions.tsv --exclude frozen/reserve/positions.tsv
+build/selfplay --evala candidate.nnue --positions experiments/n9a/starts.txt \
+  --nodes 100000 --threads 12 --adjudicate-egdb "$DB" --log-pairs
+```
+
+`--indexed-from N` seeds each opening attempt from its own index. The next range begins
+at N plus `--games`, even if the opening screen rejected games. Use a new file per range.
+Only curate successfully completed runs. Each input must fit in memory and carry game-start
+markers. The script rejects a whole game if **any stored record** matches an excluded FEN,
+including colour reversal with rotation. It keeps one game per distinct first recorded board,
+selecting and ordering by the SHA-256 of the game. Worker completion order and input file
+order therefore do not change the output. Different games can still share later positions.
+
 ## Checking a win above the database limit
 
 The match runner can end a game on an engine claim. To check the claim, `booklab_prove` looks for a

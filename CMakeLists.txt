@@ -284,6 +284,8 @@ if(REGICIDE_TOOLS)
              $<TARGET_FILE:booklab_replay>)
     add_test(NAME match_egdb COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_SOURCE_DIR}/tests/match_egdb_test.py
              $<TARGET_FILE:egdb_gen> $<TARGET_FILE:match> $<TARGET_FILE:booklab_replay>)
+    add_test(NAME training_games COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_SOURCE_DIR}/tests/training_games_test.py
+             $<TARGET_FILE:egdb_gen> $<TARGET_FILE:datagen> $<TARGET_FILE:selfplay>)
   endif()
 
   # Generate with the engine's move generator. Independently replay with the tournament referee.
