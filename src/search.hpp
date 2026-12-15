@@ -90,6 +90,12 @@ struct SearchParams {
     int fut_depth = 3;          // per-move futility pruning up to this depth (0 = off)
     int fut_margin = 60;
     int cont_hist = 1;          // use counter-move continuation history in ordering
+    // Experimental, isolated switches for paired tests. All disabled in the control.
+    int follow_hist = 0;        // destination of our own last move
+    int capture_hist = 0;       // learn which mandatory capture to search first
+    int tt_hist = 0;            // reward a quiet move on a lower-bound TT cutoff
+    int lmr_fine = 0;           // delay rounding until after the history adjustment
+    int alternate_cut = 0;      // alternate cut and all predictions down a scout line
     int se_depth = 4;           // singular extensions from this depth (99 = off); tune1: se4 vs se8 +13.5 at 300 ms
     int se_margin = 20;         // singular beta = tt score - se_margin * depth / 8 (tune1: 20 vs 40 +10.9 at 300 ms)
     int razor_depth = 0;        // razoring up to this depth (0 = off)

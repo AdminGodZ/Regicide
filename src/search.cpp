@@ -104,6 +104,8 @@ struct Worker {
         clear_eval_cache();
         std::memset(history, 0, sizeof(history));
         std::memset(cont, 0, sizeof(cont));
+        std::memset(follow, 0, sizeof(follow));
+        std::memset(capture, 0, sizeof(capture));
         std::memset(killers, 0, sizeof(killers));
     }
 
@@ -126,7 +128,9 @@ struct Worker {
     bool repeats(Key key, int ply, int reversible) const;
     void update_quiet_stats(Color us, const Move& best, const Move* tried, int ntried, int depth, int ply);
     int quiet_score(Color us, const Move& m, int ply) const {
-        return history[us][m.from][m.to] + (P.cont_hist ? cont[prev_to[ply]][m.from][m.to] : 0);
+        const int base = history[us][m.from][m.to] + (P.cont_hist ? cont[prev_to[ply]][m.from][m.to] : 0);
+        if (!P.follow_hist || ply < 2) return base;
+        return base + follow[us][prev_to[ply - 1]][m.from][m.to] / 2;
     }
     SearchInfo make_info(int depth, Score score) const;
 
@@ -147,6 +151,8 @@ struct Worker {
 
     std::int16_t history[2][32][32];
     std::int16_t cont[33][32][32];  // [destination of the opponent's last move (32 = none)][from][to]
+    std::int16_t follow[2][32][32][32];
+    std::int16_t capture[2][32][32];
     Move killers[MAX_PLY + 8][2];
     int prev_to[MAX_PLY + 8];  // destination of the move that led to each ply (32 at the root)
     Move excluded[MAX_PLY + 8];  // move skipped by a singular-extension verification search at this ply
@@ -252,13 +258,16 @@ void Worker::check_limits() {
     if (tc->node_limit && nodes.load(std::memory_order_relaxed) * eng.threads_ >= tc->node_limit) eng.stop();
 }
 
+static void adjust_history(std::int16_t& value, int bonus) {
+    value = std::int16_t(value + bonus - value * std::abs(bonus) / 16384);
+}
+
 void Worker::update_quiet_stats(Color us, const Move& best, const Move* tried, int ntried, int depth, int ply) {
     const int bonus = std::min(depth * depth * 8, 4000);
     auto adjust = [&](const Move& m, int b) {
-        std::int16_t& h = history[us][m.from][m.to];
-        h = std::int16_t(h + b - h * std::abs(b) / 16384);
-        std::int16_t& c = cont[prev_to[ply]][m.from][m.to];
-        c = std::int16_t(c + b - c * std::abs(b) / 16384);
+        adjust_history(history[us][m.from][m.to], b);
+        adjust_history(cont[prev_to[ply]][m.from][m.to], b);
+        if (P.follow_hist && ply >= 2) adjust_history(follow[us][prev_to[ply - 1]][m.from][m.to], b);
     };
     adjust(best, bonus);
     for (int i = 0; i < ntried; ++i) adjust(tried[i], -bonus);
@@ -330,8 +339,15 @@ Score Worker::search(Position& pos, Score alpha, Score beta, int depth, int ply,
     const bool tt_hit = !excluding && tt.probe(tt_key, tte);
     const Score tt_score = tt_hit ? score_from_tt(tte.score, ply) : 0;
     if (!pv_node && tt_hit && tte.depth >= depth &&
-        (tte.bound & (tt_score >= beta ? BOUND_LOWER : BOUND_UPPER)))
+        (tte.bound & (tt_score >= beta ? BOUND_LOWER : BOUND_UPPER))) {
+        if (P.tt_hist && tt_score >= beta && tte.move.valid() && depth >= 2 && !conversion &&
+            std::abs(row_of(tte.move.from()) - row_of(tte.move.to())) == 1) {
+            // A capture always changes rows by an even number.
+            const Move m{std::uint8_t(tte.move.from()), std::uint8_t(tte.move.to()), 0};
+            if (!is_promotion(pos, m)) update_quiet_stats(us, m, nullptr, 0, depth, ply);
+        }
         return tt_score;
+    }
 
     // At the horizon only captures are searched, so quiet moves are generated only if the search goes on.
     MoveList moves;
@@ -414,6 +430,7 @@ Score Worker::search(Position& pos, Score alpha, Score beta, int depth, int ply,
     }
 
     const int ext = depth > 0 && moves.size() == 1 && P.single_reply_ext ? 1 : 0;
+    const bool first_cut = P.alternate_cut && !pv_node && !cut_node && !conversion;
 
     // A single move has no ordering or alternative to verify. It is always searched at full
     // depth, including the usual extension above the horizon.
@@ -424,7 +441,7 @@ Score Worker::search(Position& pos, Score alpha, Score beta, int depth, int ply,
         tt.prefetch(child.key() ^ rev_key(child.reversible_plies(), conversion));
         if (net) nn.push(ply + 1, pos, m);
         prev_to[ply + 1] = m.to;
-        const Score s = -search(child, -beta, -alpha, depth - 1 + ext, ply + 1, false, qext);
+        const Score s = -search(child, -beta, -alpha, depth - 1 + ext, ply + 1, first_cut, qext);
         if (stopped()) return 0;
         if (s > alpha) update_pv(ply, m);
         if (s >= beta && !forced_capture && !is_promotion(pos, m))
@@ -466,7 +483,8 @@ Score Worker::search(Position& pos, Score alpha, Score beta, int depth, int ply,
         else if (int(i) == tt_idx)
             s = 1 << 30;
         else if (m.is_capture())
-            s = (1 << 24) + 1024 * popcount(m.captures) + 256 * popcount(m.captures & pos.kings());
+            s = (1 << 24) + 1024 * popcount(m.captures) + 256 * popcount(m.captures & pos.kings()) +
+                (P.capture_hist ? capture[us][m.from][m.to] : 0);
         else if (is_promotion(pos, m))
             s = 1 << 23;
         else if (m == killers[ply][0])
@@ -509,14 +527,13 @@ Score Worker::search(Position& pos, Score alpha, Score beta, int depth, int ply,
 
         Score s;
         if (n == 0) {
-            s = -search(child, -beta, -alpha, new_depth, ply + 1, false, qext);
+            s = -search(child, -beta, -alpha, new_depth, ply + 1, first_cut, qext);
         } else {
             int r = 0;
             if (depth >= P.lmr_min_depth && quiet) {
                 r = eng.lmr_[std::min(depth, 63)][std::min<int>(int(n), 63)];
-                r += cut_node;
-                r -= pv_node;
-                r -= quiet_score(us, m, ply) / 6000;
+                const int hist = quiet_score(us, m, ply);
+                r = (P.lmr_fine ? (r - hist / 60) / 100 : r - hist / 6000) + cut_node - pv_node;
                 r = std::clamp(r, 0, std::max(0, new_depth - 1));
             }
             s = -search(child, -alpha - 1, -alpha, new_depth - r, ply + 1, true, qext);
@@ -543,6 +560,12 @@ Score Worker::search(Position& pos, Score alpha, Score beta, int depth, int ply,
                 update_pv(ply, m);
                 if (s >= beta) {
                     if (quiet) update_quiet_stats(us, m, quiets.begin(), int(quiets.size()), depth, ply);
+                    if (P.capture_hist && forced_capture && !excluding && moves.size() > 1) {
+                        const int bonus = std::min(4000, std::max(depth, 1) * std::max(depth, 1) * 12 + 24);
+                        adjust_history(capture[us][m.from][m.to], bonus);
+                        for (std::size_t j = 0; j < n; ++j)
+                            adjust_history(capture[us][moves[j].from][moves[j].to], -bonus);
+                    }
                     break;
                 }
                 alpha = s;
@@ -676,6 +699,9 @@ bool SearchParams::set(const std::string& name, int value) {
         {"tm_hard", &SearchParams::tm_hard},               {"tm_drop", &SearchParams::tm_drop},
         {"tm_drop_factor", &SearchParams::tm_drop_factor}, {"tm_open_pieces", &SearchParams::tm_open_pieces},
         {"tm_open_factor", &SearchParams::tm_open_factor},
+        {"follow_hist", &SearchParams::follow_hist},       {"capture_hist", &SearchParams::capture_hist},
+        {"tt_hist", &SearchParams::tt_hist},               {"lmr_fine", &SearchParams::lmr_fine},
+        {"alternate_cut", &SearchParams::alternate_cut},
     };
     for (const auto& e : table)
         if (name == e.name) {
@@ -883,7 +909,8 @@ Engine::Claim Engine::claim(const SearchResult& r) const {
 SearchResult Engine::go(const Limits& limits, InfoFn on_info) {
     for (int d = 1; d < 64; ++d)
         for (int i = 1; i < 64; ++i)
-            lmr_[d][i] = int((params.lmr_base + std::log(double(d)) * std::log(double(i)) * params.lmr_mult) / 100.0);
+            lmr_[d][i] = int((params.lmr_base + std::log(double(d)) * std::log(double(i)) * params.lmr_mult) /
+                             (params.lmr_fine ? 1.0 : 100.0));
     stop_ = false;
     tt_.new_search();
 
