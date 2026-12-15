@@ -7,7 +7,13 @@
 // pentanomial Elo with 95% CI, LOS and an optional GSPRT that can stop the match early.
 
 #include <signal.h>
+#ifdef _WIN32
+#define NOMINMAX
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#else
 #include <unistd.h>
+#endif
 #ifdef __APPLE__
 #include <mach-o/dyld.h>
 #endif
@@ -21,6 +27,7 @@
 #include <ctime>
 #include <filesystem>
 #include <fstream>
+#include <latch>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -657,7 +664,7 @@ struct Match {
     }
 };
 
-void worker(Match& m, int id) {
+void worker(Match& m, int id, std::latch& startup) {
     const Config& cfg = m.cfg;
     std::unique_ptr<Engine> eng[2];
     for (int e = 0; e < 2; ++e) {
@@ -675,12 +682,16 @@ void worker(Match& m, int id) {
             engine_games[e] = 0;  // a new process (the first, a fresh one, or one that replaces a dead engine)
             if (!(launched ? eng[e]->restart(err) : eng[e]->launch(err))) {
                 m.set_fatal("worker " + std::to_string(id) + ": " + err);
+                if (!launched) startup.count_down();
                 return;
             }
         }
+        // No game may start until every initial engine instance has accepted its options.
+        if (!launched) startup.arrive_and_wait();
         launched = true;
         {
             std::lock_guard lock(m.mu);
+            if (!m.fatal.empty()) return;
             if (m.names[0].empty()) m.names[0] = eng[0]->name();
             if (m.names[1].empty()) m.names[1] = eng[1]->name();
         }
@@ -699,6 +710,7 @@ void worker(Match& m, int id) {
         task = cfg.pairs_together ? m.take_second_leg(*task) : std::nullopt;
         if (!task) task = m.take_task();
     }
+    if (!launched) startup.count_down();  // no task, e.g. the other worker took both legs
     for (auto& e : eng) e->kill();
 }
 
@@ -706,6 +718,11 @@ void worker(Match& m, int id) {
 // Command line
 
 std::string self_dir(const char* argv0) {
+#ifdef _WIN32
+    wchar_t buf[32768];
+    const auto n = GetModuleFileNameW(nullptr, buf, 32768);
+    if (n && n < 32768) return fs::path(buf).parent_path().string();
+#else
 #ifdef __APPLE__
     char buf[4096];
     uint32_t size = sizeof buf;
@@ -714,6 +731,7 @@ std::string self_dir(const char* argv0) {
     std::error_code ec;
     auto p = fs::canonical("/proc/self/exe", ec);
     if (!ec) return p.parent_path().string();
+#endif
     return fs::absolute(argv0).parent_path().string();
 }
 
@@ -745,7 +763,7 @@ void usage() {
     std::printf(R"(usage: match -a ENGINE -b ENGINE [options]
 
 Engines (A is the engine under test; results are reported from A's point of view):
-  -a, -b SPEC              a CheckerBoard engine .dylib/.so (run through cbhost), or
+  -a, -b SPEC              a CheckerBoard engine .dll/.dylib/.so (run through cbhost), or
                            exec:COMMAND for a program that speaks the cbhost protocol itself
   --name-a, --name-b NAME  display name (default: the engine's own name)
   --option-a, --option-b TEXT
@@ -898,7 +916,13 @@ bool parse_args(int argc, char** argv, Config& cfg) {
                              "on a draw claim (after the board's result)\n");
         return false;
     }
-    if (cfg.cbhost.empty()) cfg.cbhost = (fs::path(self_dir(argv[0])) / "cbhost").string();
+    if (cfg.cbhost.empty()) {
+        fs::path host = fs::path(self_dir(argv[0])) / "cbhost";
+#ifdef _WIN32
+        host += ".exe";
+#endif
+        cfg.cbhost = host.string();
+    }
     for (int e = 0; e < 2; ++e) {
         const std::string& s = engine_arg[e];
         if (s.rfind("exec:", 0) == 0) {
@@ -926,7 +950,9 @@ bool parse_args(int argc, char** argv, Config& cfg) {
 int main(int argc, char** argv) {
     Config cfg;
     if (!parse_args(argc, argv, cfg)) return 2;
+#ifndef _WIN32
     signal(SIGPIPE, SIG_IGN);
+#endif
     signal(SIGINT, on_sigint);
 
     Match m(cfg);
@@ -951,8 +977,9 @@ int main(int argc, char** argv) {
     std::fflush(stdout);
 
     int nworkers = int(std::min<long>(cfg.concurrency, m.total_games));
+    std::latch startup(nworkers);
     std::vector<std::thread> threads;
-    for (int i = 0; i < nworkers; ++i) threads.emplace_back(worker, std::ref(m), i);
+    for (int i = 0; i < nworkers; ++i) threads.emplace_back(worker, std::ref(m), i, std::ref(startup));
     for (auto& t : threads) t.join();
 
     std::string summary = m.summary();
