@@ -406,18 +406,20 @@ Score Worker::search(Position& pos, Score alpha, Score beta, int depth, int ply,
 
     const int ext = depth > 0 && moves.size() == 1 && P.single_reply_ext ? 1 : 0;
 
-    // A single compulsory jump has no ordering, quiet history or alternative to verify. It is
-    // always searched at full depth, including the usual extension above the horizon.
-    if (forced_capture && moves.size() == 1 && !is_root && !excluding) {
+    // A single move has no ordering or alternative to verify. It is always searched at full
+    // depth, including the usual extension above the horizon.
+    if (moves.size() == 1 && !is_root && !excluding) {
         const Move m = moves[0];
         Position child = pos;
         child.make_move(m);
-        tt.prefetch(child.key());  // a capture resets the reversible count
+        tt.prefetch(child.key() ^ rev_key(child.reversible_plies(), conversion));
         if (net) nn.push(ply + 1, pos, m);
         prev_to[ply + 1] = m.to;
         const Score s = -search(child, -beta, -alpha, depth - 1 + ext, ply + 1, false, qext);
         if (stopped()) return 0;
         if (s > alpha) update_pv(ply, m);
+        if (s >= beta && !forced_capture && !is_promotion(pos, m))
+            update_quiet_stats(us, m, nullptr, 0, depth, ply);
         const Bound bound = s >= beta ? BOUND_LOWER : s > alpha ? BOUND_EXACT : BOUND_UPPER;
         tt.store(tt_key, score_to_tt(s, ply), eval, std::max(depth, -8), bound,
                  s > alpha ? TTMove::make(m.from, m.to, 0) : TTMove{});
