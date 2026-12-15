@@ -74,6 +74,8 @@ set_source_files_properties(src/eval.cpp PROPERTIES COMPILE_OPTIONS "-Wno-c23-ex
                             OBJECT_DEPENDS "${CMAKE_SOURCE_DIR}/src/weights/eval.bin;${CMAKE_SOURCE_DIR}/src/weights/net.bin")
 set_source_files_properties(src/book.cpp PROPERTIES COMPILE_OPTIONS "-Wno-c23-extensions"
                             OBJECT_DEPENDS ${CMAKE_SOURCE_DIR}/src/weights/book.bin)
+set_source_files_properties(src/egdb/store.cpp PROPERTIES COMPILE_OPTIONS "-Wno-c23-extensions"
+                            OBJECT_DEPENDS ${CMAKE_SOURCE_DIR}/src/egdb/clock.bin)
 
 if(MSVC)
   target_compile_options(regicide_core PUBLIC /W4)
