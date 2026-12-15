@@ -151,6 +151,10 @@ at that table result and does not establish how long the rest of the game would 
 
 ## Running a match
 
+For a controlled engine comparison from identical, slightly unbalanced boards with
+both colours, see [paired starting positions](paired/README.md). The panel, time
+control, scoring unit and proof checks are kept separate from the ACF records.
+
 The full build offers `--adjudicate-egdb DIR` for paired strength tests. It records all
 engine claims and lets the referee decide when to stop. Use the standard 40-move rule
 and omit `--cb-claims` and `--accept-draw-claims`. After each move, immobility, repetition
