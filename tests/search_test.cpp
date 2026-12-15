@@ -100,6 +100,33 @@ int main() {
         }
     }
 
+    // A board searched as a PV root can supply a TT bound without ever needing
+    // an evaluation. Visit it at the horizon from its parent in a later search.
+    {
+        Position start;
+        Move move;
+        if (!parse_move(start, "11-15", move)) std::abort();
+        Position child = start;
+        child.make_move(move);
+        Engine engine;
+        engine.params.threat_qext = 0;
+        engine.params.single_reply_ext = 0;
+        Limits limits = to_depth(1);
+        limits.use_book = false;
+        engine.set_position(child);
+        engine.go(limits);
+        TTData entry;
+        check(engine.hash().probe(child.key(), entry) && entry.eval == SCORE_INF, "unused root evaluation");
+        limits.searchmoves = {move};
+        engine.set_position(start);
+        const auto warm = engine.go(limits);
+        engine.new_game();
+        engine.set_position(start);
+        const auto cold = engine.go(limits);
+        check(warm.score == cold.score && std::abs(warm.score) < SCORE_KNOWN_WIN,
+              "the horizon fills a missing static evaluation");
+    }
+
     // A compulsory reply still belongs in the PV and in the child's hash entry.
     // Exercise a multi-jump below the horizon, a lone quiet and a promotion.
     {

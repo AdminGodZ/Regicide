@@ -343,12 +343,17 @@ Score Worker::search(Position& pos, Score alpha, Score beta, int depth, int ply,
         generate_captures(pos, moves);
     if (moves.empty() && (depth > 0 || !quiet_targets(pos, us))) return -SCORE_WIN + ply;
 
-    // With a capture forced, nothing below uses the static eval (no pruning applies), so skip computing it.
+    // Nodes above the pruning depths and many early cutoffs need no static
+    // evaluation. The table can carry a valid bound but no evaluation yet.
     const bool forced_capture = !moves.empty() && moves[0].is_capture();
-    const Score eval = tt_hit           ? Score(tte.eval)
-                       : forced_capture ? 0
-                       : conv           ? conversion_eval(pos, conv > 0)
-                                        : evaluate(pos, ply);
+    Score eval = tt_hit && tte.eval != SCORE_INF ? Score(tte.eval)
+                 : forced_capture               ? 0
+                 : conv                         ? conversion_eval(pos, conv > 0)
+                                                : SCORE_INF;
+    auto static_eval = [&]() {
+        if (eval == SCORE_INF) eval = evaluate(pos, ply);
+        return eval;
+    };
 
     if (depth <= 0 && !forced_capture) {
         // Horizon. If the opponent threatens a capture the static eval can't be trusted: look one ply further.
@@ -357,7 +362,7 @@ Score Worker::search(Position& pos, Score alpha, Score beta, int depth, int ply,
             depth = 1;
             generate_moves(pos, moves);
         } else {
-            return eval;
+            return static_eval();
         }
     }
 
@@ -368,8 +373,8 @@ Score Worker::search(Position& pos, Score alpha, Score beta, int depth, int ply,
 
     // Razoring: far below alpha at low depth, check whether the horizon search agrees.
     if (!pv_node && !excluding && !forced_capture && !conversion && !limit_near && depth > 0 &&
-        depth <= P.razor_depth &&
-        eval + P.razor_margin * depth < alpha && !is_decisive(alpha)) {
+        depth <= P.razor_depth && !is_decisive(alpha) &&
+        static_eval() + P.razor_margin * depth < alpha) {
         const Score s = search(pos, alpha - 1, alpha, 0, ply, cut_node, qext);
         if (stopped()) return 0;
         if (s < alpha) return s;
@@ -379,7 +384,7 @@ Score Worker::search(Position& pos, Score alpha, Score beta, int depth, int ply,
     // Reverse futility pruning: far above beta at low depth, assume a quiet move holds it.
     if (!pv_node && !excluding && !forced_capture && !conversion && !limit_near && depth > 0 &&
         depth <= P.rfp_max_depth && !is_decisive(beta) &&
-        eval - P.rfp_margin * depth >= beta && !has_capture(pos, ~us))
+        !has_capture(pos, ~us) && static_eval() - P.rfp_margin * depth >= beta)
         return eval;
 
     // Internal iterative reduction: no hash move at high depth means this node is probably unimportant.
@@ -497,7 +502,8 @@ Score Worker::search(Position& pos, Score alpha, Score beta, int depth, int ply,
         if (!pv_node && quiet && n > 0 && best > -SCORE_KNOWN_WIN) {
             // Not in the conversion search: the one move that keeps a win can come late in the list.
             if (depth <= P.lmp_depth && !conversion && int(quiets.size()) >= P.lmp_base + depth * depth) continue;
-            if (depth <= P.fut_depth && !conversion && !limit_near && eval + P.fut_margin * depth <= alpha) continue;
+            if (depth <= P.fut_depth && !conversion && !limit_near && static_eval() + P.fut_margin * depth <= alpha)
+                continue;
         }
 
         Position child = pos;

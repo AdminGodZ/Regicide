@@ -45,7 +45,7 @@ inline int find_move(const MoveList& list, TTMove tm) {
 struct TTData {
     TTMove move;
     std::int16_t score = 0;
-    std::int16_t eval = 0;
+    std::int16_t eval = 0;  // SCORE_INF when the search did not need the static evaluation
     std::int8_t depth = 0;
     Bound bound = BOUND_NONE;
 };
