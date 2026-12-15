@@ -169,6 +169,22 @@ done
 A search limit, a missing strategy or a rejected certificate leaves the claim unresolved.
 These tools do not change the runner's recorded result.
 
+To process a complete ordered match, use a new output directory for each audit.
+
+```sh
+python3 tools/booklab/audit_match.py results/cake --bin build --db "$DB" --out checks/cake
+```
+
+The script first validates the entire match as for `export_match.py`. It then records each
+rule ending or checks each claim from `startpos` including the opening moves. It saves the
+original scores, search limits, played histories, compressed strategies and verifier outputs.
+Each completed game is flushed to `checks.jsonl`. A completed audit also has `summary.json`.
+
+Choose `--decisive` for wins and losses only, or repeat `--game 279` with specific game numbers.
+Use `--win-visits`, `--hold-visits`, `--quiet` and `--cache-bits` to bound each search. The
+optional `--to-six` applies to both programs. Exit 0 covers all selected games. Exit 1 means
+at least one claim is unresolved or its strategy was rejected. Exit 2 signals an error.
+
 ## Running a match
 
 On Windows the tools build produces `match.exe` and `cbhost.exe`. Keep them together to load DLLs
