@@ -134,7 +134,7 @@ public:
 
 private:
     bool won(const Position& p) const {
-        const auto v = egdb::probe(p.pieces(BLACK), p.pieces(WHITE), p.kings(), p.side_to_move());
+        const auto v = egdb::probe_for_play(p.pieces(BLACK), p.pieces(WHITE), p.kings(), p.side_to_move());
         if (v == egdb::Wld::Unknown) throw std::runtime_error("missing WLD value at " + p.fen());
         return v == (p.side_to_move() == goal_ ? egdb::Wld::Win : egdb::Wld::Loss);
     }

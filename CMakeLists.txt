@@ -73,6 +73,8 @@ set_source_files_properties(src/eval.cpp PROPERTIES COMPILE_OPTIONS "-Wno-c23-ex
                             OBJECT_DEPENDS "${CMAKE_SOURCE_DIR}/src/weights/eval.bin;${CMAKE_SOURCE_DIR}/src/weights/net.bin")
 set_source_files_properties(src/book.cpp PROPERTIES COMPILE_OPTIONS "-Wno-c23-extensions"
                             OBJECT_DEPENDS ${CMAKE_SOURCE_DIR}/src/weights/book.bin)
+set_source_files_properties(src/egdb/store.cpp PROPERTIES COMPILE_OPTIONS "-Wno-c23-extensions"
+                            OBJECT_DEPENDS ${CMAKE_SOURCE_DIR}/src/egdb/clock.bin)
 
 if(MSVC)
   target_compile_options(regicide_core PUBLIC /W4)
@@ -215,11 +217,16 @@ endif()
 
 add_executable(egdb_gen tools/egdb_gen.cpp)
 target_link_libraries(egdb_gen PRIVATE regicide_egdb)
+add_executable(egdb_clock EXCLUDE_FROM_ALL tools/egdb_clock.cpp)
+target_link_libraries(egdb_clock PRIVATE regicide_egdb)
 
 add_executable(egdb_test tests/egdb_test.cpp)
 target_link_libraries(egdb_test PRIVATE regicide_egdb)
 add_test(NAME egdb COMMAND egdb_test)
 add_test(NAME egdb_data COMMAND egdb_test --data)
+add_executable(clock_test tests/clock_test.cpp)
+target_link_libraries(clock_test PRIVATE regicide_core)
+add_test(NAME egdb_clock_bounds COMMAND clock_test)
 
 # The search probes the endgame database.
 set_target_properties(regicide_egdb PROPERTIES POSITION_INDEPENDENT_CODE ON)

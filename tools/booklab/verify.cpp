@@ -97,9 +97,9 @@ private:
             if (row.move == "WLD") {
                 require(n.rows.size() == 1 && row.target == winner && !quiet &&
                             std::popcount(b.occupied()) <= pieces_, "invalid WLD leaf " + fen);
-                const auto result = regicide::egdb::probe(engine_squares(b.black), engine_squares(b.white),
-                                                         engine_squares(b.kings),
-                                                         b.stm == Color::Black ? regicide::BLACK : regicide::WHITE);
+                const auto result = regicide::egdb::probe_for_play(
+                    engine_squares(b.black), engine_squares(b.white), engine_squares(b.kings),
+                    b.stm == Color::Black ? regicide::BLACK : regicide::WHITE);
                 require(result == (b.stm == goal_ ? Wld::Win : Wld::Loss), "WLD does not show a win at " + fen);
                 if (first) ++wld_;
             } else {

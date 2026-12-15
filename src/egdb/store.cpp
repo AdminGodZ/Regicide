@@ -1,8 +1,10 @@
 #include "egdb/store.hpp"
 
+#include "egdb/clock.hpp"
 #include "egdb/platform.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cstdio>
 #include <cstring>
 #include <filesystem>
@@ -328,6 +330,49 @@ Wld probe(Bitboard black, Bitboard white, Bitboard kings, Color stm) {
 int probe_mtc(Bitboard black, Bitboard white, Bitboard kings, Color stm) {
     if (std::popcount(black | white) > detail::MAX_PIECES) return MTC_UNKNOWN;
     return detail::probe_mtc_canon(detail::from_colors(black, white, kings, stm));
+}
+
+// Six bytes per sorted correction. The generator checks that each affected
+// board has three pieces per side and a man on square 4 or 29.
+int detail::clock_correction(Bitboard black, Bitboard white, Bitboard kings, Color stm) {
+    if (!(((black & bit(31)) | (white & bit(0))) & ~kings) || popcount(black) != 3 || popcount(white) != 3)
+        return -1;
+    static constexpr std::uint8_t data[] = {
+#embed "clock.bin"
+    };
+    static_assert(sizeof data % 6 == 0);
+    static constexpr auto fixes = [] {
+        std::array<std::uint64_t, sizeof data / 6> entries{};
+        for (std::size_t i = 0; i < entries.size(); ++i)
+            for (int j = 5; j >= 0; --j) entries[i] = (entries[i] << 8) | data[6 * i + j];
+        return entries;
+    }();
+    static_assert([] {
+        for (std::size_t i = 0; i < fixes.size(); ++i) {
+            if ((fixes[i] & 255) > MATCH_DRAW_PLIES) return false;
+            if (i && (fixes[i - 1] >> 8) >= (fixes[i] >> 8)) return false;
+        }
+        return !fixes.empty();
+    }());
+    const auto key = detail::six_key(detail::from_colors(black, white, kings, stm));
+    const auto end = std::end(fixes);
+    const auto it = std::lower_bound(std::begin(fixes), end, key << 8);
+    return it != end && (*it >> 8) == key ? int(*it & 255) : -1;
+}
+
+Wld probe_for_play(Bitboard black, Bitboard white, Bitboard kings, Color stm) {
+    const Wld value = probe(black, white, kings, stm);
+    if ((value == Wld::Win || value == Wld::Loss) &&
+        detail::clock_correction(black, white, kings, stm) == MATCH_DRAW_PLIES)
+        return Wld::Draw;
+    return value;
+}
+
+int conversion_bound(Bitboard black, Bitboard white, Bitboard kings, Color stm) {
+    const int d = probe_mtc(black, white, kings, stm);
+    if (d < 0) return d;
+    const int fix = detail::clock_correction(black, white, kings, stm);
+    return fix == MATCH_DRAW_PLIES ? MTC_DRAW : fix < 0 ? d : fix;
 }
 
 }  // namespace regicide::egdb
