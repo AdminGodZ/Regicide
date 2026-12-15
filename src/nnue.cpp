@@ -23,6 +23,9 @@
 #include <immintrin.h>
 #define REGICIDE_NNUE_AVX2 1
 #define REGICIDE_NNUE_SIMD 1
+#if REGICIDE_RUNTIME_VNNI && !defined(__AVXVNNI__) && !(defined(__AVX512VNNI__) && defined(__AVX512VL__))
+#define REGICIDE_DISPATCH_VNNI 1
+#endif
 #endif
 
 namespace regicide::nnue {
@@ -216,6 +219,39 @@ inline void affine_chunks(const std::int8_t* a, Chunk chunk, int count, const st
         for (int r = 0; r < R; ++r) s[0][r] = _mm256_add_epi32(s[0][r], s[1][r]);
     for (int r = 0; r < R; ++r) _mm256_storeu_si256(reinterpret_cast<__m256i*>(out + 8 * r), s[0][r]);
 }
+
+#if REGICIDE_DISPATCH_VNNI
+// Keep the portable x86-64-v3 executable usable on AVX2-only machines. Only the sparse layer is
+// dispatched: it typically reads hundreds of chunks, whereas the second layer reads just 4..16.
+template <int M>
+[[gnu::target("avxvnni")]] void sparse_vnni(const std::int8_t* a, const std::uint16_t* nnz, int count,
+                                           const std::int8_t* w, const std::int32_t* bias, std::int32_t* out) {
+    constexpr int R = M / 8;
+    __m256i even[R], odd[R];
+    for (int r = 0; r < R; ++r) {
+        even[r] = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(bias + 8 * r));
+        odd[r] = _mm256_setzero_si256();
+    }
+    // Two independent accumulation chains hide the latency of vpdpbusd. Splitting the sum is
+    // exact under the same int32 bounds the loader checks for the ordinary kernel.
+    for (int k = 0; k < count; k += 2) {
+        for (int j = 0; j < 2; ++j) {
+            if (k + j == count) break;
+            const int c = nnz[k + j];
+            std::int32_t x4;
+            std::memcpy(&x4, a + 4 * c, 4);
+            const __m256i x = _mm256_set1_epi32(x4);
+            const auto* wc = reinterpret_cast<const __m256i*>(w + c * M * 4);
+            for (int r = 0; r < R; ++r) {
+                __m256i& sum = j ? odd[r] : even[r];
+                sum = _mm256_dpbusd_avx_epi32(sum, x, _mm256_loadu_si256(wc + r));
+            }
+        }
+    }
+    for (int r = 0; r < R; ++r)
+        _mm256_storeu_si256(reinterpret_cast<__m256i*>(out + 8 * r), _mm256_add_epi32(even[r], odd[r]));
+}
+#endif
 #else
 // out[j] = sum of a[i] * w[j][i] over i < N, for j < M (int8 inputs and weights, int32 sums). Four rows at a
 // time, so the vectorised loop keeps independent accumulators instead of one dependency chain per row.
@@ -489,7 +525,12 @@ void Network::hidden1(Forward& f, int hb) const {
     const std::int32_t* bias = l1_bias_.get() + std::size_t(hb) * L1;
     std::int32_t s[L1];
 #if REGICIDE_NNUE_SIMD
-    affine_chunks<L1>(f.a, [&](int k) { return f.nnz[k]; }, f.count, w, bias, s);
+#if REGICIDE_DISPATCH_VNNI
+    if (__builtin_cpu_supports("avxvnni"))
+        sparse_vnni<L1>(f.a, f.nnz, f.count, w, bias, s);
+    else
+#endif
+        affine_chunks<L1>(f.a, [&](int k) { return f.nnz[k]; }, f.count, w, bias, s);
 #else
     affine<L1>(f.a, n, w, s);
     for (int j = 0; j < L1; ++j) s[j] += bias[j];
