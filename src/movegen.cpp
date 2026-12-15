@@ -8,37 +8,46 @@ namespace regicide {
 
 namespace {
 
+// A man always moves forward. Its starting square and every captured piece are
+// behind it, so the same jump masks work for every landing, even on a multi-jump.
+// Neither mask has a further jump from the crowning row.
+template <Color Us>
+void man_jumps(MoveList& list, detail::Jumps jumps, int from, int cur, Bitboard captured) {
+    constexpr int left = Us == WHITE ? 0 : 2;
+    constexpr int step = Us == WHITE ? 7 : -9;
+    if (!(jumps.starts() & bit(cur))) {
+        list.push({std::uint8_t(from), std::uint8_t(cur), captured});
+        return;
+    }
+    if (jumps.left & bit(cur))
+        man_jumps<Us>(list, jumps, from, cur + step, captured | bit(NEIGHBOR[cur][left]));
+    if (jumps.right & bit(cur))
+        man_jumps<Us>(list, jumps, from, cur + step + 2, captured | bit(NEIGHBOR[cur][left + 1]));
+}
+
 struct JumpCtx {
     MoveList& list;
     Bitboard opp;
     Bitboard empty;  // includes the moving piece's origin square
-    Bitboard promo;
     int from;
-    int dbegin, dend;
-    bool king;
 };
 
 // Captured pieces stay on the board (they block and can't be jumped twice) until the move is complete.
 void extend_jumps(JumpCtx& c, int cur, Bitboard captured) {
     bool extended = false;
-    for (int d = c.dbegin; d < c.dend; ++d) {
+    for (int d = 0; d < 4; ++d) {
         const int over = NEIGHBOR[cur][d];
         if (over < 0 || !(c.opp & ~captured & bit(over))) continue;
         const int land = NEIGHBOR[over][d];
         if (land < 0 || !(c.empty & bit(land))) continue;
 
         extended = true;
-        const Bitboard caps = captured | bit(over);
-        // A man that reaches the king row is crowned and its move ends there.
-        if (!c.king && (bit(land) & c.promo))
-            c.list.push({std::uint8_t(c.from), std::uint8_t(land), caps});
-        else
-            extend_jumps(c, land, caps);
+        extend_jumps(c, land, captured | bit(over));
     }
     if (!extended && captured) {
         const Move m{std::uint8_t(c.from), std::uint8_t(cur), captured};
         // Only kings can reach the same (to, captures) along different paths.
-        if (!c.king || std::find(c.list.begin(), c.list.end(), m) == c.list.end()) c.list.push(m);
+        if (std::find(c.list.begin(), c.list.end(), m) == c.list.end()) c.list.push(m);
     }
 }
 
@@ -47,11 +56,17 @@ void extend_jumps(JumpCtx& c, int cur, Bitboard captured) {
 void generate_captures(const Position& pos, MoveList& list) {
     const Color us = pos.side_to_move();
     const Bitboard opp = pos.pieces(~us), empty = pos.empty();
-    for (Bitboard b = capturers(pos, us); b;) {
+    const auto forward = detail::jumps(opp, empty, us);
+    for (Bitboard b = detail::capturers(pos, us, forward); b;) {
         const int sq = pop_lsb(b);
-        const bool king = pos.kings() & bit(sq);
-        JumpCtx c{list, opp, empty | bit(sq), promo_row(us), sq, dir_begin(us, king), dir_end(us, king), king};
-        extend_jumps(c, sq, 0);
+        if (pos.kings() & bit(sq)) {
+            JumpCtx c{list, opp, empty | bit(sq), sq};
+            extend_jumps(c, sq, 0);
+        } else if (us == WHITE) {
+            man_jumps<WHITE>(list, forward, sq, sq, 0);
+        } else {
+            man_jumps<BLACK>(list, forward, sq, sq, 0);
+        }
     }
 }
 
