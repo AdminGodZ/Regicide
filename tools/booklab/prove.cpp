@@ -43,7 +43,8 @@ struct Limit {};
 
 class Prover {
 public:
-    Prover(Color goal, std::uint64_t budget) : goal_(goal), budget_(budget), table_(1 << 21) {}
+    Prover(Color goal, std::uint64_t budget, unsigned cache_bits)
+        : goal_(goal), budget_(budget), table_(std::size_t{1} << cache_bits) {}
 
     // Only non-captures use depth. Every edge decreases either the material or the depth, including
     // captures at the horizon. A win needs one successful move and a defence needs all of them.
@@ -51,7 +52,7 @@ public:
         if (visits >= budget_) throw Limit{};
         ++visits;
         if (p.piece_count() <= pieces_) return won(p);
-        auto& slot = table_[p.key() % table_.size()];
+        auto& slot = table_[p.key() & (table_.size() - 1)];
         Entry e{p.pieces(BLACK), p.pieces(WHITE), p.kings(), p.side_to_move()};
         if (slot.matches(p)) {
             if (depth >= slot.win) return true;
@@ -156,13 +157,15 @@ std::uint64_t number(std::string_view s) {
 }  // namespace
 
 int main(int argc, char** argv) try {
-    if (argc != 6 || (std::string_view(argv[2]) != "B" && std::string_view(argv[2]) != "W"))
-        throw std::runtime_error("usage: booklab_prove DB_DIR B|W FEN MAX_QUIET MAX_VISITS > proof.tsv");
+    if ((argc != 6 && argc != 7) || (std::string_view(argv[2]) != "B" && std::string_view(argv[2]) != "W"))
+        throw std::runtime_error("usage: booklab_prove DB_DIR B|W FEN MAX_QUIET MAX_VISITS [CACHE_BITS] > proof.tsv");
     Position p;
     const auto depth = number(argv[4]), budget = number(argv[5]);
+    const auto bits = argc == 7 ? number(argv[6]) : 21;
+    if (bits > 26) throw std::runtime_error("cache bits must be in 0..26");
     if (!p.set_fen(argv[3]) || depth > 78 || !budget) throw std::runtime_error("bad position or limit");
     if (!egdb::init(argv[1], 0) || egdb::max_pieces() < 2) throw std::runtime_error("cannot load WLD tables");
-    Prover proof(argv[2][0] == 'B' ? BLACK : WHITE, budget);
+    Prover proof(argv[2][0] == 'B' ? BLACK : WHITE, budget, unsigned(bits));
     try {
         for (int d = 0; d <= int(depth); ++d) {
             if (!proof.solve(p, d)) continue;

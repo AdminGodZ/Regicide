@@ -68,7 +68,9 @@ build/booklab_verify "$DB" B B:WK12:BK3,K10 win.tsv played.txt
 
 For an ordinary game supply `startpos` instead of the initial FEN and include every move, including
 the ballot, in the text file. Use space-separated PDN moves without tags or annotations. The prover
-arguments after the final FEN limit non-capturing plies and total visits, respectively. Exit 1 means
+arguments after the final FEN limit non-capturing plies and total visits, respectively. An optional
+final argument sets the cache to 2^N entries (0 through 26, default 21). Difficult positions can
+benefit from `24` (256 MiB for the table, plus memory for the proof). Exit 1 means
 unresolved. Exit 2 means an input or execution error. Only a successful verification confirms the route.
 
 Each certificate row gives a canonical FEN, a move and the successor FEN, separated by tabs. The
