@@ -7,6 +7,7 @@
 //
 // By default play every distinct position after 3 plies, twice with colours reversed.
 // --positions FILE uses a fixed panel of FENs or opening lines. --log-pairs prints one line per completed pair.
+// --adjudicate-egdb DIR uses match table adjudication, without a score cutoff or a fixed game-length cap.
 #include <algorithm>
 #include <atomic>
 #include <cmath>
@@ -22,6 +23,7 @@
 #include <thread>
 #include <vector>
 
+#include "common/adjudication.hpp"
 #include "egdb/egdb.hpp"
 #include "movegen.hpp"
 #include "position.hpp"
@@ -48,6 +50,7 @@ struct Config {
     std::string positions;
     bool log_pairs = false;
     int egdb_pieces = 0;  // engines probe the database and games end on a database result
+    cbt::GameTables referee;
     int threads_a = 1, threads_b = 1;  // search threads per engine (Lazy SMP)
 };
 
@@ -134,21 +137,23 @@ double play_game(const Position& start, Engine& black, Engine& white, const Conf
     white.new_game();
     int decisive_run = 0, last_sign = 0;
 
-    for (int ply = 0; ply < cfg.max_plies; ++ply) {
+    for (int ply = 0; cfg.referee.wld || ply < cfg.max_plies; ++ply) {
         MoveList list;
         generate_moves(pos, list);
         if (list.empty()) return pos.side_to_move() == BLACK ? 0.0 : 1.0;
         if (pos.reversible_plies() >= cfg.draw_reversible) return 0.5;
-        if (pos.piece_count() <= cfg.egdb_pieces) {
-            const auto lookup = cfg.draw_reversible == egdb::MATCH_DRAW_PLIES ? egdb::probe_for_play : egdb::probe;
-            const egdb::Wld r = lookup(pos.pieces(BLACK), pos.pieces(WHITE), pos.kings(), pos.side_to_move());
-            if (r == egdb::Wld::Draw) return 0.5;
-            if (r != egdb::Wld::Unknown) return (r == egdb::Wld::Win) == (pos.side_to_move() == BLACK) ? 1.0 : 0.0;
-        }
         int reps = 0;
         for (const Position& h : history) reps += h == pos;
         if (reps >= 2) return 0.5;
-
+        if (pos.piece_count() <= cfg.egdb_pieces) {
+            const auto lookup = cfg.draw_reversible == egdb::MATCH_DRAW_PLIES ? egdb::probe_for_play : egdb::probe;
+            const egdb::Wld r = cfg.referee.wld
+                ? cfg.referee.probe(pos.pieces(BLACK), pos.pieces(WHITE), pos.kings(), pos.side_to_move(),
+                                    pos.reversible_plies())
+                : lookup(pos.pieces(BLACK), pos.pieces(WHITE), pos.kings(), pos.side_to_move());
+            if (r == egdb::Wld::Draw) return 0.5;
+            if (r != egdb::Wld::Unknown) return (r == egdb::Wld::Win) == (pos.side_to_move() == BLACK) ? 1.0 : 0.0;
+        }
         Engine& e = pos.side_to_move() == BLACK ? black : white;
         e.set_position(pos, history);
         SearchResult r = e.go(cfg.limits);
@@ -202,6 +207,7 @@ int main(int argc, char** argv) {
     cfg.limits.nodes = 20000;
     cfg.limits.use_book = false;
     bool have_plies = false;
+    bool have_draw = false, have_score = false;
     for (int i = 1; i < argc; ++i) {
         std::string k = argv[i];
         auto next = [&]() -> std::string { return i + 1 < argc ? argv[++i] : ""; };
@@ -226,26 +232,39 @@ int main(int argc, char** argv) {
             if (cfg.positions.empty()) return std::cerr << "--positions requires a file\n", 2;
         } else if (k == "--log-pairs") cfg.log_pairs = true;
         else if (k == "--draw-plies") {
+            have_draw = true;
             std::istringstream value(next());
             std::string extra;
             if (!(value >> cfg.draw_reversible) || (value >> extra))
                 return std::cerr << "--draw-plies requires a positive integer\n", 2;
         } else if (k == "--tha") cfg.threads_a = std::stoi(next());
         else if (k == "--thb") cfg.threads_b = std::stoi(next());
-        else if (k == "--egdb") {
-            if (!egdb::init(next(), 4096)) {
+        else if (k == "--egdb" || k == "--adjudicate-egdb") {
+            if (cfg.egdb_pieces) return std::cerr << "choose one table policy\n", 2;
+            if (!(k == "--egdb" ? egdb::init(next(), 4096) : cfg.referee.load(next()))) {
                 std::cerr << "cannot load egdb\n";
                 return 1;
             }
             cfg.egdb_pieces = egdb::max_pieces();
         }
-        else if (k == "--adjudicate") cfg.adjudicate_score = std::stoi(next());
+        else if (k == "--adjudicate") {
+            have_score = true;
+            cfg.adjudicate_score = std::stoi(next());
+        }
         else {
             std::cerr << "unknown option " << k << '\n';
             return 2;
         }
     }
 
+    if (cfg.referee.wld) {
+        if ((have_draw && cfg.draw_reversible != egdb::MATCH_DRAW_PLIES) || (have_score && cfg.adjudicate_score))
+            return std::cerr << "--adjudicate-egdb requires 79 reversible plies and no score cutoff\n", 2;
+        cfg.draw_reversible = egdb::MATCH_DRAW_PLIES;
+        cfg.adjudicate_score = 0;
+        std::printf("referee: WLD%d draws, fresh MTC%d wins, %d reversible plies\n",
+                    cfg.referee.wld, cfg.referee.mtc, cfg.draw_reversible);
+    }
     if (have_plies && !cfg.positions.empty()) return std::cerr << "choose either --positions or --plies\n", 2;
     if (cfg.draw_reversible < 1 || cfg.opening_plies < 0 || cfg.pairs < 0 || cfg.threads < 1)
         return std::cerr << "invalid draw limit, plies, pairs or threads\n", 2;
