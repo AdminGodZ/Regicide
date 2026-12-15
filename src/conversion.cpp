@@ -25,6 +25,7 @@ struct Choice {
     Move move;
     Position child;
     int mtc;
+    int rank = NO_PROGRESS_PLIES;
 };
 
 // Lower bound for a reversible path: each misplaced king must move at least
@@ -61,6 +62,10 @@ bool drawing_defence(const Position& p, const std::vector<Position>& twice, bool
         if (!budget) return false;
     }
     return attack && !moves.empty();
+}
+
+bool small_graph(const Position& root) {
+    return popcount(root.kings()) <= 3 && (popcount(root.men(BLACK)) > 1 || popcount(root.men(WHITE)) > 1);
 }
 
 // Force a win-preserving capture, man move or terminal move before the clock expires. A board seen
@@ -127,7 +132,7 @@ public:
     // without advancing the leader. At most three kings give at most 29,760
     // boards with these men fixed, both turns included. Solve this graph once
     // instead of searching it again for each possible remaining clock.
-    std::pair<Move, Score> solve_small(const std::vector<Choice>& choices, Color us, int window, Move fallback) {
+    bool solve_small(std::vector<Choice>& choices, Color us, int window) {
         struct Node {
             Position board;
             int incoming = -1, pending = 0, rank = NO_PROGRESS_PLIES;
@@ -147,7 +152,7 @@ public:
         };
         for (const auto& c : choices) roots.push_back(index(c.child));
         for (int i = 0; i < int(nodes.size()); ++i) {
-            if (out_of_work()) return {fallback, SCORE_KNOWN_WIN - 1};
+            if (out_of_work()) return false;
             const Position p = nodes[i].board;
             const bool attack = p.side_to_move() == us;
             MoveList moves;
@@ -179,7 +184,7 @@ public:
         // Breadth first from progress and terminal moves. The attacker needs
         // one child, the defender all of them. Unresolved cycles remain draws.
         for (std::size_t i = 0; i < ready.size(); ++i) {
-            if ((i & 255) == 0 && stop_()) return {fallback, SCORE_KNOWN_WIN - 1};
+            if ((i & 255) == 0 && stop_()) return false;
             const Node& child = nodes[ready[i]];
             if (child.rank + 2 >= window) break;
             for (int j = child.incoming; j >= 0; j = edges[j].next) {
@@ -191,13 +196,9 @@ public:
                 ready.push_back(k);
             }
         }
-        int best = window;
-        for (std::size_t i = 0; i < roots.size(); ++i) {
-            if (roots[i] < 0 || nodes[roots[i]].rank + 1 >= best) continue;
-            best = nodes[roots[i]].rank + 1;
-            fallback = choices[i].move;
-        }
-        return {fallback, best < window ? SCORE_DB_WIN - best : SCORE_DRAW};
+        for (std::size_t i = 0; i < roots.size(); ++i)
+            if (roots[i] >= 0) choices[i].rank = nodes[roots[i]].rank + 1;
+        return true;
     }
 
     // The board has the correct WLD result. 'left' counts quiet, nonterminal king plies still
@@ -316,8 +317,12 @@ std::pair<Move, Score> prove_conversion(const Position& root, const std::vector<
             return {c.move, SCORE_DB_WIN - std::max(0, left + 1)};
         if (proof.incomplete) return {fallback, SCORE_KNOWN_WIN - 1};
     }
-    if (popcount(root.kings()) <= 3 && (popcount(root.men(BLACK)) > 1 || popcount(root.men(WHITE)) > 1))
-        return proof.solve_small(choices, root.side_to_move(), window, fallback);
+    if (small_graph(root)) {
+        if (!proof.solve_small(choices, root.side_to_move(), window)) return {fallback, SCORE_KNOWN_WIN - 1};
+        const auto best = std::ranges::min_element(choices, {}, &Choice::rank);
+        if (best == choices.end() || best->rank >= window) return {fallback, SCORE_DRAW};
+        return {best->move, SCORE_DB_WIN - best->rank};
+    }
     for (int d = 0; d < window; ++d) {
         for (const Choice& c : choices) {
             if (proof.force(c.child, false, c.mtc, d - 1)) return {c.move, SCORE_DB_WIN - d};
@@ -325,6 +330,36 @@ std::pair<Move, Score> prove_conversion(const Position& root, const std::vector<
         }
     }
     return {fallback, SCORE_DRAW};
+}
+
+std::optional<Move> saving_defence(const Position& root, const std::vector<Move>& moves,
+                                   const std::vector<Position>& twice, const std::function<bool()>& stop) {
+    Proof proof(twice, stop);
+    const int window = NO_PROGRESS_PLIES - root.reversible_plies();
+    std::vector<Choice> choices;
+    for (const auto& m : moves) {
+        Position q = root;
+        q.make_move(m);
+        if (!q.reversible_plies()) continue;  // resets into a fresh clock win
+        const int d = distance(q);
+        if (proof.descend(q, true, d, window - 2)) continue;
+        if (proof.incomplete) return std::nullopt;
+        choices.push_back({m, q, d});
+    }
+    // Only a complete refutation of the opponent's winning routes justifies
+    // choosing a defence. A work limit or interrupt is inconclusive.
+    if (!choices.empty() && small_graph(root)) {
+        if (!proof.solve_small(choices, ~root.side_to_move(), window)) return std::nullopt;
+        for (const auto& c : choices)
+            if (c.rank >= window) return c.move;
+    } else {
+        for (const auto& c : choices) {
+            if (proof.force(c.child, true, c.mtc, window - 2)) continue;
+            if (proof.incomplete) return std::nullopt;
+            return c.move;
+        }
+    }
+    return std::nullopt;
 }
 
 }  // namespace regicide

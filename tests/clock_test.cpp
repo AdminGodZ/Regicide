@@ -96,6 +96,15 @@ int main() {
         l.searchmoves = {trap};
         const auto failed = e.go(l);
         check(failed.score == SCORE_DRAW && e.claim(failed) == Engine::Claim::None, "detect four-ply defence");
+        // Make the mistake and give the engine the other side. The draw is
+        // available, but only after the third occurrence two moves later.
+        history.push_back(p);
+        p.make_move(trap);
+        e.set_position(p, history);
+        l.searchmoves.clear();
+        const auto defence = e.go(l);
+        check(move_text(p, defence.best) == "15-11" && defence.score == SCORE_DRAW &&
+                  e.claim(defence) == Engine::Claim::None, "play the saving defence without a premature draw claim");
     } else {
         std::cout << "Checked embedded corrections only. Six-piece files unavailable.\n";
     }

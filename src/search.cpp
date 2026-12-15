@@ -911,10 +911,20 @@ SearchResult Engine::go(const Limits& limits, InfoFn on_info) {
     // Take an immediate draw from a loss. At a table win check the actual game when
     // the clock or a twice-seen board can invalidate an otherwise winning strategy.
     auto db = limits.infinite ? std::nullopt : egdb_root_move(root_, root_moves);
+    const auto stop_proof = [&] {
+        return stop_.load(std::memory_order_relaxed) || (stop_poll_ && stop_poll_()) ||
+               (tc.hard_ms && elapsed_ms(tc.start) >= tc.hard_ms);
+    };
     if (conversion_ < 0 && !limits.infinite) {
         const auto draw =
             std::ranges::find_if(root_moves, [&](const Move& m) { return draw_after(m, false) == Draw::Now; });
-        if (draw != root_moves.end()) db = std::pair{*draw, Score(SCORE_DRAW)};
+        if (draw != root_moves.end()) {
+            db = std::pair{*draw, Score(SCORE_DRAW)};
+        } else if (db && root_moves.size() > 1 &&
+                   (!twice_.empty() || root_.reversible_plies() + SCORE_DB_WIN + db->second >= NO_PROGRESS_PLIES)) {
+            if (auto m = saving_defence(root_, root_moves, twice_, stop_proof))
+                db = std::pair{*m, Score(SCORE_DRAW)};
+        }
     } else if (db && conversion_ > 0 &&
                (!twice_.empty() || root_.reversible_plies() + SCORE_DB_WIN - db->second >= NO_PROGRESS_PLIES)) {
         const Draw draw = draw_after(db->first, true);
@@ -929,13 +939,8 @@ SearchResult Engine::go(const Limits& limits, InfoFn on_info) {
         }
         // Even a move that passes both immediate checks may have to revisit a board from the game
         // several moves later. Check all defences before claiming it, or find another route.
-        if (db->second >= SCORE_KNOWN_WIN) {
-            const auto stop = [&] {
-                return stop_.load(std::memory_order_relaxed) || (stop_poll_ && stop_poll_()) ||
-                       (tc.hard_ms && elapsed_ms(tc.start) >= tc.hard_ms);
-            };
-            db = prove_conversion(root_, root_moves, twice_, db->first, stop);
-        }
+        if (db->second >= SCORE_KNOWN_WIN)
+            db = prove_conversion(root_, root_moves, twice_, db->first, stop_proof);
     }
     if (db.has_value()) {
         result.best = db->first;
