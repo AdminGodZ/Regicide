@@ -272,6 +272,8 @@ if(REGICIDE_TOOLS)
   add_executable(jump_test tests/jump_test.cpp)
   target_link_libraries(jump_test PRIVATE regicide_core cbt_common)
   add_test(NAME jump_paths COMMAND jump_test)
+  add_executable(panelgen tools/paired/panel.cpp)
+  target_link_libraries(panelgen PRIVATE regicide_core)
   find_package(Python3 QUIET COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
     set(panel_dir "${CMAKE_SOURCE_DIR}/experiments/n9a")
@@ -284,6 +286,8 @@ if(REGICIDE_TOOLS)
              $<TARGET_FILE:booklab_replay>)
     add_test(NAME match_egdb COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_SOURCE_DIR}/tests/match_egdb_test.py
              $<TARGET_FILE:egdb_gen> $<TARGET_FILE:match> $<TARGET_FILE:booklab_replay>)
+    add_test(NAME paired_positions COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_SOURCE_DIR}/tests/paired_test.py
+             $<TARGET_FILE:panelgen>)
   endif()
 
   # Generate with the engine's move generator. Independently replay with the tournament referee.
