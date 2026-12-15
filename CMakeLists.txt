@@ -179,6 +179,7 @@ target_link_libraries(lossprobe PRIVATE regicide_core)
 
 # booklab (tools/booklab): theory-table replay and decisions-to-book builder.
 add_executable(booklab_replay tools/booklab/replay.cpp)
+target_include_directories(booklab_replay PRIVATE tools/common)
 target_link_libraries(booklab_replay PRIVATE regicide_core)
 add_executable(booklab_apply tools/booklab/bookapply.cpp)
 target_link_libraries(booklab_apply PRIVATE regicide_core)
@@ -281,6 +282,8 @@ if(REGICIDE_TOOLS)
     add_test(NAME tal_opponent COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_SOURCE_DIR}/tests/tal_test.py)
     add_test(NAME export_match COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_SOURCE_DIR}/tests/export_match_test.py
              $<TARGET_FILE:booklab_replay>)
+    add_test(NAME match_egdb COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_SOURCE_DIR}/tests/match_egdb_test.py
+             $<TARGET_FILE:egdb_gen> $<TARGET_FILE:match> $<TARGET_FILE:booklab_replay>)
   endif()
 
   # Generate with the engine's move generator. Independently replay with the tournament referee.

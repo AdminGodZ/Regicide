@@ -20,6 +20,7 @@
 
 #include <algorithm>
 #include <atomic>
+#include <bit>
 #include <chrono>
 #include <cmath>
 #include <cstdio>
@@ -42,6 +43,9 @@
 #include "engine_process.hpp"
 #include "openings.hpp"
 #include "stats.hpp"
+#if REGICIDE_MATCH_EGDB
+#include "adjudication.hpp"
+#endif
 
 namespace fs = std::filesystem;
 using namespace match;
@@ -83,6 +87,9 @@ struct Config {
     // a game still running after cb_move_limit engine moves (0 = off) has no result.
     bool cb_claims = false;
     int cb_move_limit = 0;
+#if REGICIDE_MATCH_EGDB
+    cbt::GameTables tables;
+#endif
 
     bool sprt = false;
     SprtConfig sprt_cfg;
@@ -106,14 +113,13 @@ std::string tc_description(const Config& c) {
     return buf;
 }
 
-// Endgame-database adjudication hook (not wired to a database yet). Given a position, return the
-// result for the side to move (+1 win, 0 draw, -1 loss) when it is known exactly, e.g. from
-// Regicide's own EGDB once it exists. The referee then ends the game with that result.
-struct Adjudicator {
-    virtual ~Adjudicator() = default;
-    virtual std::optional<int> probe(const Board& b) = 0;
-};
-Adjudicator* g_adjudicator = nullptr;
+#if REGICIDE_MATCH_EGDB
+regicide::Bitboard table_squares(std::uint32_t pdn) {
+    regicide::Bitboard bits = 0;
+    for (; pdn; pdn &= pdn - 1) bits |= regicide::bit(regicide::from_pdn(1 + std::countr_zero(pdn)));
+    return bits;
+}
+#endif
 
 // ---------------------------------------------------------------------------------------------
 // Games
@@ -378,12 +384,16 @@ void play_game(const Config& cfg, Engine* eng[2], GameRecord& g) {
             g.category = "draw claim";
             return;
         }
-        if (g_adjudicator) {
-            if (auto v = g_adjudicator->probe(b)) {
-                if (*v == 0) {
+#if REGICIDE_MATCH_EGDB
+        if (cfg.tables.wld && std::popcount(b.occupied()) <= cfg.tables.wld && !b.legal_moves().empty()) {
+            using regicide::egdb::Wld;
+            const auto v = cfg.tables.probe(table_squares(b.black), table_squares(b.white), table_squares(b.kings),
+                                            b.stm == Color::Black ? regicide::BLACK : regicide::WHITE, nonconv);
+            if (v != Wld::Unknown) {
+                if (v == Wld::Draw) {
                     g.winner = Winner::Draw;
                 } else {
-                    bool stm_wins = *v > 0;
+                    const bool stm_wins = v == Wld::Win;
                     g.winner = (stm_wins == (b.stm == Color::Black)) ? Winner::Black : Winner::White;
                 }
                 g.termination = "endgame database adjudication";
@@ -391,6 +401,7 @@ void play_game(const Config& cfg, Engine* eng[2], GameRecord& g) {
                 return;
             }
         }
+#endif
     }
 }
 
@@ -412,6 +423,10 @@ std::string pdn_text(const Config& cfg, const GameRecord& g) {
     o << "[Opening \"" << op.name << (op.moves.empty() ? "" : ": " + op.moves) << "\"]\n";
     o << "[TimeControl \"" << tc_description(cfg) << "\"]\n";
     o << "[Termination \"" << g.termination << "\"]\n";
+#if REGICIDE_MATCH_EGDB
+    if (cfg.tables.wld)
+        o << "[Adjudication \"WLD" << cfg.tables.wld << " draws, fresh MTC" << cfg.tables.mtc << " wins\"]\n";
+#endif
     // An engine may carry its hash table or other state from one game to the next: which worker played the game
     // and how many games each engine's process had played before.
     o << "[Worker \"" << g.worker << "\"]\n[EngineGamesA \"" << g.engine_games[0] << "\"]\n[EngineGamesB \""
@@ -619,6 +634,10 @@ struct Match {
         if (!stop_reason.empty()) o << " (stopped: " << stop_reason << ")";
         if (g_interrupted) o << " (interrupted)";
         o << "\n\n";
+#if REGICIDE_MATCH_EGDB
+        if (cfg.tables.wld)
+            o << "Table adjudication: WLD" << cfg.tables.wld << " draws, fresh MTC" << cfg.tables.mtc << " wins\n";
+#endif
         std::snprintf(buf, sizeof buf, "A: +%ld =%ld -%ld   score %.1f/%ld = %.2f%%   draw rate %.1f%%\n", stats.wins,
                       stats.draws, stats.losses, stats.wins + 0.5 * stats.draws, stats.games(),
                       100.0 * (stats.wins + 0.5 * stats.draws) / std::max(1L, stats.games()), 100 * stats.draw_rate());
@@ -797,6 +816,8 @@ Adjudication:
   --no-progress N          draw after N moves per side without a capture or man move
                            (default 40, CheckerBoard's rule; 0 = off)
   --max-plies N            adjudicate a draw after N plies (default 1000)
+  --adjudicate-egdb DIR    end on table draws and clock-safe fresh wins through six pieces
+                           (full build only, --no-progress 40, no claim adjudication)
   --accept-draw-claims     end the game when the engine to move claims a draw (CheckerBoard
                            engine-match behaviour; off by default; not with --cb-claims)
   --cb-claims              CheckerBoard's claim handling with its default early adjudication:
@@ -839,6 +860,9 @@ bool parse_args(int argc, char** argv, Config& cfg) {
     cfg.spec[0].label = "A";
     cfg.spec[1].label = "B";
     std::string engine_arg[2];
+#if REGICIDE_MATCH_EGDB
+    std::optional<std::string> adjudication;
+#endif
     for (int i = 1; i < argc; ++i) {
         std::string a = argv[i];
         auto need = [&](const char* what) -> std::string {
@@ -881,6 +905,9 @@ bool parse_args(int argc, char** argv, Config& cfg) {
         else if (a == "--max-plies") cfg.max_plies = std::atoi(need("N").c_str());
         else if (a == "--accept-draw-claims") cfg.accept_draw_claims = true;
         else if (a == "--cb-claims") cfg.cb_claims = true;
+#if REGICIDE_MATCH_EGDB
+        else if (a == "--adjudicate-egdb") adjudication = need("a database directory");
+#endif
         else if (a == "--cb-move-limit") cfg.cb_move_limit = std::max(0, std::atoi(need("N").c_str()));
         else if (a == "-c" || a == "--concurrency") cfg.concurrency = std::max(1, std::atoi(need("N").c_str()));
         else if (a == "--sprt") {
@@ -916,6 +943,18 @@ bool parse_args(int argc, char** argv, Config& cfg) {
                              "on a draw claim (after the board's result)\n");
         return false;
     }
+#if REGICIDE_MATCH_EGDB
+    if (adjudication) {
+        if (cfg.cb_claims || cfg.accept_draw_claims || cfg.no_progress != 40) {
+            std::fprintf(stderr, "--adjudicate-egdb requires --no-progress 40 and no claim adjudication\n");
+            return false;
+        }
+        if (adjudication->empty() || !cfg.tables.load(*adjudication)) {
+            std::fprintf(stderr, "cannot load adjudication tables from '%s'\n", adjudication->c_str());
+            return false;
+        }
+    }
+#endif
     if (cfg.cbhost.empty()) {
         fs::path host = fs::path(self_dir(argv[0])) / "cbhost";
 #ifdef _WIN32

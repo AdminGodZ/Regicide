@@ -151,6 +151,20 @@ at that table result and does not establish how long the rest of the game would 
 
 ## Running a match
 
+The full build offers `--adjudicate-egdb DIR` for paired strength tests. It records all
+engine claims and lets the referee decide when to stop. Use the standard 40-move rule
+and omit `--cb-claims` and `--accept-draw-claims`. After each move, immobility, repetition
+and no progress take precedence. A table draw ends the game. For a decisive table result
+the clock must be fresh and the conversion bound must fit inside 79 plies, with distance
+tables covering the position up to six pieces. Otherwise the engines keep playing. The
+summary and PDN tags report the actual table limits.
+
+To verify these endings pass the same `--adjudicate-egdb DIR` to `booklab_replay --match`.
+Give replay the position where the clocks started, followed by the engine moves. Its
+final column identifies the first applicable ending and includes the PDN result for a
+table decision. Ordinary CheckerBoard validation uses the original claim rules and
+leaves referee tables off.
+
 On Windows the tools build produces `match.exe` and `cbhost.exe`. Keep them together to load DLLs
 directly. The native runner gives each engine a separate Windows job so a timeout or an interrupted
 run also stops that host's child processes. The referee, opening order, claim handling and time bank

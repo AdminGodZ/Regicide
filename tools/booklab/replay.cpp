@@ -8,6 +8,7 @@
 //   A <TAB> GID <TAB> ply <TAB> token                   token matches several capture routes (first one used)
 //   Z <TAB> GID <TAB> plies <TAB> FEN                   the position after the last move (end of each game)
 // --match omits F/P, rejects play past a rule ending and appends the ending (or "live") to Z.
+// With --match --adjudicate-egdb DIR, Z also recognises "egdb <PDN result>".
 // Moves are printed with booklab::move_text (captures with their full jump path).
 #include <algorithm>
 #include <cstdio>
@@ -18,6 +19,7 @@
 #include <unordered_set>
 #include <vector>
 
+#include "adjudication.hpp"
 #include "movegen.hpp"
 #include "position.hpp"
 #include "movetext.hpp"
@@ -25,9 +27,15 @@
 using namespace regicide;
 
 int main(int argc, char** argv) {
-    const bool match = argc == 2 && std::string_view(argv[1]) == "--match";
+    const bool with_tables = argc == 4 && std::string_view(argv[2]) == "--adjudicate-egdb";
+    const bool match = (argc == 2 || with_tables) && std::string_view(argv[1]) == "--match";
     if (argc != 1 && !match) {
-        std::cerr << "usage: booklab_replay [--match]\n";
+        std::cerr << "usage: booklab_replay [--match [--adjudicate-egdb DIR]]\n";
+        return 2;
+    }
+    cbt::GameTables tables;
+    if (with_tables && !tables.load(argv[3])) {
+        std::cerr << "cannot load adjudication tables\n";
         return 2;
     }
     std::ios::sync_with_stdio(false);
@@ -78,6 +86,13 @@ int main(int argc, char** argv) {
                 if (!has_capture(pos, turn) && !quiet_targets(pos, turn)) end = "no legal moves";
                 else if (std::count(window.begin(), window.end(), pos) >= 2) end = "repetition";
                 else if (pos.reversible_plies() >= 79) end = "no progress";
+                else if (tables.wld && pos.piece_count() <= tables.wld) {
+                    const auto v = tables.probe(pos.pieces(BLACK), pos.pieces(WHITE), pos.kings(), turn,
+                                                pos.reversible_plies());
+                    if (v == egdb::Wld::Draw) end = "egdb 1/2-1/2";
+                    else if (v != egdb::Wld::Unknown)
+                        end = (v == egdb::Wld::Win) == (turn == BLACK) ? "egdb 1-0" : "egdb 0-1";
+                }
                 window.push_back(pos);
             }
         }
