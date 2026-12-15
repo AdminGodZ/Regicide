@@ -7,12 +7,16 @@
 //   E <TAB> GID <TAB> ply <TAB> token                   illegal or unparsable move (the rest of that game is skipped)
 //   A <TAB> GID <TAB> ply <TAB> token                   token matches several capture routes (first one used)
 //   Z <TAB> GID <TAB> plies <TAB> FEN                   the position after the last move (end of each game)
+// --match omits F/P, rejects play past a rule ending and appends the ending (or "live") to Z.
 // Moves are printed with booklab::move_text (captures with their full jump path).
+#include <algorithm>
 #include <cstdio>
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <string_view>
 #include <unordered_set>
+#include <vector>
 
 #include "movegen.hpp"
 #include "position.hpp"
@@ -20,7 +24,12 @@
 
 using namespace regicide;
 
-int main() {
+int main(int argc, char** argv) {
+    const bool match = argc == 2 && std::string_view(argv[1]) == "--match";
+    if (argc != 1 && !match) {
+        std::cerr << "usage: booklab_replay [--match]\n";
+        return 2;
+    }
     std::ios::sync_with_stdio(false);
     std::unordered_set<Key> seen;
     std::string line;
@@ -39,7 +48,14 @@ int main() {
         std::istringstream in(line.substr(t2 + 1));
         std::string tok;
         int ply = 0;
+        std::string_view end = "live";
+        std::vector<Position> window;
+        if (match) window.push_back(pos);
         while (in >> tok) {
+            if (end != "live") {
+                std::cout << "E\t" << gid << '\t' << ply << "\tmove after " << end << '\n';
+                break;
+            }
             Move m;
             if (!parse_move(pos, tok, m)) {
                 std::cout << "E\t" << gid << '\t' << ply << '\t' << tok << '\n';
@@ -47,13 +63,27 @@ int main() {
             }
             if (booklab::matching_moves(pos, tok) > 1)  // the game record itself does not say which capture route
                 std::cout << "A\t" << gid << '\t' << ply << '\t' << tok << '\n';
-            std::snprintf(hex, sizeof hex, "%016llx", (unsigned long long)pos.key());
-            if (seen.insert(pos.key()).second) std::cout << "F\t" << hex << '\t' << pos.fen() << '\n';
-            std::cout << "P\t" << gid << '\t' << ply << '\t' << hex << '\t' << booklab::move_text(pos, m) << '\n';
+            if (!match) {
+                std::snprintf(hex, sizeof hex, "%016llx", (unsigned long long)pos.key());
+                if (seen.insert(pos.key()).second) std::cout << "F\t" << hex << '\t' << pos.fen() << '\n';
+                std::cout << "P\t" << gid << '\t' << ply << '\t' << hex << '\t' << booklab::move_text(pos, m) << '\n';
+            }
             pos.make_move(m);
             ++ply;
+            if (match) {
+                // Use the engine board here, independently of the match referee.
+                // An immobilising move wins even at the no-progress boundary.
+                if (!pos.reversible_plies()) window.clear();
+                const auto turn = pos.side_to_move();
+                if (!has_capture(pos, turn) && !quiet_targets(pos, turn)) end = "no legal moves";
+                else if (std::count(window.begin(), window.end(), pos) >= 2) end = "repetition";
+                else if (pos.reversible_plies() >= 79) end = "no progress";
+                window.push_back(pos);
+            }
         }
-        std::cout << "Z\t" << gid << '\t' << ply << '\t' << pos.fen() << '\n';  // the position after the last move
+        std::cout << "Z\t" << gid << '\t' << ply << '\t' << pos.fen();
+        if (match) std::cout << '\t' << end;
+        std::cout << '\n';
     }
     return 0;
 }

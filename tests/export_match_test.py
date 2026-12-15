@@ -1,5 +1,6 @@
 """Synthetic pair for the record format, using the real replay binary."""
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -12,6 +13,29 @@ REPLAY = Path(sys.argv.pop(1))
 
 
 class MatchTests(unittest.TestCase):
+    def test_rule_endings(self):
+        loop = "1-5 32-28 5-1 28-32"
+        # Position after the 75 reversible moves from the DLL boundary test.
+        prefix = ("16-11 2-6 11-8 5-9 8-3 9-5 3-7 5-1 7-2 6-10 2-6 10-7 6-9 1-5 9-6 7-2 6-1 5-9 1-6 9-13 "
+                  "6-1 2-7 1-6 7-11 6-1 11-15 1-6 13-17 6-9 15-18 9-5 18-23 5-9 17-22 9-5 22-26 5-1 26-31 "
+                  "1-6 23-19 6-9 19-15 9-14 31-26 14-17 26-23 17-14 15-11 14-17 11-8 17-21 23-27 21-25 8-11 "
+                  "25-22 27-24 22-18 11-8 18-23 8-12 23-18 24-20 18-15 20-16 15-10 16-19 10-7 19-23 7-11 "
+                  "23-19 11-16 19-23 16-11 23-19 11-16 ")
+        cases = [("B:WK32:BK1", loop, "live"),
+                 ("B:WK32:BK1", f"{loop} {loop}", "repetition"),
+                 ("B:W14:B9", "9x18", "no legal moves"),
+                 ("W:WK16:BK2,K5", prefix + "19-24 16-20 24-19", "live"),
+                 ("W:WK16:BK2,K5", prefix + "19-24 16-20 24-19 20-24", "no progress"),
+                 ("W:WK16:BK2,K5", prefix + "19-24 16-20 24-19 20-16", "repetition")]
+        games = "".join(f"{i}\t{fen}\t{moves}\n" for i, (fen, moves, _) in enumerate(cases))
+        out = subprocess.check_output([REPLAY, "--match"], input=games, text=True)
+        self.assertEqual([row.split("\t")[-1] for row in out.splitlines()], [case[-1] for case in cases])
+        extra = f"1\tB:WK32:BK1\t{loop} {loop} 1-5\n"
+        self.assertIn("move after repetition", subprocess.check_output([REPLAY, "--match"], input=extra, text=True))
+        # Theory analysis must still allow a longer variation and keep its original columns.
+        theory = subprocess.check_output([REPLAY], input=extra, text=True)
+        self.assertIn("Z\t1\t9\tW:WK32:BK5\n", theory)
+
     def test_search_attempt_limit(self):
         def exceeds(n, reason, claim="none"):
             return exporter.beyond_limit(dict(engine_plies=n, termination=reason, first_claim=claim))
@@ -38,7 +62,7 @@ class MatchTests(unittest.TestCase):
                 tags = dict(Event="test match", Round=f"1.{i}", Black=black, White=white, GameType=21, Result="1-0", Worker=0,
                             EngineGamesA=i-1, EngineGamesB=i-1, Opening="ACF #2: 9-13 21-17 6-9",
                             TimeControl="0.5s/move (CheckerBoard match rules)", FirstClaim="ply 4 W loss",
-                            Termination=f"loss conceded by {white}")
+                            ClaimsA=f"w0 l{i-1} d0", ClaimsB=f"w0 l{2-i} d0", Termination=f"loss conceded by {white}")
                 text += "".join(f'[{k} "{v}"]\n' for k, v in tags.items())
                 text += "\n1. 9-13 21-17 2. 6-9 25-21 {0.01s claim=loss} 1-0\n\n"
             csv.write_text(rows)
@@ -50,6 +74,7 @@ class MatchTests(unittest.TestCase):
             self.assertEqual(data["beyond200"], [])
             for old, new, why in [
                 ('[EngineGamesB "1"]', '[EngineGamesB "0"]', "restart"),
+                ("w0 l1 d0", "w0 l2 d0", "inconsistent claim counts"),
                 ("25-21", "26-9", "illegal move"),
                 ("9-13", "10-14", "wrong opening"),
                 ('[Result "1-0"]', '[Result "0-1"]', "unfinished result"),
@@ -62,6 +87,16 @@ class MatchTests(unittest.TestCase):
             csv.write_text(rows.replace("loss claim", "timeout"))
             with self.assertRaisesRegex(ValueError, "non-playing result"):
                 exporter.load(folder, REPLAY)
+            # Legal last moves, matching PDN/CSV and a terminal tag cannot
+            # justify an immobility win while the other side can still play.
+            csv.write_text(rows.replace("loss claim", "no legal moves").replace("ply 4 W loss", "none")
+                            .replace("1-0,1,", "0-1,0,").replace("1-0,0,", "0-1,1,"))
+            pdn.write_text(text.replace("1-0", "0-1").replace("ply 4 W loss", "none").replace("w0 l1 d0", "w0 l0 d0")
+                           .replace(" claim=loss", "").replace(f"loss conceded by {a}", "black has no legal moves")
+                           .replace(f"loss conceded by {b}", "black has no legal moves"))
+            with self.assertRaisesRegex(ValueError, r"no legal moves contradicts replay \(live\)"):
+                exporter.load(folder, REPLAY)
+            pdn.write_text(text)
             csv.write_text(rows.splitlines()[0] + "\n")
             with self.assertRaisesRegex(ValueError, "expected 2 games"):
                 exporter.load(folder, REPLAY)
