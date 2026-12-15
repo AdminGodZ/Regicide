@@ -267,15 +267,14 @@ add_test(NAME limit_singular COMMAND near_limit_pruning_test singular)
 
 option(REGICIDE_TOOLS "Build the match tools (cbhost, match runner)" ON)
 if(REGICIDE_TOOLS)
-  find_package(Python3 QUIET COMPONENTS Interpreter)
-  set(panel_dir "${CMAKE_SOURCE_DIR}/experiments/n9a")
-  if(Python3_Interpreter_FOUND AND EXISTS "${panel_dir}/check.py")
-    add_test(NAME n9a_paired_results COMMAND ${Python3_EXECUTABLE} -B "${panel_dir}/check.py"
-             "${panel_dir}/starts.txt" "${panel_dir}/clean500k.log")
-  endif()
   add_subdirectory(tools)
   find_package(Python3 QUIET COMPONENTS Interpreter)
   if(Python3_Interpreter_FOUND)
+    set(panel_dir "${CMAKE_SOURCE_DIR}/experiments/n9a")
+    if(EXISTS "${panel_dir}/check.py")
+      add_test(NAME n9a_paired_results COMMAND ${Python3_EXECUTABLE} -B "${panel_dir}/check.py"
+               "${panel_dir}/starts.txt" "${panel_dir}/clean500k.log")
+    endif()
     add_test(NAME tal_opponent COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_SOURCE_DIR}/tests/tal_test.py)
     add_test(NAME export_match COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_SOURCE_DIR}/tests/export_match_test.py
              $<TARGET_FILE:booklab_replay>)
