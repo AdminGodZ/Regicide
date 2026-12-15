@@ -67,6 +67,12 @@ class Pairs(unittest.TestCase):
             path = root / "a/primary"
             sha = a["primary"]["positions_sha256"]
             self.assertEqual(len(score.verify_panel(path, sha)[1]), 16)
+            full = path / "all.fen"
+            self.assertEqual(freeze.digest(full.read_bytes()), a["primary"]["fens_sha256"])
+            full.write_text("truncated")
+            with self.assertRaisesRegex(ValueError, "changed combined"):
+                score.verify_panel(path, sha)
+            full.write_bytes((path / "001.txt").read_bytes())
             (path / "001.txt").write_text("truncated")
             with self.assertRaisesRegex(ValueError, "changed match input"):
                 score.verify_panel(path, sha)

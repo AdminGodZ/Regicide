@@ -24,12 +24,12 @@ contact, and only for training files available to us.
    removes contacts and duplicates in both orientations, exchanging colours and turn.
 3. Cross four absolute score bands (25–44, 45–59, 60–79 and 80–99) with side to move and
    favoured colour. In each of the 16 cells, take the first 100 eligible starts by walk index.
-   Reserve the next 25 for new-engine confirmation. Extend the walk range consecutively if
+   Reserve the next 100 for new-engine confirmation. Extend the walk range consecutively if
    any cell is short. Keep all thresholds fixed.
 
 ```sh
 git show fcf6acb:src/weights/net.bin > n6c.nnue
-build/panelgen generate "$DB" n6c.nnue 80000 80000 8 > candidates.tsv
+build/panelgen generate "$DB" n6c.nnue 80000 160000 8 > candidates.tsv
 build/panelgen filter earlier.txt candidates.tsv "${training_files[@]}" > eligible.tsv
 python3 tools/paired/freeze.py eligible.tsv frozen
 ```
@@ -38,6 +38,8 @@ The generator starts the same indexed walk on any worker. When appending more ca
 keep disjoint ranges. The filter sorts by walk index. Record the hashes of all inputs,
 the executable, and `frozen/manifest.json` before play. Retain the move witnesses for replay.
 Do not send the evaluations or the moves leading up to a board to either engine.
+Use `reserve/all.fen` for an independent `selfplay --positions` confirmation after selecting
+the candidate on older boards. Exclude both sets from any new training inputs.
 
 ## Run one block
 

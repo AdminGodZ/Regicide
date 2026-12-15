@@ -23,6 +23,7 @@ def verify_panel(directory, expected):
     starts = parse(raw.decode("ascii"))
     size = len(CELLS)
     require(starts and len(starts) % size == 0, "incomplete panel")
+    require((directory / "all.fen").read_bytes() == lines(s.fen for s in starts), "changed combined FEN list")
     groups = {}
     schedule = ["block\tregicide_first\topponents\tfen_sha256"]
     for i in range(len(starts) // size):

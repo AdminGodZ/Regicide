@@ -119,6 +119,8 @@ def freeze(eligible, out, primary, reserve):
         directory.mkdir()
         manifest = lines(row.line() for block in selected for row in block)
         (directory / "positions.tsv").write_bytes(manifest)
+        fens = lines(row.fen for block in selected for row in block)
+        (directory / "all.fen").write_bytes(fens)
         schedule = ["block\tregicide_first\topponents\tfen_sha256"]
         for i, block in enumerate(selected):
             first, order = plan(i)
@@ -127,7 +129,8 @@ def freeze(eligible, out, primary, reserve):
             schedule.append(f"{i+1:03}\t{first}\t{','.join(order)}\t{digest(data)}")
         jobs = lines(schedule)
         (directory / "schedule.tsv").write_bytes(jobs)
-        meta[name] = dict(blocks=len(selected), positions_sha256=digest(manifest), schedule_sha256=digest(jobs))
+        meta[name] = dict(blocks=len(selected), positions_sha256=digest(manifest), schedule_sha256=digest(jobs),
+                          fens_sha256=digest(fens))
     (out / "manifest.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="ascii")
     return meta
 
@@ -137,7 +140,7 @@ if __name__ == "__main__":
     parser.add_argument("eligible", type=Path)
     parser.add_argument("out", type=Path, help="new directory")
     parser.add_argument("--primary", type=int, default=100, help="blocks of 16 starts")
-    parser.add_argument("--reserve", type=int, default=25)
+    parser.add_argument("--reserve", type=int, default=100)
     args = parser.parse_args()
     try:
         print(json.dumps(freeze(args.eligible, args.out, args.primary, args.reserve), indent=2))
