@@ -120,6 +120,23 @@ at that table result and does not establish how long the rest of the game would 
 
 ## Running a match
 
+On Windows the tools build produces `match.exe` and `cbhost.exe`. Keep them together to load DLLs
+directly. The native runner gives each engine a separate Windows job so a timeout or an interrupted
+run also stops that host's child processes. The referee, opening order, claim handling and time bank
+are shared with the POSIX runner.
+
+```powershell
+.\build\tools\match.exe -a C:\engines\regicide_cb.dll -b C:\engines\cstal64.dll `
+  --option-a "set threads 1" --option-a "set hashsize 128" --option-a "set book 3" `
+  --option-b "set threads 1" --option-b "set hashsize 128" --option-b "set book 1" `
+  --option-b "set enable_wld 1" --openings acf156 --movetime 0.5 -c 1 `
+  --pairs-together --cb-claims --cb-move-limit 200 --pdn-comments -o results\tal
+```
+
+For a pinned single-game worker, use an engine specification such as
+`'exec:"C:\tools\cbhost.exe" --cpu 3 "C:\engines\cstal64.dll"'` on each side with a CPU available
+on that machine. Check the DLLs' database and opening-book settings separately before comparing results.
+
 ```sh
 build/tools/match -a build/opponents/cake/cake.dylib -b build/opponents/guinn/guinn.dylib \
     --movetime 0.2 -c 6 -o build/matches/cake-vs-guinn
