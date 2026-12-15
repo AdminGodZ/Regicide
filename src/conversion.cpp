@@ -336,6 +336,18 @@ std::optional<Move> saving_defence(const Position& root, const std::vector<Move>
                                    const std::vector<Position>& twice, const std::function<bool()>& stop) {
     Proof proof(twice, stop);
     const int window = NO_PROGRESS_PLIES - root.reversible_plies();
+    // If there is no time to finish the graph, still take a short defence
+    // we can verify directly. An inconclusive check leaves the table move.
+    auto emergency = [&]() -> std::optional<Move> {
+        int budget = 256;
+        for (const auto& m : moves) {
+            Position q = root;
+            q.make_move(m);
+            if (drawing_defence(q, twice, true, 5, budget)) return m;
+            if (!budget) break;
+        }
+        return std::nullopt;
+    };
     std::vector<Choice> choices;
     for (const auto& m : moves) {
         Position q = root;
@@ -343,19 +355,19 @@ std::optional<Move> saving_defence(const Position& root, const std::vector<Move>
         if (!q.reversible_plies()) continue;  // resets into a fresh clock win
         const int d = distance(q);
         if (proof.descend(q, true, d, window - 2)) continue;
-        if (proof.incomplete) return std::nullopt;
+        if (proof.incomplete) return emergency();
         choices.push_back({m, q, d});
     }
     // Only a complete refutation of the opponent's winning routes justifies
     // choosing a defence. A work limit or interrupt is inconclusive.
     if (!choices.empty() && small_graph(root)) {
-        if (!proof.solve_small(choices, ~root.side_to_move(), window)) return std::nullopt;
+        if (!proof.solve_small(choices, ~root.side_to_move(), window)) return emergency();
         for (const auto& c : choices)
             if (c.rank >= window) return c.move;
     } else {
         for (const auto& c : choices) {
             if (proof.force(c.child, true, c.mtc, window - 2)) continue;
-            if (proof.incomplete) return std::nullopt;
+            if (proof.incomplete) return emergency();
             return c.move;
         }
     }

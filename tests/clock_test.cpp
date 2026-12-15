@@ -105,6 +105,10 @@ int main() {
         const auto defence = e.go(l);
         check(move_text(p, defence.best) == "15-11" && defence.score == SCORE_DRAW &&
                   e.claim(defence) == Engine::Claim::None, "play the saving defence without a premature draw claim");
+        e.set_stop_poll([] { return true; });
+        const auto quick = e.go(l);
+        check(move_text(p, quick.best) == "15-11" && e.claim(quick) == Engine::Claim::None,
+              "keep the verified short defence on play-now");
     } else {
         std::cout << "Checked embedded corrections only. Six-piece files unavailable.\n";
     }
