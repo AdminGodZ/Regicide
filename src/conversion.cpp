@@ -28,6 +28,42 @@ struct Choice {
     int rank = NO_PROGRESS_PLIES;
 };
 
+// Lower bound for a reversible path: each misplaced king must move at least
+// once. An odd number of plies gives the side to move one extra turn.
+int moves_needed(const Position& p, const Position& q) {
+    const Color us = p.side_to_move();
+    const int odd = us != q.side_to_move();
+    const int a = popcount(p.kings(us) & ~q.kings(us));
+    const int b = popcount(p.kings(~us) & ~q.kings(~us));
+    return std::max(2 * a - odd, 2 * b + odd);
+}
+
+// A small, bounded check for the emergency move. A positive result requires
+// a concrete defence to *every* win-preserving continuation. Missing a more
+// distant threat is possible, so a negative result never justifies a claim.
+bool drawing_defence(const Position& p, const std::vector<Position>& twice, bool attack, int depth, int& budget) {
+    if (!p.reversible_plies() || budget <= 0) return false;
+    --budget;
+    const auto side = p.side_to_move();
+    if (p.reversible_plies() >= NO_PROGRESS_PLIES || std::ranges::find(twice, p) != twice.end())
+        return has_capture(p, side) || quiet_targets(p, side);
+    if (!depth || has_capture(p, side)) return false;
+    if (p.reversible_plies() + depth < NO_PROGRESS_PLIES &&
+        std::ranges::none_of(twice, [&](const Position& q) { return moves_needed(p, q) <= depth; }))
+        return false;
+    MoveList moves;
+    generate_moves(p, moves);
+    for (const auto& m : moves) {
+        if (!attack && !(p.kings() & bit(m.from))) continue;
+        Position q = p;
+        q.make_move(m);
+        if (attack && !lost(q)) continue;
+        if (drawing_defence(q, twice, !attack, depth - 1, budget) != attack) return !attack;
+        if (!budget) return false;
+    }
+    return attack && !moves.empty();
+}
+
 bool small_graph(const Position& root) {
     return popcount(root.kings()) <= 3 && (popcount(root.men(BLACK)) > 1 || popcount(root.men(WHITE)) > 1);
 }
@@ -56,11 +92,7 @@ public:
         if (d <= first_block_) return true;
         for (const auto& [q, blocked] : blocks_) {
             if (blocked >= d) continue;
-            const Color us = p.side_to_move();
-            const int odd = us != q.side_to_move();
-            const int a = popcount(p.kings(us) & ~q.kings(us));
-            const int b = popcount(p.kings(~us) & ~q.kings(~us));
-            if (blocked + std::max(2 * a - odd, 2 * b + odd) <= d) return false;
+            if (blocked + moves_needed(p, q) <= d) return false;
         }
         return true;
     }
@@ -236,6 +268,23 @@ private:
 
 }  // namespace
 
+void avoid_short_draws(const Position& root, const std::vector<Position>& twice, std::vector<Move>& moves) {
+    if (moves.size() < 2 || (twice.empty() && root.reversible_plies() + 6 < NO_PROGRESS_PLIES)) return;
+    int budget = 256;
+    for (const int depth : {3, 5}) {
+        std::vector<Move> keep;
+        for (const Move& m : moves) {
+            Position p = root;
+            p.make_move(m);
+            if (!drawing_defence(p, twice, false, depth, budget)) keep.push_back(m);
+            if (!budget) return;
+        }
+        if (keep.empty()) return;
+        moves = std::move(keep);
+        if (moves.size() < 2) return;
+    }
+}
+
 std::pair<Move, Score> prove_conversion(const Position& root, const std::vector<Move>& moves,
                                        const std::vector<Position>& twice, Move fallback,
                                        const std::function<bool()>& stop) {
@@ -253,6 +302,15 @@ std::pair<Move, Score> prove_conversion(const Position& root, const std::vector<
         choices.push_back({m, c, d});
     }
     std::stable_sort(choices.begin(), choices.end(), [](const auto& a, const auto& b) { return a.mtc < b.mtc; });
+    // Check *all* history-independent routes before entering an interruptible proof.
+    for (const Choice& c : choices)
+        if (c.mtc >= 0 && c.mtc + 1 < window && proof.clear(c.child, c.mtc))
+            return {c.move, SCORE_DB_WIN - c.mtc - 1};
+    std::vector<Move> reserve{fallback};
+    for (const auto& c : choices)
+        if (c.move != fallback) reserve.push_back(c.move);
+    avoid_short_draws(root, twice, reserve);
+    fallback = reserve.front();
     for (const Choice& c : choices) {
         const int left = std::min(window - 2, c.mtc);
         if (proof.descend(c.child, false, c.mtc, left))
@@ -278,6 +336,18 @@ std::optional<Move> saving_defence(const Position& root, const std::vector<Move>
                                    const std::vector<Position>& twice, const std::function<bool()>& stop) {
     Proof proof(twice, stop);
     const int window = NO_PROGRESS_PLIES - root.reversible_plies();
+    // If there is no time to finish the graph, still take a short defence
+    // we can verify directly. An inconclusive check leaves the table move.
+    auto emergency = [&]() -> std::optional<Move> {
+        int budget = 256;
+        for (const auto& m : moves) {
+            Position q = root;
+            q.make_move(m);
+            if (drawing_defence(q, twice, true, 5, budget)) return m;
+            if (!budget) break;
+        }
+        return std::nullopt;
+    };
     std::vector<Choice> choices;
     for (const auto& m : moves) {
         Position q = root;
@@ -285,19 +355,19 @@ std::optional<Move> saving_defence(const Position& root, const std::vector<Move>
         if (!q.reversible_plies()) continue;  // resets into a fresh clock win
         const int d = distance(q);
         if (proof.descend(q, true, d, window - 2)) continue;
-        if (proof.incomplete) return std::nullopt;
+        if (proof.incomplete) return emergency();
         choices.push_back({m, q, d});
     }
     // Only a complete refutation of the opponent's winning routes justifies
     // choosing a defence. A work limit or interrupt is inconclusive.
     if (!choices.empty() && small_graph(root)) {
-        if (!proof.solve_small(choices, ~root.side_to_move(), window)) return std::nullopt;
+        if (!proof.solve_small(choices, ~root.side_to_move(), window)) return emergency();
         for (const auto& c : choices)
             if (c.rank >= window) return c.move;
     } else {
         for (const auto& c : choices) {
             if (proof.force(c.child, true, c.mtc, window - 2)) continue;
-            if (proof.incomplete) return std::nullopt;
+            if (proof.incomplete) return emergency();
             return c.move;
         }
     }
