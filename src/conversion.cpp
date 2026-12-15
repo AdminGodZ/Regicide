@@ -62,7 +62,7 @@ public:
 
     // Check the table's existing descending routes before looking for a detour.
     // A success is a proof at the stated bound. A failure here only rules out
-    // this particular strategy, so it cannot be cached as a general failure.
+    // this strategy for that clock, so store it separately from general failures.
     bool descend(const Position& p, bool attacker, int d, int left) {
         if (d == 0 && !attacker && !has_capture(p, p.side_to_move()) && !quiet_targets(p, p.side_to_move())) return true;
         if (left < 0 || d < 0 || std::ranges::find(twice_, p) != twice_.end()) return false;
@@ -124,7 +124,8 @@ public:
                 Position q = p;
                 q.make_move(m);
                 if (attack && !lost(q)) continue;
-                if (!q.reversible_plies() || (!has_capture(q, q.side_to_move()) && !quiet_targets(q, q.side_to_move()))) {
+                if (!q.reversible_plies() ||
+                    (!has_capture(q, q.side_to_move()) && !quiet_targets(q, q.side_to_move()))) {
                     if (attack) {
                         nodes[i].rank = 0;
                         break;

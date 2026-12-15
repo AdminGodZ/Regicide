@@ -908,8 +908,8 @@ SearchResult Engine::go(const Limits& limits, InfoFn on_info) {
         db_root = r != egdb::Wld::Unknown;
     }
 
-    // A lost root takes a draw at once. In a won ending the best table move may draw or give the opponent a
-    // drawing reply in this particular game. Only then look up an alternative, still requiring a table win.
+    // Take an immediate draw from a loss. At a table win check the actual game when
+    // the clock or a twice-seen board can invalidate an otherwise winning strategy.
     auto db = limits.infinite ? std::nullopt : egdb_root_move(root_, root_moves);
     if (conversion_ < 0 && !limits.infinite) {
         const auto draw =

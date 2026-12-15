@@ -34,6 +34,7 @@ int main() {
              Case{"B:WK3,6,29:BK7,K22,K28", 2, 79, ""},
              Case{"W:WK3,6,29:BK2,K22,K28", 1, 79, "6-1"},
              Case{"B:WK1,K3,29:BK2,K22,K28", 81, 79, ""},
+             Case{"B:WK11,K13,K17:B4,21,23", 1, 79, "21-25"},
              Case{"B:W5,K7,29:BK6,K17,K20", -1, -1, ""},
              Case{"B:W5,15,29:BK2,K24,27", 0, 1, "2-7"},
              Case{"B:WK3,10,29:BK2,K22,K28", 2, 4, ""},
@@ -78,7 +79,8 @@ int main() {
         Limits l;
         l.depth = 3;
         const auto r = e.go(l);
-        check(move_text(p, r.best) != "6-2" && e.claim(r) == Engine::Claim::Win, "force progress at " + p.fen());
+        check(move_text(p, r.best) == "6-9" && r.score == SCORE_DB_WIN - 48 && e.claim(r) == Engine::Claim::Win,
+              "force progress at " + p.fen());
         Move trap;
         if (!parse_move(p, "6-2", trap)) return 1;
         l.searchmoves = {trap};
