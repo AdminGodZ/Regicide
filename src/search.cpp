@@ -891,9 +891,6 @@ Engine::Claim Engine::claim(const SearchResult& r) const {
 }
 
 SearchResult Engine::go(const Limits& limits, InfoFn on_info) {
-    for (int d = 1; d < 64; ++d)
-        for (int i = 1; i < 64; ++i)
-            lmr_[d][i] = int((params.lmr_base + std::log(double(d)) * std::log(double(i)) * params.lmr_mult) / 100.0);
     stop_ = false;
     tt_.new_search();
 
@@ -1058,6 +1055,17 @@ SearchResult Engine::go(const Limits& limits, InfoFn on_info) {
             }
             return result;
         }
+    }
+    // Book and direct table moves never use reductions. Build the table
+    // before starting workers and reuse it across searches and games.
+    const std::pair coefficients{params.lmr_base, params.lmr_mult};
+    if (lmr_coefficients_ != coefficients) {
+        double logs[64];
+        for (int d = 1; d < 64; ++d) logs[d] = std::log(double(d));
+        for (int d = 1; d < 64; ++d)
+            for (int i = 1; i < 64; ++i)
+                lmr_[d][i] = int((params.lmr_base + logs[d] * logs[i] * params.lmr_mult) / 100.0);
+        lmr_coefficients_ = coefficients;
     }
     for (auto& w : workers_) w->setup(root_, history_, root_moves);
 
