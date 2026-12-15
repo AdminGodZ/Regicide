@@ -34,6 +34,23 @@ static void jumps(const Position& pos, MoveList& moves, int from, int sq, Bitboa
 }
 
 static bool compare(const Position& pos) {
+    const Color us = pos.side_to_move();
+    const auto targets = quiet_moves(pos, us);
+    MoveList steps;
+    targets.append(steps);
+    std::size_t index = 0;
+    Bitboard all = 0;
+    for (int d = 0; d < 4; ++d)
+        for (int to = 0; to < 32; ++to) {
+            const int from = NEIGHBOR[to][opposite(d)];
+            if (from < 0 || !(pos.pieces(us) & bit(from)) || pos.occupied() & bit(to)) continue;
+            const bool king = pos.kings() & bit(from);
+            if (d < dir_begin(us, king) || d >= dir_end(us, king)) continue;
+            if (index >= steps.size() || steps[index] != Move{std::uint8_t(from), std::uint8_t(to), 0}) return false;
+            all |= bit(to);
+            ++index;
+        }
+    if (index != steps.size() || targets.squares() != all || quiet_move_count(pos, us) != int(index)) return false;
     MoveList actual, expected;
     generate_captures(pos, actual);
     Bitboard starts = 0;

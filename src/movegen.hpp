@@ -70,19 +70,29 @@ inline Bitboard capturers(const Position& pos, Color c) {
 
 inline bool has_capture(const Position& pos, Color c) { return capturers(pos, c) != 0; }
 
-// Destination squares of non-capturing moves for colour c (ignores compulsory capture).
-inline Bitboard quiet_targets(const Position& pos, Color c) {
-    const Bitboard empty = pos.empty();
-    Bitboard r = 0;
-    for (int d = 0; d < 4; ++d) r |= shift(movers(pos, c, d), d) & empty;
+// Test mobility before shallow pruning, then enumerate the same destinations
+// only for surviving nodes. A target can be reached from multiple directions.
+struct QuietTargets {
+    Bitboard by_dir[4];
+
+    Bitboard squares() const { return by_dir[0] | by_dir[1] | by_dir[2] | by_dir[3]; }
+    void append(MoveList& list) const;
+};
+
+inline QuietTargets quiet_moves(const Position& pos, Color c) {
+    QuietTargets r;
+    for (int d = 0; d < 4; ++d) r.by_dir[d] = shift(movers(pos, c, d), d) & pos.empty();
     return r;
 }
 
+// Destination squares of non-capturing moves for colour c (ignores compulsory capture).
+inline Bitboard quiet_targets(const Position& pos, Color c) { return quiet_moves(pos, c).squares(); }
+
 // Number of non-capturing moves for colour c.
 inline int quiet_move_count(const Position& pos, Color c) {
-    const Bitboard empty = pos.empty();
     int n = 0;
-    for (int d = 0; d < 4; ++d) n += popcount(shift(movers(pos, c, d), d) & empty);
+    const auto moves = quiet_moves(pos, c);
+    for (Bitboard targets : moves.by_dir) n += popcount(targets);
     return n;
 }
 

@@ -333,15 +333,18 @@ Score Worker::search(Position& pos, Score alpha, Score beta, int depth, int ply,
         (tte.bound & (tt_score >= beta ? BOUND_LOWER : BOUND_UPPER)))
         return tt_score;
 
-    // At the horizon only captures are searched, so quiet moves are generated only if the search goes on.
+    // A non-root quiet position only needs its move list if it survives the
+    // horizon and pruning checks. Preserve the caller's root order and restrictions.
     MoveList moves;
+    QuietTargets targets{};
     if (is_root)
         for (const RootMove& rm : roots) moves.push(rm.move);
-    else if (depth > 0)
-        generate_moves(pos, moves);
     else
         generate_captures(pos, moves);
-    if (moves.empty() && (depth > 0 || !quiet_targets(pos, us))) return -SCORE_WIN + ply;
+    if (moves.empty()) {
+        targets = quiet_moves(pos, us);
+        if (!targets.squares()) return -SCORE_WIN + ply;
+    }
 
     // Nodes above the pruning depths and many early cutoffs need no static
     // evaluation. The table can carry a valid bound but no evaluation yet.
@@ -360,7 +363,6 @@ Score Worker::search(Position& pos, Score alpha, Score beta, int depth, int ply,
         if (qext > 0 && has_capture(pos, ~us)) {
             --qext;
             depth = 1;
-            generate_moves(pos, moves);
         } else {
             return static_eval();
         }
@@ -386,6 +388,8 @@ Score Worker::search(Position& pos, Score alpha, Score beta, int depth, int ply,
         depth <= P.rfp_max_depth && !is_decisive(beta) &&
         !has_capture(pos, ~us) && static_eval() - P.rfp_margin * depth >= beta)
         return eval;
+
+    if (moves.empty()) targets.append(moves);
 
     // Internal iterative reduction: no hash move at high depth means this node is probably unimportant.
     if (depth >= 6 && !(tt_hit && tte.move.valid())) --depth;

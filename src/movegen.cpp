@@ -70,19 +70,19 @@ void generate_captures(const Position& pos, MoveList& list) {
     }
 }
 
-void generate_moves(const Position& pos, MoveList& list) {
-    generate_captures(pos, list);
-    if (!list.empty()) return;
-
-    const Color us = pos.side_to_move();
-    const Bitboard empty = pos.empty();
+void QuietTargets::append(MoveList& list) const {
     for (int d = 0; d < 4; ++d) {
         const int o = opposite(d);
-        for (Bitboard to = shift(movers(pos, us, d), d) & empty; to;) {
+        for (Bitboard to = by_dir[d]; to;) {
             const int t = pop_lsb(to);
             list.push({std::uint8_t(NEIGHBOR[t][o]), std::uint8_t(t), 0});
         }
     }
+}
+
+void generate_moves(const Position& pos, MoveList& list) {
+    generate_captures(pos, list);
+    if (list.empty()) quiet_moves(pos, pos.side_to_move()).append(list);
 }
 
 bool parse_move(const Position& pos, const std::string& text, Move& out) {
