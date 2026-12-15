@@ -51,6 +51,34 @@ The shuffle is deterministic. Each `PAIR index FEN black white` line records the
 and A's two scores (1, 0.5 or 0). Complete pairs are flushed as they finish, so parallel workers can emit rows
 out of order. `--draw-plies 79` matches the search's no-progress limit. Omitting it keeps the historical 80.
 
+## Checking a win above the database limit
+
+The match runner can end a game on an engine claim. To check the claim, `booklab_prove` looks for a
+forced route from the final FEN to a terminal win or a winning WLD position. It uses neither the playing
+search nor an evaluator. `booklab_verify` replays the strategy with the independent match referee and
+checks the database at each leaf. Both programs use the same WLD tables.
+
+For example, put `10-15` into `played.txt` and use the three-king position before that move as the
+initial board. With two-piece tables, the verifier checks both White replies to 10-15.
+
+```sh
+build/booklab_prove "$DB" B W:WK12:BK3,K15 4 100000 > win.tsv
+build/booklab_verify "$DB" B B:WK12:BK3,K10 win.tsv played.txt
+```
+
+For an ordinary game supply `startpos` instead of the initial FEN and include every move, including
+the ballot, in the text file. Use space-separated PDN moves without tags or annotations. The prover
+arguments after the final FEN limit non-capturing plies and total visits, respectively. An optional
+final argument sets the cache to 2^N entries (0 through 26, default 21). Difficult positions can
+benefit from `24` (256 MiB for the table, plus memory for the proof). Exit 1 means
+unresolved. Exit 2 means an input or execution error. Only a successful verification confirms the route.
+
+Each certificate row gives a canonical FEN, a move and the successor FEN, separated by tabs. The
+winner needs one move at each turn and the opponent needs every legal reply. A leaf names `WLD`
+or `immobile` and the winning colour. The verifier rejects cycles, third occurrences and the 79-ply
+draw before reaching a leaf. A WLD leaf with legal moves requires a fresh clock. The certificate ends
+at that table result and does not establish how long the rest of the game would take.
+
 ## Running a match
 
 On Windows the tools build produces `match.exe` and `cbhost.exe`. Keep them together to load DLLs
