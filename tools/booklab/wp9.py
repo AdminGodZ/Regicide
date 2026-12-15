@@ -19,9 +19,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from theory import parse_pdn, family  # noqa: E402
-
-NAMES = {"cake": "Cake", "kingsrow": "KingsRow", "guinn": "GuiNN"}
+from theory import NAMES, parse_pdn, family  # noqa: E402
 
 
 def decks(a):

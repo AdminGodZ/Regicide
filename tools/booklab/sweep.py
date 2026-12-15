@@ -2,7 +2,7 @@
 """Preventive sweep (WP5 extension): positions the CURRENT Regicide reaches (its moves in the given result dirs) where
   - Regicide's move has a losing record in the theory table (all Regicide versions; >= --min-losses losses and a
     loss rate >= --min-rate), and
-  - the top engines (Cake, KingsRow, GuiNN) played another move there at least --min-top times in total and never
+  - the benchmark opponents played another move there at least --min-top times in total and never
     lost with it, and never played Regicide's move without losing.
 Prints force decisions (the top engines' most played non-losing move) with the evidence.
 
@@ -15,7 +15,7 @@ import sqlite3
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from theory import side_at  # noqa: E402
+from theory import TOP, side_at  # noqa: E402
 
 
 def main():
@@ -48,7 +48,7 @@ def main():
             continue
         top = collections.defaultdict(lambda: [0, 0])
         for fam, m, n, w, d, l in rows:
-            if fam in ("cake", "kingsrow", "guinn"):
+            if fam in TOP:
                 top[m][0] += n
                 top[m][1] += l
         if mv in top and top[mv][1] == 0:
@@ -61,7 +61,7 @@ def main():
             continue
         fen = db.execute("SELECT fen FROM positions WHERE key=?", (key,)).fetchone()[0]
         detail = "; ".join(f"{fam} {m} {n}x w/d/l {w}/{d}/{l}" for fam, m, n, w, d, l in rows
-                           if fam in ("cake", "kingsrow", "guinn"))
+                           if fam in TOP)
         out.append((ballot, ply, f"{fen} | {best[0]} | force | sweep {ballot} regicide {col} ply {ply}: regicide "
                     f"played {mv} {reg[0][2]}x w/d/l {reg[0][3]}/{reg[0][4]}/{reg[0][5]} (all versions; current "
                     f"version in gid {gid}); top engines: {detail}"))
