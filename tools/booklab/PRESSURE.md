@@ -1,5 +1,43 @@
 # Opening discovery with a real clock
 
+## Build prospective lines from recorded games
+
+Run separately for `cake` and `kingsrow`. Supply the archived original ACF tournaments
+in date order, including both colours. Only lines starting with the original ballot and
+played through existing book entries or compulsory Regicide moves are eligible. The
+listed alternatives change one position. Continue through compulsory captures and
+our own book entries until the other side has an actual choice. A different early
+move by the opponent will count as a missed exposure.
+
+```sh
+P=build/booklab_pressure
+F=tools/booklab/frontier.py
+S=tools/booklab/reply_screen.py
+python3 "$F" anchors roots kingsrow "$KR_PDN"
+"$P" "$DB" builtin "$J" 16 < roots/list.in > legal.tsv
+python3 "$F" expand roots legal.tsv branch
+"$P" "$DB" builtin "$J" 16 < branch/short.in > short.tsv
+python3 "$S" deepen branch/choices.txt short.tsv deep.in
+"$P" "$DB" builtin "$J" 16 < deep.in > deep.tsv
+python3 "$S" shortlist branch/choices.txt short.tsv deep.tsv recheck.in
+"$P" "$DB" builtin "$J" 16 < recheck.in > recheck.tsv
+python3 "$S" rank branch/choices.txt deep.tsv recheck.tsv ranked
+python3 "$F" select branch deep.tsv ranked/ranked.tsv targets.txt --limit 1200
+```
+
+Keep all unselected routes and independent settings. The ranking cycles through
+opening-colour combinations to avoid concentrating on a single family. Within
+each, an apparently winning position comes first, then positions with a large
+cost for an earlier best response. Compare the scores after the actual clocked
+replies as described below. Use this command in place of `checks` for the
+one-edit analysis, including the previous book move where available.
+
+```sh
+python3 "$F" confirm branch/routes.tsv live/reached.txt post.tsv checks.in
+```
+
+## Measure clocked decisions
+
 Keep the input (`targets.txt`) and the output of `booklab_reply` (`replies.tsv`).
 Each input starts with a unique id followed by exact PDN moves beginning with a three-move
 ballot. The next player must have played all their turns from ply four or five under the

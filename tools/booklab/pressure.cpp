@@ -128,6 +128,33 @@ std::string run(Engine& engine, const Book& book, const Job& job) {
             out << (j ? " " : "") << text;
             current.make_move(m);
         }
+        // If the opponent must jump, passing it an immediate reply test
+        // measures no choice. Follow compulsory moves and Regicide's actual
+        // book until the opponent has a genuine choice. Never use the book
+        // to predict that opponent's reply.
+        out << '\t' << p.reversible_plies() << '\t';
+        if (list) {
+            Position target = after;
+            for (int steps = 0; steps < 8 && !replies.empty() && target.piece_count() > 8; ++steps) {
+                Move next;
+                if (replies.size() == 1)
+                    next = replies[0];
+                else if (target.side_to_move() == p.side_to_move() && !target.reversible_plies()) {
+                    auto forced = book.probe(target);
+                    if (!forced) break;
+                    next = *forced;
+                } else {
+                    break;
+                }
+                out << (steps ? " " : "") << move_text(target, next);
+                target.make_move(next);
+                replies.clear();
+                generate_moves(target, replies);
+            }
+            out << '\t' << target.fen() << '\t' << replies.size();
+        } else {
+            out << "\t\t";
+        }
         out << '\n';
     }
     return out.str();
@@ -146,7 +173,8 @@ int main(int argc, char** argv) try {
         egdb::max_pieces() != 8 || egdb::max_mtc_pieces() < 6)
         throw std::runtime_error("need a real network, embedded book and WLD8/MTC6");
     std::cout << "id\tchoice\tfen\tlegal\tbook\tmove\tavoided\tafter\treplies\tscore\tdepth\tseldepth"
-                 "\tcompleted_nodes\ttbhits\tnodes\tpartial\traw_move\traw_score\ttrace\tpv\n";
+                 "\tcompleted_nodes\ttbhits\tnodes\tpartial\traw_move\traw_score\ttrace\tpv"
+                 "\treversible\textra\ttarget\ttarget_legal\n";
     std::mutex output;
     std::atomic<std::size_t> next{0};
     std::atomic<bool> failed{false};
