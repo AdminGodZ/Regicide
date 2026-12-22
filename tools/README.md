@@ -229,10 +229,16 @@ The unit is the game pair (same opening, colours reversed), whose score for A is
 checkers, where many ballots are lopsided and most games between strong engines are draws.
 
 - Score, W/D/L, draw rate, results by colour.
+- A breakdown of complete pairs. Two draws and one win each give the same points.
+  The summary distinguishes them so a forced win for each colour does not look like
+  two games in which the weaker side held. An unfinished leg leaves the pair out.
 - Elo = -400 log10(1/s - 1) of the mean score s; the 95% interval maps s +- 1.96 SE through
   the same formula, with SE from the variance of the pair scores. The trinomial (per-game)
   estimate is printed for comparison; it overstates confidence when pairs are correlated.
 - LOS = Phi((s - 0.5) / SE).
+- When every observation has the same score, the sample has no variation from which
+  to estimate uncertainty. The runner omits that Elo interval and LOS. The game
+  and pair summaries apply this check separately.
 - GSPRT: LLR = N (s1 - s0)(2s - s0 - s1) / (2 var), with N pairs, s the mean pair score, and
   s0, s1 the scores of elo0, elo1 (normal approximation). var is the per-pair variance with two
   pseudo-pairs added, a quarter point above and below the mean: var = (N v + 2 * 0.25^2) / (N + 2),

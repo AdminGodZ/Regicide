@@ -390,7 +390,13 @@ int cbclaims(const char* self, const char* match_exe) {
         const std::string want[2] = {as_black + " | " + ends + " | ply 3 B " + claim + " | " + counts + " | w0 l0 d0",
                                      as_white + " | " + ends + " | ply 4 W " + claim + " | " + counts + " | w0 l0 d0"};
         const std::string score = claim == "draw" ? "A: +0 =2 -0" : claim == "win" ? "A: +2 =0 -0" : "A: +0 =0 -2";
+        const std::string pairs = claim == "draw" ? "A ahead 0 | Two draws 1 | One win each 0 | B ahead 0"
+                                  : claim == "win" ? "A ahead 1 | Two draws 0 | One win each 0 | B ahead 0"
+                                                   : "A ahead 0 | Two draws 0 | One win each 0 | B ahead 1";
         bool good = run.status == 0 && run.games.size() == 2 && run.summary.find(score) != std::string::npos &&
+                    run.summary.find(pairs) != std::string::npos &&
+                    run.summary.find("n/a (no score variation)") != std::string::npos &&
+                    run.summary.find("95% CI") == std::string::npos && run.summary.find("LOS ") == std::string::npos &&
                     run.csv.find(",3,\"ply 3 B") != std::string::npos && run.csv.find(",4,\"ply 4 W") != std::string::npos;
         for (std::size_t i = 0; i < run.games.size() && i < 2; ++i) {
             if (outcome(run.games[i]) != want[i]) {
@@ -442,6 +448,7 @@ int movelimit(const char* self, const char* match_exe) {
                      outcome(mixed.games[0]) == "1/2-1/2 | draw claimed by A | ply 3 B draw | w0 l0 d1 | w0 l0 d0" &&
                      outcome(mixed.games[1]) == "* | move limit, no result | ply 4 W draw | w0 l0 d1 | w0 l0 d0" &&
                      mixed.summary.find("Games: 1 of 2") != std::string::npos &&
+                     mixed.summary.find("A ahead 0 | Two draws 0 | One win each 0 | B ahead 0") != std::string::npos &&
                      mixed.summary.find("A: +0 =1 -0") != std::string::npos &&
                      mixed.summary.find("Unfinished (move limit): 1") != std::string::npos &&
                      mixed.summary.find("Pairs: 0   pentanomial [LL LD DD/WL WD WW] = [0 0 0 0 0]") != std::string::npos;
@@ -458,6 +465,10 @@ int movelimit(const char* self, const char* match_exe) {
         const std::string want = limit == std::string("1") ? "*" : "1-0";
         bool good = run.status == 0 && run.games.size() == 2;
         for (auto& g : run.games) good = good && g["Result"] == want;
+        if (want == "1-0")
+            good = good && run.summary.find("A ahead 0 | Two draws 0 | One win each 1 | B ahead 0") != std::string::npos &&
+                   run.summary.find("Elo (pentanomial, pairs): n/a") != std::string::npos &&
+                   run.summary.find("95% CI") != std::string::npos;
         if (!good) {
             std::cerr << "FAIL: White without a move after 1-5, --cb-move-limit " << limit << ": expected " << want
                       << ", status " << run.status << '\n' << run.csv;
