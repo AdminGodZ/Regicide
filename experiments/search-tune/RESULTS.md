@@ -70,3 +70,20 @@ boards, both panels, the leftovers and training contacts, in both orientations, 
 
 No board is shared between the two, with either panel or with `experiments/n9a/starts.txt`, also after exchanging
 the colours.
+
+## 4. Tuning, paused at 14,500 of 60,000 pairs
+
+Shared setting `lmr_fine=1`, 100,000 nodes per move, seed 1, binary dd0e104 (`selfplay.exe` SHA-256 14eb5e6c...).
+Started 23 December 14:13:30 UTC and paused on request at 15:57:35 UTC, by ending the process. The last saved state is
+from 15:55:17 after pair 14,500; the roughly 330 pairs played after it are discarded and will be played again. That is
+8,500 pairs an hour, so the whole run takes about 7 hours and the rest about 5.4. The values are not a result yet.
+
+- State: `runs\tune\state.txt` in the Windows job folder, SHA-256 bf14395f..., copied here as `state-14500.txt`.
+- Curve so far: `runs\tune\log-0.txt`.
+- Boards, SHA-256: `tune.fen` 7aca4d888b21a1541b9eaac18fb0fcf5303e2f011de700838466a9d805d62764, `test.fen`
+  bff9eab28d6d542b30391854b218972e8a129f699c0037bf679bb4950298a516.
+
+To continue, run this command until it exits with 0. Each call reads the state file and its pair count, runs for up to
+112 minutes and stops at a saved state (exit code 75). A file `STOP` in the job folder stops it earlier.
+
+    powershell -NoProfile -ExecutionPolicy Bypass -File C:\regicide-match\jobs\search-tune-20261223\scripts\spsa.ps1
