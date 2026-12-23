@@ -51,5 +51,27 @@ int main() {
     check(called, "the other engine searched during this search");
     check(got.score == expected.score && got.best == expected.best && got.nodes == expected.nodes,
           "another engine's LMR parameters do not alter this search");
+
+    // Change one coefficient at a time, then restore the defaults. A new
+    // game clears learned ordering and hash state without changing parameters.
+    for (const auto [base, mult] : {std::pair{4000, 45}, {4000, 0}, {0, 0}, {0, 180}, {60, 180}, {60, 45}}) {
+        Engine fresh;
+        fresh.set_hash_mb(1);
+        for (Engine* e : {&fresh, &a}) {
+            e->params.lmr_base = base;
+            e->params.lmr_mult = mult;
+        }
+        const auto run = [](Engine& e) {
+            e.new_game();
+            e.set_position(Position());
+            return e.go(to_depth(7));
+        };
+        const auto control = run(fresh);
+        for (int repeat = 0; repeat < 2; ++repeat) {
+            const auto current = run(a);
+            check(current.nodes == control.nodes && current.score == control.score && current.pv == control.pv,
+                  "reused reductions match a fresh engine at " + std::to_string(base) + "/" + std::to_string(mult));
+        }
+    }
     return failures == 0 ? 0 : 1;
 }

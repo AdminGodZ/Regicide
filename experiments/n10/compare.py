@@ -17,7 +17,7 @@ from freeze import board_class, require  # noqa: E402
 
 SCREEN = ROOT / "experiments/n9a/starts.txt"
 SCREEN_SHA = "68a7ec388af7ddfbab4057996231c22a0a9eaba76249547d8bb3af42f9d7f007"
-SEARCH = ["lmr_base=120", "lmr_base=80", "follow_hist=1", "capture_hist=1", "tt_hist=1",
+SEARCH = ["lmr_base=120", "lmr_base=80", "follow_hist=50", "capture_hist=1", "tt_hist=1",
           "lmr_fine=1", "alternate_cut=1"]
 
 

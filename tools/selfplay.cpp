@@ -7,6 +7,7 @@
 //
 // By default play every distinct position after 3 plies, twice with colours reversed.
 // --positions FILE uses a fixed panel of FENs or opening lines. --log-pairs prints one line per completed pair.
+// --spsa FILE --spsa-out STATE tunes search parameters instead of comparing two settings; see spsa() below.
 // --adjudicate-egdb DIR uses match table adjudication, without a score cutoff or a fixed game-length cap.
 #include <algorithm>
 #include <atomic>
@@ -14,8 +15,10 @@
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <memory>
 #include <mutex>
 #include <set>
 #include <sstream>
@@ -52,6 +55,9 @@ struct Config {
     int egdb_pieces = 0;  // engines probe the database and games end on a database result
     cbt::GameTables referee;
     int threads_a = 1, threads_b = 1;  // search threads per engine (Lazy SMP)
+    std::string spsa, spsa_out;
+    int spsa_first = 0;  // pairs already played by an earlier run of the same schedule
+    std::uint64_t spsa_seed = 1;
 };
 
 std::vector<Position> openings_at(int plies) {
@@ -200,6 +206,139 @@ void report(const char* tag, const std::vector<int>& penta, int w, int d, int l)
     std::fflush(stdout);
 }
 
+// Tunes several search parameters at once by simultaneous perturbation (SPSA). Every line of the file is
+//
+//   name start min max c r
+//
+// For pair k (from 1) each parameter moves by a random +-c_k around its current value. A plays a pair with one sign
+// against B with the other, and the values step towards the winner by r_k * c_k * (A's wins - A's losses). Steps
+// follow the usual schedule c_k = c * (N/k)^0.101 and a_k ~ 1 / (k + N/10)^0.602, scaled so that the last pair N
+// uses c and r. Integer values come from rounding with one shared random fraction for both sides, so a c below 1
+// still has an effect. --a gives settings that both sides share. The state file has the same format as the input:
+// use it as the next --spsa with --spsa-first set to the number of pairs already played to continue a schedule.
+struct Tunable {
+    std::string name;
+    double value;
+    int lo, hi;
+    double c, r;
+};
+
+std::uint64_t mix(std::uint64_t z) {
+    z += 0x9E3779B97F4A7C15ull;
+    z = (z ^ (z >> 30)) * 0xBF58476D1CE4E5B9ull;
+    z = (z ^ (z >> 27)) * 0x94D049BB133111EBull;
+    return z ^ (z >> 31);
+}
+
+bool read_tunables(const std::string& path, std::vector<Tunable>& out) {
+    std::ifstream input(path);
+    std::string line;
+    std::set<std::string> names;
+    for (int number = 1; std::getline(input, line); ++number) {
+        std::istringstream row(line.substr(0, line.find('#')));
+        Tunable t;
+        if (!(row >> t.name)) continue;
+        std::string extra;
+        if (!(row >> t.value >> t.lo >> t.hi >> t.c >> t.r) || (row >> extra) || !SearchParams().get(t.name) ||
+            t.lo >= t.hi || t.value < t.lo || t.value > t.hi || t.c <= 0 || t.r <= 0 || !names.insert(t.name).second) {
+            std::cerr << path << ':' << number << ": expected a new parameter: name start min max c r\n";
+            return false;
+        }
+        out.push_back(t);
+    }
+    if (out.empty()) std::cerr << "no parameters in " << path << '\n';
+    return !out.empty();
+}
+
+bool write_tunables(const std::string& path, const std::vector<Tunable>& tunables, int pairs) {
+    {
+        std::ofstream out(path + ".tmp");
+        out << "# after pair " << pairs << '\n';
+        for (const Tunable& t : tunables)
+            out << t.name << ' ' << t.value << ' ' << t.lo << ' ' << t.hi << ' ' << t.c << ' ' << t.r << '\n';
+        if (!out.flush()) return false;
+    }
+    std::error_code error;
+    std::filesystem::rename(path + ".tmp", path, error);
+    return !error;
+}
+
+int spsa(const Config& cfg, const std::vector<Position>& openings, const std::shared_ptr<const Evaluator>& eval) {
+    std::vector<Tunable> theta;
+    if (!read_tunables(cfg.spsa, theta)) return 2;
+    const int last = cfg.pairs;
+    const double shift = 0.1 * last;
+    std::mutex mu;
+    int next = cfg.spsa_first, done = cfg.spsa_first;
+    bool failed = false;
+
+    auto worker = [&] {
+        Engine ea, eb;
+        for (Engine* e : {&ea, &eb}) {
+            e->set_hash_mb(cfg.hash_mb);
+            e->set_evaluator(eval);
+            e->set_egdb_pieces(cfg.egdb_pieces);
+            e->params.set_all(cfg.a);
+        }
+        std::vector<int> sign(theta.size());
+        std::vector<double> width(theta.size()), rate(theta.size());
+        while (true) {
+            int k;
+            {
+                std::lock_guard lock(mu);
+                if (failed || next >= last) return;
+                k = ++next;
+                std::uint64_t random = mix(cfg.spsa_seed * 0x1000003 + std::uint64_t(k));
+                for (std::size_t i = 0; i < theta.size(); ++i) {
+                    const Tunable& t = theta[i];
+                    random = mix(random);
+                    sign[i] = random & 1 ? 1 : -1;
+                    width[i] = t.c * std::pow(double(last) / k, 0.101);
+                    // r_k = a_k / c_k^2 with a_k = r c^2 ((N + shift) / (k + shift))^0.602.
+                    rate[i] = t.r * std::pow((last + shift) / (k + shift), 0.602) * std::pow(double(k) / last, 0.202);
+                    const double fraction = double(random >> 11) / double(1ull << 53);
+                    auto value = [&](int side) {
+                        const double v = std::clamp(t.value + side * sign[i] * width[i], double(t.lo), double(t.hi));
+                        return std::clamp(int(std::floor(v + fraction)), t.lo, t.hi);
+                    };
+                    ea.params.set(t.name, value(1));
+                    eb.params.set(t.name, value(-1));
+                }
+            }
+            const Position& open = openings[std::size_t(k - 1) % openings.size()];
+            const double score = play_game(open, ea, eb, cfg) + 1.0 - play_game(open, eb, ea, cfg);
+            std::lock_guard lock(mu);
+            for (std::size_t i = 0; i < theta.size(); ++i) {
+                Tunable& t = theta[i];
+                const double step = rate[i] * width[i] * sign[i] * 2 * (score - 1);
+                t.value = std::clamp(t.value + step, double(t.lo), double(t.hi));
+            }
+            if (++done % 500 == 0 || done == last) {
+                std::printf("SPSA %d", done);
+                for (const Tunable& t : theta) std::printf(" %s=%.2f", t.name.c_str(), t.value);
+                std::printf("\n");
+                std::fflush(stdout);
+                if (!write_tunables(cfg.spsa_out, theta, done)) {
+                    std::cerr << "cannot write " << cfg.spsa_out << '\n';
+                    failed = true;
+                }
+            }
+        }
+    };
+    std::vector<std::thread> pool;
+    for (int t = 0; t < cfg.threads; ++t) pool.emplace_back(worker);
+    for (auto& t : pool) t.join();
+    if (failed) return 1;
+    std::printf("final");
+    const char* separator = " ";
+    for (const Tunable& t : theta) {
+        std::printf("%s%s=%d", separator, t.name.c_str(), int(std::lround(t.value)));
+        separator = ",";
+    }
+    std::printf("\n");
+    return 0;
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -237,7 +376,11 @@ int main(int argc, char** argv) {
             std::string extra;
             if (!(value >> cfg.draw_reversible) || (value >> extra))
                 return std::cerr << "--draw-plies requires a positive integer\n", 2;
-        } else if (k == "--tha") cfg.threads_a = std::stoi(next());
+        } else if (k == "--spsa") cfg.spsa = next();
+        else if (k == "--spsa-out") cfg.spsa_out = next();
+        else if (k == "--spsa-first") cfg.spsa_first = std::stoi(next());
+        else if (k == "--spsa-seed") cfg.spsa_seed = std::stoull(next());
+        else if (k == "--tha") cfg.threads_a = std::stoi(next());
         else if (k == "--thb") cfg.threads_b = std::stoi(next());
         else if (k == "--egdb" || k == "--adjudicate-egdb") {
             if (cfg.egdb_pieces) return std::cerr << "choose one table policy\n", 2;
@@ -291,6 +434,15 @@ int main(int argc, char** argv) {
         return e;
     };
     const auto eval_a = load_eval(cfg.eval_a), eval_b = load_eval(cfg.eval_b);
+    if (!cfg.spsa.empty()) {
+        if (cfg.spsa_out.empty() || !cfg.pairs || cfg.spsa_first < 0 || cfg.spsa_first >= cfg.pairs || !cfg.b.empty() ||
+            !cfg.eval_b.empty() || !cfg.avoid_a.empty() || !cfg.avoid_b.empty() || cfg.log_pairs ||
+            cfg.threads_a != 1 || cfg.threads_b != 1 || !SearchParams().set_all(cfg.a)) {
+            std::cerr << "--spsa needs --spsa-out and --pairs, and takes shared settings from --a and --evala only\n";
+            return 2;
+        }
+        return spsa(cfg, openings, eval_a);
+    }
     auto load_avoid = [](const std::string& spec) -> std::shared_ptr<const Book> {
         if (spec.empty()) return nullptr;
         if (spec == "builtin") return Book::builtin();

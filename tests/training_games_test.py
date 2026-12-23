@@ -80,6 +80,16 @@ class Games(unittest.TestCase):
             self.assertIn("B:W10,K12:BK3,K6 1.0 0.0", report)
             self.assertIn("W:WK27,K30:BK21,23 0.0 1.0", report)
             self.assertIn("B:W14,K32:BK9 0.5 0.5", report)
+            tune, state = root / "tune", root / "state"
+            tune.write_text("lmr_base 60 0 200 20 0.05\ncorr_hist 0 0 200 25 0.05\n")
+            spsa = play[:-1] + ["--spsa", tune, "--spsa-out", state, "--pairs", "6"]
+            report = subprocess.check_output(spsa, text=True)
+            self.assertRegex(report, r"SPSA 6 lmr_base=[\d.]+ corr_hist=[\d.]+\nfinal lmr_base=\d+,corr_hist=\d+\n$")
+            self.assertRegex(state.read_text(), r"^# after pair 6\nlmr_base [\d.e+-]+ 0 200 20 0.05\ncorr_hist ")
+            spsa[spsa.index(tune)] = state
+            self.assertIn("SPSA 8 ", subprocess.check_output(spsa[:-1] + ["8", "--spsa-first", "6"], text=True))
+            for extra in (["--b", "lmr_base=80"], ["--spsa-first", "6"], ["--spsa", opening], ["--log-pairs"]):
+                self.assertEqual(subprocess.run(spsa + extra, capture_output=True).returncode, 2)
             for invalid in (["--adjudicate", "600"], ["--egdb", db], ["--draw-plies", "78"]):
                 self.assertEqual(subprocess.run(play + invalid, capture_output=True).returncode, 2)
 

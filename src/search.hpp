@@ -1,5 +1,6 @@
 #pragma once
 
+#include <array>
 #include <atomic>
 #include <cstdint>
 #include <functional>
@@ -90,14 +91,49 @@ struct SearchParams {
     int fut_depth = 3;          // per-move futility pruning up to this depth (0 = off)
     int fut_margin = 60;
     int cont_hist = 1;          // use counter-move continuation history in ordering
-    // Experimental, isolated switches for paired tests. All disabled in the control.
-    int follow_hist = 0;        // destination of our own last move
+    int cont_weight = 100;      // continuation history in the ordering, % of its full weight
+    int hist_bonus = 8;         // history step for a cutoff at depth d: min(hist_bonus * d * d, hist_max)
+    int hist_max = 4000;
+    int hist_malus = 100;       // step for the quiet moves tried before the cutoff move, % of the bonus
+    int iir_depth = 6;          // without a hash move, search one ply less from this depth
+    // Under test. With these values every one of them leaves the search as it was.
+    int follow_hist = 0;        // history by the destination of our own last move, % weight
     int capture_hist = 0;       // learn which mandatory capture to search first
     int tt_hist = 0;            // reward a quiet move on a lower-bound TT cutoff
-    int lmr_fine = 0;           // delay rounding until after the history adjustment
     int alternate_cut = 0;      // alternate cut and all predictions down a scout line
+    int corr_hist = 0;          // shift the static eval by what searches of like positions returned, % weight
+    int rev_scale = 0;          // fade the static eval towards 0 as the no-progress count rises, % at the limit
+    int tt_eval = 0;            // prune on the hash score where its bound improves on the static eval
+    int rfp_better = 0;         // reverse futility: margin taken off when the eval rose since our last turn
+    int fut_base = 0;           // futility margin at depth 0
+    int lmp_slope = 100;        // late move count: lmp_base + depth^2 * lmp_slope / 100 ...
+    int lmp_worse = 100;        // ... times this % when the eval did not rise since our last turn
+    int hist_prune = 0;         // skip a quiet move whose history is below -hist_prune * depth (0 = off) ...
+    int hist_prune_depth = 3;   // ... up to this depth
+    // A quiet move can offer the opponent a capture. Its balance is what we take back at once minus what the
+    // opponent takes, for the opponent's best choice (see exchange_balance).
+    int exch_order = 0;         // ordering: moves that win material first, else this much history per piece lost
+    int exch_depth = 0;         // skip a losing offer up to this depth (0 = off) if the eval cannot pay for it ...
+    int exch_margin = 60;       // ... : eval + exch_margin * depth - 100 per piece <= alpha
+    // Late move reductions in hundredths of a ply, rounded once after all terms. The terms below need lmr_fine.
+    int lmr_fine = 0;
+    int lmr_round = 0;          // constant term
+    int lmr_hist = 100;         // 100 = one ply per 6000 of history
+    int lmr_cut = 100;          // more at an expected cut node
+    int lmr_pv = 100;           // less at a PV node
+    int lmr_worse = 0;          // more when the eval did not rise since our last turn
+    int lmr_threat = 0;         // less while the opponent threatens a capture
+    int lmr_offer = 0;          // more for a move that offers a capture ...
+    int lmr_loss = 0;           // ... and more again if it loses material
+    int lmr_deeper = 0;         // re-search one ply deeper if the reduced score beats the best by this (0 = off)
+    int lmr_shallower = 0;      // ... or one ply less if by less than this (0 = off)
+    int contempt = 0;           // a draw is worth this much less to the side to move at the root
     int se_depth = 4;           // singular extensions from this depth (99 = off); tune1: se4 vs se8 +13.5 at 300 ms
     int se_margin = 20;         // singular beta = tt score - se_margin * depth / 8 (tune1: 20 vs 40 +10.9 at 300 ms)
+    int se_tt_depth = 3;        // the hash entry may be this much shallower than the node
+    int se_reduction = 50;      // depth of the verification search, % of depth - 1
+    int se_double = 0;          // two plies if the alternatives fail by this much more (0 = off), 3 times per line
+    int se_neg = 0;             // one ply less when an alternative holds and the hash score beats beta
     int razor_depth = 0;        // razoring up to this depth (0 = off)
     int razor_margin = 150;
     int tm_soft = 60;           // CheckerBoard time: soft limit (no new iteration) in % of maxtime
@@ -109,6 +145,7 @@ struct SearchParams {
 
     // Sets a parameter by name; returns false for an unknown name.
     bool set(const std::string& name, int value);
+    std::optional<int> get(const std::string& name) const;
     // Applies "name=value,name=value" pairs; returns false if any name is unknown.
     bool set_all(const std::string& spec);
 };
@@ -172,9 +209,10 @@ private:
     Draw draw_after(const Move& m, bool check_replies) const;
 
     TranspositionTable tt_;
-    // Late-move reductions by depth and move number, filled from `params` by go(). Per engine: engines with
-    // different parameters search at the same time in one process (selfplay).
+    // Late-move reductions by depth and move number. Each engine in selfplay
+    // can use different coefficients. The zero table represents (0, 0, 0).
     int lmr_[64][64] = {};
+    std::array<int, 3> lmr_coefficients_{};  // base, multiplier, in hundredths of a ply
     std::vector<std::unique_ptr<struct Worker>> workers_;
     Position root_;
     std::vector<Key> history_;

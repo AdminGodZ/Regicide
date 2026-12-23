@@ -1,5 +1,7 @@
 # Next network and search trials
 
+The single search screens below were not run. `experiments/search-tune/PLAN.md` replaces them.
+
 This is a working branch for the Windows experiments. None of the search switches are
 on by default. It starts with the same playing weights and book as e8084b4.
 
@@ -62,7 +64,7 @@ Record split wins as tied pairs. Repeated screens on the old starts are explorat
 python3 experiments/n10/compare.py --selfplay build/selfplay --db "$DB" --threads 12 \
   --net n10a/net_e008.nnue --out screen/n10a
 python3 experiments/n10/compare.py --selfplay build/selfplay --db "$DB" --threads 12 \
-  --param follow_hist=1 --out screen/follow
+  --param follow_hist=50 --out screen/follow
 # Add --confirm frozen/reserve/all.fen --sha256 "$RESERVE_FEN_SHA" for the single confirmation.
 ```
 
