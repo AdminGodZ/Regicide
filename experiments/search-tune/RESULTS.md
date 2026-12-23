@@ -57,3 +57,16 @@ The first two rows are short checks of the runner at 5,000 nodes: a setting at i
 their lower limits against their upper limits.
 
 A switch needed +2 Elo to join the shared settings. None reached it, so tuning uses `lmr_fine=1` alone.
+
+## 3. Boards
+
+The panel job froze its primary and reserve panels from walks 80,000 to 239,999. 5,702 boards were eligible, and 2,502
+of them are in neither panel. New walks 1,000,000 to 1,299,999 came from the same generator and judge, built
+natively. It gives the same output as the panel job for walks 239,000 to 239,999. The same filter removed earlier
+boards, both panels, the leftovers and training contacts, in both orientations, and left 10,415.
+
+- `test.fen`: 6,400 boards drawn at random from the new walks, never used in tuning (SHA-256 bff9eab2...).
+- `tune.fen`: the other 4,015 new boards and the 2,502 leftovers, 6,517 in all (SHA-256 7aca4d88...).
+
+No board is shared between the two, with either panel or with `experiments/n9a/starts.txt`, also after exchanging
+the colours.
