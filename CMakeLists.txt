@@ -242,11 +242,13 @@ add_test(NAME conversion COMMAND conversion_test)
 # Regressions for review fixes: one executable each, two of them with one ctest entry per protected behaviour.
 # The ones that need an endgame database build a small one in a temporary directory (tests/test_egdb.hpp).
 foreach(name lmr_isolation hash_clear book_king_run egdb_root nnue_bounds sound_score fixed_movetime
-             illegal_book_entry count_key_boundaries etc_repetition conversion_lmp_disabled near_limit_pruning)
+             illegal_book_entry count_key_boundaries etc_repetition conversion_lmp_disabled near_limit_pruning
+             search_terms)
   add_executable(${name}_test tests/${name}_test.cpp)
   target_link_libraries(${name}_test PRIVATE regicide_core)
 endforeach()
 add_test(NAME lmr_isolation COMMAND lmr_isolation_test)
+add_test(NAME search_terms COMMAND search_terms_test ${CMAKE_SOURCE_DIR}/experiments/search-tune/all.txt)
 add_test(NAME hash_clear_evaluator COMMAND hash_clear_test evaluator)
 add_test(NAME hash_clear_egdb COMMAND hash_clear_test egdb)
 add_test(NAME hash_resize_refused COMMAND hash_clear_test resize)

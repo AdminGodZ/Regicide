@@ -336,7 +336,9 @@ void Worker::check_limits() {
     if (tc->node_limit && nodes.load(std::memory_order_relaxed) * eng.threads_ >= tc->node_limit) eng.stop();
 }
 
+// Moves a history value towards +-16384. A larger step would overshoot that bound.
 static void adjust_history(std::int16_t& value, int bonus) {
+    bonus = std::clamp(bonus, -16384, 16384);
     value = std::int16_t(value + bonus - value * std::abs(bonus) / 16384);
 }
 
@@ -458,12 +460,14 @@ Score Worker::search(Position& pos, Score alpha, Score beta, int depth, int ply,
         }
     }
 
-    // The eval did not rise since our last turn (or the one before, if a capture was forced on us there).
-    bool worse = false;
+    // Whether the eval rose since our last turn (or the one before, if a capture was forced on us there). Neither
+    // flag is set without an earlier eval to compare with.
+    bool better = false, worse = false;
     if (has_eval)
         for (int p = ply - 2; p >= 0 && p >= ply - 4; p -= 2)
             if (evals[p] != SCORE_INF) {
-                worse = eval <= evals[p];
+                better = eval > evals[p];
+                worse = !better;
                 break;
             }
     // The estimate the pruning rules use.
@@ -490,7 +494,7 @@ Score Worker::search(Position& pos, Score alpha, Score beta, int depth, int ply,
     // Reverse futility pruning: far above beta at low depth, assume a quiet move holds it.
     if (!pv_node && !excluding && !forced_capture && !conversion && !limit_near && depth > 0 &&
         depth <= P.rfp_max_depth && !is_decisive(beta) &&
-        estimate - P.rfp_margin * depth + (worse ? 0 : P.rfp_better) >= beta && !has_capture(pos, ~us))
+        estimate - std::max(0, P.rfp_margin * depth - (better ? P.rfp_better : 0)) >= beta && !has_capture(pos, ~us))
         return estimate;
 
     // Internal iterative reduction: no hash move at high depth means this node is probably unimportant.
@@ -559,7 +563,9 @@ Score Worker::search(Position& pos, Score alpha, Score beta, int depth, int ply,
             const Score sb = tt_score - P.se_margin * depth / 8;
             excluded[ply] = moves[tt_i];
             has_excluded[ply] = true;
-            const Score s = search(pos, sb - 1, sb, (depth - 1) * P.se_reduction / 100, ply, cut_node, qext);
+            // At depth 0 the static eval would stand in for the alternatives.
+            const int reduced = std::max(1, (depth - 1) * P.se_reduction / 100);
+            const Score s = search(pos, sb - 1, sb, reduced, ply, cut_node, qext);
             has_excluded[ply] = false;
             if (stopped()) return 0;
             pv_len[ply] = ply;
@@ -644,7 +650,7 @@ Score Worker::search(Position& pos, Score alpha, Score beta, int depth, int ply,
             if (P.hist_prune && depth <= P.hist_prune_depth && !conversion &&
                 quiet_score(us, m, ply) < -P.hist_prune * depth)
                 continue;
-            if (depth <= P.exch_depth && has_eval && !limit_near && estimate + P.exch_margin * depth - 100 <= alpha) {
+            if (P.exch_depth && depth <= P.exch_depth && has_eval && !limit_near) {
                 const int b = balance_of(n);
                 if (b < 0 && estimate + P.exch_margin * depth + 100 * b <= alpha) continue;
             }
