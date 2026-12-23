@@ -71,6 +71,8 @@ double Stats::llr(const SprtConfig& c) const {
 }
 
 std::string format_elo(const Estimate& e) {
+    if (!e.n) return "n/a";
+    if (!e.se) return "n/a (no score variation)";
     char buf[128];
     std::snprintf(buf, sizeof buf, "%+.1f [%+.1f, %+.1f]", e.elo, e.elo_lo, e.elo_hi);
     return buf;
