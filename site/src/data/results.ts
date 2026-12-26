@@ -2,9 +2,9 @@
 // Each opponent played the 156 three-move ACF ballots with both colours: 312 games, 0.5 s per move with
 // CheckerBoard's time and claim rules, one thread and hash 128 for Regicide, books on, 2-8 piece databases.
 // Source: experiments/booklab/tests/mo3-{cake,kingsrow,guinn}/ and experiments/booklab/mo3/decisive.txt on the
-// booklab branch at the commit below. Update this file (and the page's wording) when the release's own run is in.
+// evidence branch at the commit below. Update this file (and the page's wording) when the release's own run is in.
 
-export const VALIDATION_COMMIT = "e0de4a47dec68e41c8fd6142472038c60c4737b9";
+export const VALIDATION_COMMIT = "9c8225f2ee9e7316a4a32a232f9e25b916ccd068";
 export const GAMES_PER_OPPONENT = 312;
 export const OPENINGS = 156;
 
