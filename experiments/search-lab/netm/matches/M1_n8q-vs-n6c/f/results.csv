@@ -1,0 +1,261 @@
+game,pair,opening,black,white,result,score_a,termination,engine_plies
+1,1,"~/regicide-jobs/netm/chunks/op4_f:1","n8q","builtin",1/2-1/2,0.5,"repetition",90
+2,1,"~/regicide-jobs/netm/chunks/op4_f:1","builtin","n8q",1/2-1/2,0.5,"repetition",83
+3,2,"~/regicide-jobs/netm/chunks/op4_f:2","n8q","builtin",1/2-1/2,0.5,"repetition",71
+4,2,"~/regicide-jobs/netm/chunks/op4_f:2","builtin","n8q",1/2-1/2,0.5,"repetition",85
+5,3,"~/regicide-jobs/netm/chunks/op4_f:3","n8q","builtin",1/2-1/2,0.5,"repetition",106
+6,3,"~/regicide-jobs/netm/chunks/op4_f:3","builtin","n8q",1/2-1/2,0.5,"repetition",92
+7,4,"~/regicide-jobs/netm/chunks/op4_f:4","n8q","builtin",1/2-1/2,0.5,"repetition",82
+8,4,"~/regicide-jobs/netm/chunks/op4_f:4","builtin","n8q",1/2-1/2,0.5,"repetition",65
+9,5,"~/regicide-jobs/netm/chunks/op4_f:5","n8q","builtin",1/2-1/2,0.5,"repetition",121
+10,5,"~/regicide-jobs/netm/chunks/op4_f:5","builtin","n8q",1/2-1/2,0.5,"repetition",90
+11,6,"~/regicide-jobs/netm/chunks/op4_f:6","n8q","builtin",1/2-1/2,0.5,"repetition",93
+12,6,"~/regicide-jobs/netm/chunks/op4_f:6","builtin","n8q",1/2-1/2,0.5,"repetition",137
+13,7,"~/regicide-jobs/netm/chunks/op4_f:7","n8q","builtin",1/2-1/2,0.5,"repetition",91
+14,7,"~/regicide-jobs/netm/chunks/op4_f:7","builtin","n8q",1/2-1/2,0.5,"repetition",64
+15,8,"~/regicide-jobs/netm/chunks/op4_f:8","n8q","builtin",1/2-1/2,0.5,"repetition",167
+16,8,"~/regicide-jobs/netm/chunks/op4_f:8","builtin","n8q",1/2-1/2,0.5,"repetition",129
+17,9,"~/regicide-jobs/netm/chunks/op4_f:9","n8q","builtin",1/2-1/2,0.5,"repetition",72
+18,9,"~/regicide-jobs/netm/chunks/op4_f:9","builtin","n8q",1/2-1/2,0.5,"repetition",107
+19,10,"~/regicide-jobs/netm/chunks/op4_f:10","n8q","builtin",1/2-1/2,0.5,"repetition",141
+20,10,"~/regicide-jobs/netm/chunks/op4_f:10","builtin","n8q",1/2-1/2,0.5,"no progress",168
+21,11,"~/regicide-jobs/netm/chunks/op4_f:11","n8q","builtin",1/2-1/2,0.5,"repetition",76
+22,11,"~/regicide-jobs/netm/chunks/op4_f:11","builtin","n8q",1/2-1/2,0.5,"repetition",119
+23,12,"~/regicide-jobs/netm/chunks/op4_f:12","n8q","builtin",1/2-1/2,0.5,"repetition",77
+24,12,"~/regicide-jobs/netm/chunks/op4_f:12","builtin","n8q",1/2-1/2,0.5,"repetition",101
+25,13,"~/regicide-jobs/netm/chunks/op4_f:13","n8q","builtin",1/2-1/2,0.5,"repetition",94
+26,13,"~/regicide-jobs/netm/chunks/op4_f:13","builtin","n8q",1/2-1/2,0.5,"repetition",96
+27,14,"~/regicide-jobs/netm/chunks/op4_f:14","n8q","builtin",1/2-1/2,0.5,"repetition",82
+28,14,"~/regicide-jobs/netm/chunks/op4_f:14","builtin","n8q",1/2-1/2,0.5,"repetition",73
+29,15,"~/regicide-jobs/netm/chunks/op4_f:15","n8q","builtin",1-0,1,"no legal moves",143
+30,15,"~/regicide-jobs/netm/chunks/op4_f:15","builtin","n8q",1-0,0,"no legal moves",173
+31,16,"~/regicide-jobs/netm/chunks/op4_f:16","n8q","builtin",1/2-1/2,0.5,"repetition",73
+32,16,"~/regicide-jobs/netm/chunks/op4_f:16","builtin","n8q",1/2-1/2,0.5,"repetition",94
+33,17,"~/regicide-jobs/netm/chunks/op4_f:17","n8q","builtin",1/2-1/2,0.5,"repetition",74
+34,17,"~/regicide-jobs/netm/chunks/op4_f:17","builtin","n8q",1/2-1/2,0.5,"repetition",79
+35,18,"~/regicide-jobs/netm/chunks/op4_f:18","n8q","builtin",1/2-1/2,0.5,"repetition",97
+36,18,"~/regicide-jobs/netm/chunks/op4_f:18","builtin","n8q",1/2-1/2,0.5,"repetition",81
+37,19,"~/regicide-jobs/netm/chunks/op4_f:19","n8q","builtin",1/2-1/2,0.5,"repetition",78
+38,19,"~/regicide-jobs/netm/chunks/op4_f:19","builtin","n8q",1/2-1/2,0.5,"repetition",62
+39,20,"~/regicide-jobs/netm/chunks/op4_f:20","n8q","builtin",1/2-1/2,0.5,"repetition",67
+40,20,"~/regicide-jobs/netm/chunks/op4_f:20","builtin","n8q",1/2-1/2,0.5,"repetition",106
+41,21,"~/regicide-jobs/netm/chunks/op4_f:21","n8q","builtin",1-0,1,"no legal moves",151
+42,21,"~/regicide-jobs/netm/chunks/op4_f:21","builtin","n8q",1-0,0,"no legal moves",61
+43,22,"~/regicide-jobs/netm/chunks/op4_f:22","n8q","builtin",1-0,1,"no legal moves",87
+44,22,"~/regicide-jobs/netm/chunks/op4_f:22","builtin","n8q",1/2-1/2,0.5,"repetition",120
+45,23,"~/regicide-jobs/netm/chunks/op4_f:23","n8q","builtin",1/2-1/2,0.5,"repetition",58
+46,23,"~/regicide-jobs/netm/chunks/op4_f:23","builtin","n8q",1/2-1/2,0.5,"repetition",79
+47,24,"~/regicide-jobs/netm/chunks/op4_f:24","n8q","builtin",1/2-1/2,0.5,"repetition",68
+48,24,"~/regicide-jobs/netm/chunks/op4_f:24","builtin","n8q",1/2-1/2,0.5,"repetition",73
+49,25,"~/regicide-jobs/netm/chunks/op4_f:25","n8q","builtin",1/2-1/2,0.5,"repetition",92
+50,25,"~/regicide-jobs/netm/chunks/op4_f:25","builtin","n8q",1/2-1/2,0.5,"repetition",76
+51,26,"~/regicide-jobs/netm/chunks/op4_f:26","n8q","builtin",1/2-1/2,0.5,"repetition",108
+52,26,"~/regicide-jobs/netm/chunks/op4_f:26","builtin","n8q",1/2-1/2,0.5,"repetition",87
+53,27,"~/regicide-jobs/netm/chunks/op4_f:27","n8q","builtin",1/2-1/2,0.5,"repetition",157
+54,27,"~/regicide-jobs/netm/chunks/op4_f:27","builtin","n8q",0-1,1,"no legal moves",276
+55,28,"~/regicide-jobs/netm/chunks/op4_f:28","n8q","builtin",1/2-1/2,0.5,"repetition",66
+56,28,"~/regicide-jobs/netm/chunks/op4_f:28","builtin","n8q",1/2-1/2,0.5,"repetition",91
+57,29,"~/regicide-jobs/netm/chunks/op4_f:29","n8q","builtin",1/2-1/2,0.5,"repetition",66
+58,29,"~/regicide-jobs/netm/chunks/op4_f:29","builtin","n8q",1/2-1/2,0.5,"repetition",91
+59,30,"~/regicide-jobs/netm/chunks/op4_f:30","n8q","builtin",1/2-1/2,0.5,"repetition",64
+60,30,"~/regicide-jobs/netm/chunks/op4_f:30","builtin","n8q",1/2-1/2,0.5,"repetition",113
+61,31,"~/regicide-jobs/netm/chunks/op4_f:31","n8q","builtin",1/2-1/2,0.5,"repetition",124
+62,31,"~/regicide-jobs/netm/chunks/op4_f:31","builtin","n8q",1/2-1/2,0.5,"repetition",83
+63,32,"~/regicide-jobs/netm/chunks/op4_f:32","n8q","builtin",1/2-1/2,0.5,"repetition",77
+64,32,"~/regicide-jobs/netm/chunks/op4_f:32","builtin","n8q",1/2-1/2,0.5,"repetition",79
+65,33,"~/regicide-jobs/netm/chunks/op4_f:33","n8q","builtin",1/2-1/2,0.5,"repetition",121
+66,33,"~/regicide-jobs/netm/chunks/op4_f:33","builtin","n8q",1/2-1/2,0.5,"repetition",85
+67,34,"~/regicide-jobs/netm/chunks/op4_f:34","n8q","builtin",1/2-1/2,0.5,"repetition",91
+68,34,"~/regicide-jobs/netm/chunks/op4_f:34","builtin","n8q",1/2-1/2,0.5,"repetition",83
+69,35,"~/regicide-jobs/netm/chunks/op4_f:35","n8q","builtin",1-0,1,"no legal moves",79
+70,35,"~/regicide-jobs/netm/chunks/op4_f:35","builtin","n8q",1-0,0,"no legal moves",165
+71,36,"~/regicide-jobs/netm/chunks/op4_f:36","n8q","builtin",1/2-1/2,0.5,"no progress",153
+72,36,"~/regicide-jobs/netm/chunks/op4_f:36","builtin","n8q",1/2-1/2,0.5,"repetition",123
+73,37,"~/regicide-jobs/netm/chunks/op4_f:37","n8q","builtin",1/2-1/2,0.5,"repetition",87
+74,37,"~/regicide-jobs/netm/chunks/op4_f:37","builtin","n8q",1/2-1/2,0.5,"repetition",98
+75,38,"~/regicide-jobs/netm/chunks/op4_f:38","n8q","builtin",1/2-1/2,0.5,"repetition",75
+76,38,"~/regicide-jobs/netm/chunks/op4_f:38","builtin","n8q",1/2-1/2,0.5,"repetition",84
+77,39,"~/regicide-jobs/netm/chunks/op4_f:39","n8q","builtin",1/2-1/2,0.5,"repetition",102
+78,39,"~/regicide-jobs/netm/chunks/op4_f:39","builtin","n8q",1/2-1/2,0.5,"repetition",117
+79,40,"~/regicide-jobs/netm/chunks/op4_f:40","n8q","builtin",1/2-1/2,0.5,"repetition",64
+80,40,"~/regicide-jobs/netm/chunks/op4_f:40","builtin","n8q",1/2-1/2,0.5,"repetition",88
+81,41,"~/regicide-jobs/netm/chunks/op4_f:41","n8q","builtin",1/2-1/2,0.5,"repetition",135
+82,41,"~/regicide-jobs/netm/chunks/op4_f:41","builtin","n8q",1/2-1/2,0.5,"repetition",77
+83,42,"~/regicide-jobs/netm/chunks/op4_f:42","n8q","builtin",1-0,1,"no legal moves",91
+84,42,"~/regicide-jobs/netm/chunks/op4_f:42","builtin","n8q",1-0,0,"no legal moves",143
+85,43,"~/regicide-jobs/netm/chunks/op4_f:43","n8q","builtin",1/2-1/2,0.5,"repetition",79
+86,43,"~/regicide-jobs/netm/chunks/op4_f:43","builtin","n8q",1/2-1/2,0.5,"repetition",85
+87,44,"~/regicide-jobs/netm/chunks/op4_f:44","n8q","builtin",1/2-1/2,0.5,"repetition",65
+88,44,"~/regicide-jobs/netm/chunks/op4_f:44","builtin","n8q",1/2-1/2,0.5,"repetition",98
+89,45,"~/regicide-jobs/netm/chunks/op4_f:45","n8q","builtin",1/2-1/2,0.5,"repetition",85
+90,45,"~/regicide-jobs/netm/chunks/op4_f:45","builtin","n8q",1/2-1/2,0.5,"repetition",91
+91,46,"~/regicide-jobs/netm/chunks/op4_f:46","n8q","builtin",1-0,1,"no legal moves",135
+92,46,"~/regicide-jobs/netm/chunks/op4_f:46","builtin","n8q",1-0,0,"no legal moves",195
+93,47,"~/regicide-jobs/netm/chunks/op4_f:47","n8q","builtin",1/2-1/2,0.5,"repetition",89
+94,47,"~/regicide-jobs/netm/chunks/op4_f:47","builtin","n8q",1/2-1/2,0.5,"repetition",106
+95,48,"~/regicide-jobs/netm/chunks/op4_f:48","n8q","builtin",1/2-1/2,0.5,"repetition",67
+96,48,"~/regicide-jobs/netm/chunks/op4_f:48","builtin","n8q",1/2-1/2,0.5,"repetition",87
+97,49,"~/regicide-jobs/netm/chunks/op4_f:49","n8q","builtin",1/2-1/2,0.5,"repetition",68
+98,49,"~/regicide-jobs/netm/chunks/op4_f:49","builtin","n8q",1/2-1/2,0.5,"repetition",69
+99,50,"~/regicide-jobs/netm/chunks/op4_f:50","n8q","builtin",1-0,1,"no legal moves",241
+100,50,"~/regicide-jobs/netm/chunks/op4_f:50","builtin","n8q",1-0,0,"no legal moves",259
+101,51,"~/regicide-jobs/netm/chunks/op4_f:51","n8q","builtin",1/2-1/2,0.5,"repetition",101
+102,51,"~/regicide-jobs/netm/chunks/op4_f:51","builtin","n8q",1/2-1/2,0.5,"repetition",86
+103,52,"~/regicide-jobs/netm/chunks/op4_f:52","n8q","builtin",1/2-1/2,0.5,"repetition",88
+104,52,"~/regicide-jobs/netm/chunks/op4_f:52","builtin","n8q",0-1,1,"no legal moves",76
+105,53,"~/regicide-jobs/netm/chunks/op4_f:53","n8q","builtin",1-0,1,"no legal moves",67
+106,53,"~/regicide-jobs/netm/chunks/op4_f:53","builtin","n8q",1-0,0,"no legal moves",157
+107,54,"~/regicide-jobs/netm/chunks/op4_f:54","n8q","builtin",1/2-1/2,0.5,"repetition",70
+108,54,"~/regicide-jobs/netm/chunks/op4_f:54","builtin","n8q",1/2-1/2,0.5,"repetition",111
+109,55,"~/regicide-jobs/netm/chunks/op4_f:55","n8q","builtin",1/2-1/2,0.5,"repetition",95
+110,55,"~/regicide-jobs/netm/chunks/op4_f:55","builtin","n8q",1-0,0,"no legal moves",187
+111,56,"~/regicide-jobs/netm/chunks/op4_f:56","n8q","builtin",1-0,1,"no legal moves",235
+112,56,"~/regicide-jobs/netm/chunks/op4_f:56","builtin","n8q",1-0,0,"no legal moves",137
+113,57,"~/regicide-jobs/netm/chunks/op4_f:57","n8q","builtin",1/2-1/2,0.5,"repetition",75
+114,57,"~/regicide-jobs/netm/chunks/op4_f:57","builtin","n8q",1/2-1/2,0.5,"repetition",78
+115,58,"~/regicide-jobs/netm/chunks/op4_f:58","n8q","builtin",1/2-1/2,0.5,"repetition",88
+116,58,"~/regicide-jobs/netm/chunks/op4_f:58","builtin","n8q",1/2-1/2,0.5,"repetition",85
+117,59,"~/regicide-jobs/netm/chunks/op4_f:59","n8q","builtin",1-0,1,"no legal moves",141
+118,59,"~/regicide-jobs/netm/chunks/op4_f:59","builtin","n8q",1-0,0,"no legal moves",61
+119,60,"~/regicide-jobs/netm/chunks/op4_f:60","n8q","builtin",1-0,1,"no legal moves",157
+120,60,"~/regicide-jobs/netm/chunks/op4_f:60","builtin","n8q",1-0,0,"no legal moves",129
+121,61,"~/regicide-jobs/netm/chunks/op4_f:61","n8q","builtin",1/2-1/2,0.5,"repetition",191
+122,61,"~/regicide-jobs/netm/chunks/op4_f:61","builtin","n8q",1/2-1/2,0.5,"repetition",142
+123,62,"~/regicide-jobs/netm/chunks/op4_f:62","n8q","builtin",0-1,0,"no legal moves",114
+124,62,"~/regicide-jobs/netm/chunks/op4_f:62","builtin","n8q",0-1,1,"no legal moves",120
+125,63,"~/regicide-jobs/netm/chunks/op4_f:63","n8q","builtin",1-0,1,"no legal moves",67
+126,63,"~/regicide-jobs/netm/chunks/op4_f:63","builtin","n8q",1-0,0,"no legal moves",119
+127,64,"~/regicide-jobs/netm/chunks/op4_f:64","n8q","builtin",1-0,1,"no legal moves",199
+128,64,"~/regicide-jobs/netm/chunks/op4_f:64","builtin","n8q",1/2-1/2,0.5,"repetition",94
+129,65,"~/regicide-jobs/netm/chunks/op4_f:65","n8q","builtin",1-0,1,"no legal moves",201
+130,65,"~/regicide-jobs/netm/chunks/op4_f:65","builtin","n8q",1-0,0,"no legal moves",147
+131,66,"~/regicide-jobs/netm/chunks/op4_f:66","n8q","builtin",1/2-1/2,0.5,"repetition",74
+132,66,"~/regicide-jobs/netm/chunks/op4_f:66","builtin","n8q",1/2-1/2,0.5,"repetition",117
+133,67,"~/regicide-jobs/netm/chunks/op4_f:67","n8q","builtin",1/2-1/2,0.5,"repetition",80
+134,67,"~/regicide-jobs/netm/chunks/op4_f:67","builtin","n8q",1/2-1/2,0.5,"repetition",106
+135,68,"~/regicide-jobs/netm/chunks/op4_f:68","n8q","builtin",1/2-1/2,0.5,"repetition",74
+136,68,"~/regicide-jobs/netm/chunks/op4_f:68","builtin","n8q",1/2-1/2,0.5,"repetition",81
+137,69,"~/regicide-jobs/netm/chunks/op4_f:69","n8q","builtin",1/2-1/2,0.5,"repetition",129
+138,69,"~/regicide-jobs/netm/chunks/op4_f:69","builtin","n8q",1/2-1/2,0.5,"repetition",69
+139,70,"~/regicide-jobs/netm/chunks/op4_f:70","n8q","builtin",1/2-1/2,0.5,"repetition",134
+140,70,"~/regicide-jobs/netm/chunks/op4_f:70","builtin","n8q",1/2-1/2,0.5,"repetition",163
+141,71,"~/regicide-jobs/netm/chunks/op4_f:71","n8q","builtin",1/2-1/2,0.5,"repetition",66
+142,71,"~/regicide-jobs/netm/chunks/op4_f:71","builtin","n8q",1/2-1/2,0.5,"repetition",93
+143,72,"~/regicide-jobs/netm/chunks/op4_f:72","n8q","builtin",1/2-1/2,0.5,"repetition",78
+144,72,"~/regicide-jobs/netm/chunks/op4_f:72","builtin","n8q",1/2-1/2,0.5,"repetition",76
+145,73,"~/regicide-jobs/netm/chunks/op4_f:73","n8q","builtin",1/2-1/2,0.5,"repetition",85
+146,73,"~/regicide-jobs/netm/chunks/op4_f:73","builtin","n8q",1/2-1/2,0.5,"repetition",97
+147,74,"~/regicide-jobs/netm/chunks/op4_f:74","n8q","builtin",1-0,1,"no legal moves",149
+148,74,"~/regicide-jobs/netm/chunks/op4_f:74","builtin","n8q",1-0,0,"no legal moves",173
+149,75,"~/regicide-jobs/netm/chunks/op4_f:75","n8q","builtin",1-0,1,"no legal moves",75
+150,75,"~/regicide-jobs/netm/chunks/op4_f:75","builtin","n8q",1-0,0,"no legal moves",69
+151,76,"~/regicide-jobs/netm/chunks/op4_f:76","n8q","builtin",1-0,1,"no legal moves",145
+152,76,"~/regicide-jobs/netm/chunks/op4_f:76","builtin","n8q",1-0,0,"no legal moves",65
+153,77,"~/regicide-jobs/netm/chunks/op4_f:77","n8q","builtin",1/2-1/2,0.5,"repetition",79
+154,77,"~/regicide-jobs/netm/chunks/op4_f:77","builtin","n8q",1/2-1/2,0.5,"repetition",83
+155,78,"~/regicide-jobs/netm/chunks/op4_f:78","n8q","builtin",0-1,0,"no legal moves",136
+156,78,"~/regicide-jobs/netm/chunks/op4_f:78","builtin","n8q",0-1,1,"no legal moves",62
+157,79,"~/regicide-jobs/netm/chunks/op4_f:79","n8q","builtin",1/2-1/2,0.5,"repetition",87
+158,79,"~/regicide-jobs/netm/chunks/op4_f:79","builtin","n8q",1/2-1/2,0.5,"repetition",105
+159,80,"~/regicide-jobs/netm/chunks/op4_f:80","n8q","builtin",1/2-1/2,0.5,"repetition",83
+160,80,"~/regicide-jobs/netm/chunks/op4_f:80","builtin","n8q",1/2-1/2,0.5,"repetition",115
+161,81,"~/regicide-jobs/netm/chunks/op4_f:81","n8q","builtin",1/2-1/2,0.5,"repetition",88
+162,81,"~/regicide-jobs/netm/chunks/op4_f:81","builtin","n8q",1/2-1/2,0.5,"repetition",59
+163,82,"~/regicide-jobs/netm/chunks/op4_f:82","n8q","builtin",1/2-1/2,0.5,"repetition",108
+164,82,"~/regicide-jobs/netm/chunks/op4_f:82","builtin","n8q",1/2-1/2,0.5,"repetition",87
+165,83,"~/regicide-jobs/netm/chunks/op4_f:83","n8q","builtin",1-0,1,"no legal moves",199
+166,83,"~/regicide-jobs/netm/chunks/op4_f:83","builtin","n8q",1-0,0,"no legal moves",101
+167,84,"~/regicide-jobs/netm/chunks/op4_f:84","n8q","builtin",1-0,1,"no legal moves",129
+168,84,"~/regicide-jobs/netm/chunks/op4_f:84","builtin","n8q",1-0,0,"no legal moves",67
+169,85,"~/regicide-jobs/netm/chunks/op4_f:85","n8q","builtin",1-0,1,"no legal moves",141
+170,85,"~/regicide-jobs/netm/chunks/op4_f:85","builtin","n8q",1-0,0,"no legal moves",205
+171,86,"~/regicide-jobs/netm/chunks/op4_f:86","n8q","builtin",1-0,1,"no legal moves",137
+172,86,"~/regicide-jobs/netm/chunks/op4_f:86","builtin","n8q",1-0,0,"no legal moves",181
+173,87,"~/regicide-jobs/netm/chunks/op4_f:87","n8q","builtin",1/2-1/2,0.5,"repetition",68
+174,87,"~/regicide-jobs/netm/chunks/op4_f:87","builtin","n8q",1/2-1/2,0.5,"repetition",88
+175,88,"~/regicide-jobs/netm/chunks/op4_f:88","n8q","builtin",1-0,1,"no legal moves",199
+176,88,"~/regicide-jobs/netm/chunks/op4_f:88","builtin","n8q",1-0,0,"no legal moves",133
+177,89,"~/regicide-jobs/netm/chunks/op4_f:89","n8q","builtin",0-1,0,"no legal moves",114
+178,89,"~/regicide-jobs/netm/chunks/op4_f:89","builtin","n8q",0-1,1,"no legal moves",144
+179,90,"~/regicide-jobs/netm/chunks/op4_f:90","n8q","builtin",1/2-1/2,0.5,"repetition",80
+180,90,"~/regicide-jobs/netm/chunks/op4_f:90","builtin","n8q",1/2-1/2,0.5,"repetition",79
+181,91,"~/regicide-jobs/netm/chunks/op4_f:91","n8q","builtin",1/2-1/2,0.5,"repetition",92
+182,91,"~/regicide-jobs/netm/chunks/op4_f:91","builtin","n8q",1-0,0,"no legal moves",191
+183,92,"~/regicide-jobs/netm/chunks/op4_f:92","n8q","builtin",1/2-1/2,0.5,"repetition",68
+184,92,"~/regicide-jobs/netm/chunks/op4_f:92","builtin","n8q",1/2-1/2,0.5,"repetition",86
+185,93,"~/regicide-jobs/netm/chunks/op4_f:93","n8q","builtin",1/2-1/2,0.5,"repetition",74
+186,93,"~/regicide-jobs/netm/chunks/op4_f:93","builtin","n8q",1/2-1/2,0.5,"repetition",95
+187,94,"~/regicide-jobs/netm/chunks/op4_f:94","n8q","builtin",1/2-1/2,0.5,"repetition",87
+188,94,"~/regicide-jobs/netm/chunks/op4_f:94","builtin","n8q",1/2-1/2,0.5,"repetition",100
+189,95,"~/regicide-jobs/netm/chunks/op4_f:95","n8q","builtin",1/2-1/2,0.5,"repetition",90
+190,95,"~/regicide-jobs/netm/chunks/op4_f:95","builtin","n8q",1/2-1/2,0.5,"repetition",101
+191,96,"~/regicide-jobs/netm/chunks/op4_f:96","n8q","builtin",1-0,1,"no legal moves",151
+192,96,"~/regicide-jobs/netm/chunks/op4_f:96","builtin","n8q",1-0,0,"no legal moves",135
+193,97,"~/regicide-jobs/netm/chunks/op4_f:97","n8q","builtin",1/2-1/2,0.5,"repetition",56
+194,97,"~/regicide-jobs/netm/chunks/op4_f:97","builtin","n8q",1/2-1/2,0.5,"repetition",93
+195,98,"~/regicide-jobs/netm/chunks/op4_f:98","n8q","builtin",1/2-1/2,0.5,"repetition",105
+196,98,"~/regicide-jobs/netm/chunks/op4_f:98","builtin","n8q",1/2-1/2,0.5,"repetition",74
+197,99,"~/regicide-jobs/netm/chunks/op4_f:99","n8q","builtin",1/2-1/2,0.5,"repetition",84
+198,99,"~/regicide-jobs/netm/chunks/op4_f:99","builtin","n8q",1/2-1/2,0.5,"repetition",89
+199,100,"~/regicide-jobs/netm/chunks/op4_f:100","n8q","builtin",0-1,0,"no legal moves",164
+200,100,"~/regicide-jobs/netm/chunks/op4_f:100","builtin","n8q",0-1,1,"no legal moves",64
+201,101,"~/regicide-jobs/netm/chunks/op4_f:101","n8q","builtin",1/2-1/2,0.5,"repetition",70
+202,101,"~/regicide-jobs/netm/chunks/op4_f:101","builtin","n8q",1/2-1/2,0.5,"repetition",84
+203,102,"~/regicide-jobs/netm/chunks/op4_f:102","n8q","builtin",0-1,0,"no legal moves",136
+204,102,"~/regicide-jobs/netm/chunks/op4_f:102","builtin","n8q",0-1,1,"no legal moves",58
+205,103,"~/regicide-jobs/netm/chunks/op4_f:103","n8q","builtin",1/2-1/2,0.5,"repetition",108
+206,103,"~/regicide-jobs/netm/chunks/op4_f:103","builtin","n8q",1/2-1/2,0.5,"repetition",90
+207,104,"~/regicide-jobs/netm/chunks/op4_f:104","n8q","builtin",1/2-1/2,0.5,"repetition",91
+208,104,"~/regicide-jobs/netm/chunks/op4_f:104","builtin","n8q",1/2-1/2,0.5,"repetition",105
+209,105,"~/regicide-jobs/netm/chunks/op4_f:105","n8q","builtin",1-0,1,"no legal moves",51
+210,105,"~/regicide-jobs/netm/chunks/op4_f:105","builtin","n8q",1-0,0,"no legal moves",147
+211,106,"~/regicide-jobs/netm/chunks/op4_f:106","n8q","builtin",1/2-1/2,0.5,"repetition",73
+212,106,"~/regicide-jobs/netm/chunks/op4_f:106","builtin","n8q",1/2-1/2,0.5,"repetition",56
+213,107,"~/regicide-jobs/netm/chunks/op4_f:107","n8q","builtin",1/2-1/2,0.5,"repetition",77
+214,107,"~/regicide-jobs/netm/chunks/op4_f:107","builtin","n8q",1/2-1/2,0.5,"repetition",79
+215,108,"~/regicide-jobs/netm/chunks/op4_f:108","n8q","builtin",1/2-1/2,0.5,"repetition",85
+216,108,"~/regicide-jobs/netm/chunks/op4_f:108","builtin","n8q",1/2-1/2,0.5,"repetition",85
+217,109,"~/regicide-jobs/netm/chunks/op4_f:109","n8q","builtin",1/2-1/2,0.5,"repetition",120
+218,109,"~/regicide-jobs/netm/chunks/op4_f:109","builtin","n8q",1/2-1/2,0.5,"repetition",83
+219,110,"~/regicide-jobs/netm/chunks/op4_f:110","n8q","builtin",1/2-1/2,0.5,"repetition",111
+220,110,"~/regicide-jobs/netm/chunks/op4_f:110","builtin","n8q",1/2-1/2,0.5,"repetition",96
+221,111,"~/regicide-jobs/netm/chunks/op4_f:111","n8q","builtin",1/2-1/2,0.5,"repetition",65
+222,111,"~/regicide-jobs/netm/chunks/op4_f:111","builtin","n8q",1/2-1/2,0.5,"repetition",95
+223,112,"~/regicide-jobs/netm/chunks/op4_f:112","n8q","builtin",1-0,1,"no legal moves",159
+224,112,"~/regicide-jobs/netm/chunks/op4_f:112","builtin","n8q",1-0,0,"no legal moves",225
+225,113,"~/regicide-jobs/netm/chunks/op4_f:113","n8q","builtin",0-1,0,"no legal moves",124
+226,113,"~/regicide-jobs/netm/chunks/op4_f:113","builtin","n8q",0-1,1,"no legal moves",108
+227,114,"~/regicide-jobs/netm/chunks/op4_f:114","n8q","builtin",1-0,1,"no legal moves",205
+228,114,"~/regicide-jobs/netm/chunks/op4_f:114","builtin","n8q",1-0,0,"no legal moves",207
+229,115,"~/regicide-jobs/netm/chunks/op4_f:115","n8q","builtin",1/2-1/2,0.5,"repetition",105
+230,115,"~/regicide-jobs/netm/chunks/op4_f:115","builtin","n8q",1/2-1/2,0.5,"repetition",107
+231,116,"~/regicide-jobs/netm/chunks/op4_f:116","n8q","builtin",1/2-1/2,0.5,"repetition",77
+232,116,"~/regicide-jobs/netm/chunks/op4_f:116","builtin","n8q",1/2-1/2,0.5,"repetition",68
+233,117,"~/regicide-jobs/netm/chunks/op4_f:117","n8q","builtin",1-0,1,"no legal moves",59
+234,117,"~/regicide-jobs/netm/chunks/op4_f:117","builtin","n8q",1-0,0,"no legal moves",191
+235,118,"~/regicide-jobs/netm/chunks/op4_f:118","n8q","builtin",1/2-1/2,0.5,"repetition",99
+236,118,"~/regicide-jobs/netm/chunks/op4_f:118","builtin","n8q",1/2-1/2,0.5,"repetition",104
+237,119,"~/regicide-jobs/netm/chunks/op4_f:119","n8q","builtin",1/2-1/2,0.5,"repetition",81
+238,119,"~/regicide-jobs/netm/chunks/op4_f:119","builtin","n8q",1/2-1/2,0.5,"repetition",81
+239,120,"~/regicide-jobs/netm/chunks/op4_f:120","n8q","builtin",1-0,1,"no legal moves",115
+240,120,"~/regicide-jobs/netm/chunks/op4_f:120","builtin","n8q",1-0,0,"no legal moves",161
+241,121,"~/regicide-jobs/netm/chunks/op4_f:121","n8q","builtin",1-0,1,"no legal moves",185
+242,121,"~/regicide-jobs/netm/chunks/op4_f:121","builtin","n8q",1-0,0,"no legal moves",99
+243,122,"~/regicide-jobs/netm/chunks/op4_f:122","n8q","builtin",1/2-1/2,0.5,"repetition",85
+244,122,"~/regicide-jobs/netm/chunks/op4_f:122","builtin","n8q",1/2-1/2,0.5,"repetition",101
+245,123,"~/regicide-jobs/netm/chunks/op4_f:123","n8q","builtin",1/2-1/2,0.5,"repetition",105
+246,123,"~/regicide-jobs/netm/chunks/op4_f:123","builtin","n8q",1/2-1/2,0.5,"repetition",175
+247,124,"~/regicide-jobs/netm/chunks/op4_f:124","n8q","builtin",0-1,0,"no legal moves",82
+248,124,"~/regicide-jobs/netm/chunks/op4_f:124","builtin","n8q",0-1,1,"no legal moves",272
+249,125,"~/regicide-jobs/netm/chunks/op4_f:125","n8q","builtin",0-1,0,"no legal moves",90
+250,125,"~/regicide-jobs/netm/chunks/op4_f:125","builtin","n8q",0-1,1,"no legal moves",138
+251,126,"~/regicide-jobs/netm/chunks/op4_f:126","n8q","builtin",1-0,1,"no legal moves",231
+252,126,"~/regicide-jobs/netm/chunks/op4_f:126","builtin","n8q",1/2-1/2,0.5,"repetition",85
+253,127,"~/regicide-jobs/netm/chunks/op4_f:127","n8q","builtin",1/2-1/2,0.5,"repetition",107
+254,127,"~/regicide-jobs/netm/chunks/op4_f:127","builtin","n8q",1/2-1/2,0.5,"repetition",95
+255,128,"~/regicide-jobs/netm/chunks/op4_f:128","n8q","builtin",1-0,1,"no legal moves",101
+256,128,"~/regicide-jobs/netm/chunks/op4_f:128","builtin","n8q",1-0,0,"no legal moves",143
+257,129,"~/regicide-jobs/netm/chunks/op4_f:129","n8q","builtin",1/2-1/2,0.5,"repetition",112
+258,129,"~/regicide-jobs/netm/chunks/op4_f:129","builtin","n8q",1/2-1/2,0.5,"repetition",48
+259,130,"~/regicide-jobs/netm/chunks/op4_f:130","n8q","builtin",0-1,0,"no legal moves",180
+260,130,"~/regicide-jobs/netm/chunks/op4_f:130","builtin","n8q",0-1,1,"no legal moves",236

@@ -1,0 +1,1611 @@
+game,pair,opening,black,white,result,score_a,termination,engine_plies
+5,3,"~/regicide-gen2-work/openings4.txt:3","w2064","n8bn",1/2-1/2,0.5,"repetition",66
+3,2,"~/regicide-gen2-work/openings4.txt:2","w2064","n8bn",1/2-1/2,0.5,"repetition",81
+6,3,"~/regicide-gen2-work/openings4.txt:3","n8bn","w2064",1/2-1/2,0.5,"repetition",85
+4,2,"~/regicide-gen2-work/openings4.txt:2","n8bn","w2064",1/2-1/2,0.5,"repetition",54
+10,5,"~/regicide-gen2-work/openings4.txt:5","n8bn","w2064",1-0,0,"no legal moves",121
+12,6,"~/regicide-gen2-work/openings4.txt:6","n8bn","w2064",1/2-1/2,0.5,"repetition",83
+1,1,"~/regicide-gen2-work/openings4.txt:1","w2064","n8bn",1-0,1,"no legal moves",135
+11,6,"~/regicide-gen2-work/openings4.txt:6","w2064","n8bn",1/2-1/2,0.5,"repetition",87
+13,7,"~/regicide-gen2-work/openings4.txt:7","w2064","n8bn",1/2-1/2,0.5,"repetition",66
+7,4,"~/regicide-gen2-work/openings4.txt:4","w2064","n8bn",1-0,1,"no legal moves",161
+9,5,"~/regicide-gen2-work/openings4.txt:5","w2064","n8bn",1-0,1,"no legal moves",153
+14,7,"~/regicide-gen2-work/openings4.txt:7","n8bn","w2064",1/2-1/2,0.5,"repetition",113
+2,1,"~/regicide-gen2-work/openings4.txt:1","n8bn","w2064",1-0,0,"no legal moves",145
+15,8,"~/regicide-gen2-work/openings4.txt:8","w2064","n8bn",1-0,1,"no legal moves",147
+21,11,"~/regicide-gen2-work/openings4.txt:11","w2064","n8bn",1/2-1/2,0.5,"repetition",113
+8,4,"~/regicide-gen2-work/openings4.txt:4","n8bn","w2064",1-0,0,"no legal moves",163
+20,10,"~/regicide-gen2-work/openings4.txt:10","n8bn","w2064",1-0,0,"no legal moves",55
+18,9,"~/regicide-gen2-work/openings4.txt:9","n8bn","w2064",1-0,0,"no legal moves",109
+25,13,"~/regicide-gen2-work/openings4.txt:13","w2064","n8bn",1/2-1/2,0.5,"repetition",71
+17,9,"~/regicide-gen2-work/openings4.txt:9","w2064","n8bn",1-0,1,"no legal moves",89
+24,12,"~/regicide-gen2-work/openings4.txt:12","n8bn","w2064",1-0,0,"no legal moves",127
+19,10,"~/regicide-gen2-work/openings4.txt:10","w2064","n8bn",1-0,1,"no legal moves",141
+23,12,"~/regicide-gen2-work/openings4.txt:12","w2064","n8bn",1-0,1,"no legal moves",173
+22,11,"~/regicide-gen2-work/openings4.txt:11","n8bn","w2064",1-0,0,"no legal moves",113
+28,14,"~/regicide-gen2-work/openings4.txt:14","n8bn","w2064",1/2-1/2,0.5,"repetition",43
+16,8,"~/regicide-gen2-work/openings4.txt:8","n8bn","w2064",1-0,0,"no legal moves",125
+35,18,"~/regicide-gen2-work/openings4.txt:18","w2064","n8bn",1/2-1/2,0.5,"repetition",84
+32,16,"~/regicide-gen2-work/openings4.txt:16","n8bn","w2064",1/2-1/2,0.5,"repetition",87
+34,17,"~/regicide-gen2-work/openings4.txt:17","n8bn","w2064",1/2-1/2,0.5,"repetition",86
+27,14,"~/regicide-gen2-work/openings4.txt:14","w2064","n8bn",1/2-1/2,0.5,"repetition",129
+36,18,"~/regicide-gen2-work/openings4.txt:18","n8bn","w2064",1/2-1/2,0.5,"repetition",68
+26,13,"~/regicide-gen2-work/openings4.txt:13","n8bn","w2064",1-0,0,"no legal moves",161
+31,16,"~/regicide-gen2-work/openings4.txt:16","w2064","n8bn",1/2-1/2,0.5,"repetition",105
+33,17,"~/regicide-gen2-work/openings4.txt:17","w2064","n8bn",1/2-1/2,0.5,"repetition",104
+43,22,"~/regicide-gen2-work/openings4.txt:22","w2064","n8bn",1/2-1/2,0.5,"repetition",86
+42,21,"~/regicide-gen2-work/openings4.txt:21","n8bn","w2064",1/2-1/2,0.5,"repetition",101
+44,22,"~/regicide-gen2-work/openings4.txt:22","n8bn","w2064",1/2-1/2,0.5,"repetition",113
+38,19,"~/regicide-gen2-work/openings4.txt:19","n8bn","w2064",1-0,0,"no legal moves",97
+41,21,"~/regicide-gen2-work/openings4.txt:21","w2064","n8bn",1-0,1,"no legal moves",125
+39,20,"~/regicide-gen2-work/openings4.txt:20","w2064","n8bn",1-0,1,"no legal moves",147
+30,15,"~/regicide-gen2-work/openings4.txt:15","n8bn","w2064",0-1,1,"no legal moves",164
+37,19,"~/regicide-gen2-work/openings4.txt:19","w2064","n8bn",1-0,1,"no legal moves",201
+49,25,"~/regicide-gen2-work/openings4.txt:25","w2064","n8bn",1/2-1/2,0.5,"repetition",84
+40,20,"~/regicide-gen2-work/openings4.txt:20","n8bn","w2064",1-0,0,"no legal moves",161
+45,23,"~/regicide-gen2-work/openings4.txt:23","w2064","n8bn",1-0,1,"no legal moves",133
+46,23,"~/regicide-gen2-work/openings4.txt:23","n8bn","w2064",1-0,0,"no legal moves",77
+50,25,"~/regicide-gen2-work/openings4.txt:25","n8bn","w2064",1/2-1/2,0.5,"repetition",108
+29,15,"~/regicide-gen2-work/openings4.txt:15","w2064","n8bn",0-1,0,"no legal moves",194
+47,24,"~/regicide-gen2-work/openings4.txt:24","w2064","n8bn",1-0,1,"no legal moves",131
+57,29,"~/regicide-gen2-work/openings4.txt:29","w2064","n8bn",1/2-1/2,0.5,"repetition",87
+58,29,"~/regicide-gen2-work/openings4.txt:29","n8bn","w2064",1/2-1/2,0.5,"repetition",85
+51,26,"~/regicide-gen2-work/openings4.txt:26","w2064","n8bn",1-0,1,"no legal moves",59
+54,27,"~/regicide-gen2-work/openings4.txt:27","n8bn","w2064",1-0,0,"no legal moves",123
+55,28,"~/regicide-gen2-work/openings4.txt:28","w2064","n8bn",1/2-1/2,0.5,"repetition",49
+53,27,"~/regicide-gen2-work/openings4.txt:27","w2064","n8bn",1-0,1,"no legal moves",137
+64,32,"~/regicide-gen2-work/openings4.txt:32","n8bn","w2064",1/2-1/2,0.5,"repetition",107
+61,31,"~/regicide-gen2-work/openings4.txt:31","w2064","n8bn",1/2-1/2,0.5,"repetition",66
+48,24,"~/regicide-gen2-work/openings4.txt:24","n8bn","w2064",1-0,0,"no legal moves",175
+62,31,"~/regicide-gen2-work/openings4.txt:31","n8bn","w2064",1/2-1/2,0.5,"repetition",79
+52,26,"~/regicide-gen2-work/openings4.txt:26","n8bn","w2064",1-0,0,"no legal moves",95
+56,28,"~/regicide-gen2-work/openings4.txt:28","n8bn","w2064",1-0,0,"no legal moves",83
+63,32,"~/regicide-gen2-work/openings4.txt:32","w2064","n8bn",1/2-1/2,0.5,"repetition",113
+59,30,"~/regicide-gen2-work/openings4.txt:30","w2064","n8bn",1-0,1,"no legal moves",169
+65,33,"~/regicide-gen2-work/openings4.txt:33","w2064","n8bn",1-0,1,"no legal moves",129
+70,35,"~/regicide-gen2-work/openings4.txt:35","n8bn","w2064",1/2-1/2,0.5,"repetition",89
+71,36,"~/regicide-gen2-work/openings4.txt:36","w2064","n8bn",1/2-1/2,0.5,"repetition",113
+76,38,"~/regicide-gen2-work/openings4.txt:38","n8bn","w2064",1/2-1/2,0.5,"repetition",87
+75,38,"~/regicide-gen2-work/openings4.txt:38","w2064","n8bn",1/2-1/2,0.5,"repetition",76
+72,36,"~/regicide-gen2-work/openings4.txt:36","n8bn","w2064",1/2-1/2,0.5,"repetition",94
+66,33,"~/regicide-gen2-work/openings4.txt:33","n8bn","w2064",1/2-1/2,0.5,"repetition",129
+69,35,"~/regicide-gen2-work/openings4.txt:35","w2064","n8bn",1/2-1/2,0.5,"repetition",117
+67,34,"~/regicide-gen2-work/openings4.txt:34","w2064","n8bn",1-0,1,"no legal moves",145
+68,34,"~/regicide-gen2-work/openings4.txt:34","n8bn","w2064",1-0,0,"no legal moves",83
+78,39,"~/regicide-gen2-work/openings4.txt:39","n8bn","w2064",1/2-1/2,0.5,"repetition",85
+73,37,"~/regicide-gen2-work/openings4.txt:37","w2064","n8bn",1-0,1,"no legal moves",71
+81,41,"~/regicide-gen2-work/openings4.txt:41","w2064","n8bn",1/2-1/2,0.5,"repetition",84
+77,39,"~/regicide-gen2-work/openings4.txt:39","w2064","n8bn",1/2-1/2,0.5,"repetition",68
+60,30,"~/regicide-gen2-work/openings4.txt:30","n8bn","w2064",1-0,0,"no legal moves",195
+82,41,"~/regicide-gen2-work/openings4.txt:41","n8bn","w2064",1/2-1/2,0.5,"repetition",71
+83,42,"~/regicide-gen2-work/openings4.txt:42","w2064","n8bn",1/2-1/2,0.5,"repetition",88
+87,44,"~/regicide-gen2-work/openings4.txt:44","w2064","n8bn",1/2-1/2,0.5,"repetition",71
+84,42,"~/regicide-gen2-work/openings4.txt:42","n8bn","w2064",1/2-1/2,0.5,"repetition",89
+88,44,"~/regicide-gen2-work/openings4.txt:44","n8bn","w2064",1/2-1/2,0.5,"repetition",49
+90,45,"~/regicide-gen2-work/openings4.txt:45","n8bn","w2064",1/2-1/2,0.5,"repetition",63
+86,43,"~/regicide-gen2-work/openings4.txt:43","n8bn","w2064",1/2-1/2,0.5,"repetition",75
+89,45,"~/regicide-gen2-work/openings4.txt:45","w2064","n8bn",1/2-1/2,0.5,"repetition",90
+85,43,"~/regicide-gen2-work/openings4.txt:43","w2064","n8bn",1/2-1/2,0.5,"repetition",89
+92,46,"~/regicide-gen2-work/openings4.txt:46","n8bn","w2064",1/2-1/2,0.5,"repetition",61
+91,46,"~/regicide-gen2-work/openings4.txt:46","w2064","n8bn",1/2-1/2,0.5,"repetition",62
+79,40,"~/regicide-gen2-work/openings4.txt:40","w2064","n8bn",1-0,1,"no legal moves",121
+96,48,"~/regicide-gen2-work/openings4.txt:48","n8bn","w2064",1/2-1/2,0.5,"repetition",69
+95,48,"~/regicide-gen2-work/openings4.txt:48","w2064","n8bn",1/2-1/2,0.5,"repetition",87
+97,49,"~/regicide-gen2-work/openings4.txt:49","w2064","n8bn",1/2-1/2,0.5,"repetition",83
+98,49,"~/regicide-gen2-work/openings4.txt:49","n8bn","w2064",1/2-1/2,0.5,"repetition",70
+100,50,"~/regicide-gen2-work/openings4.txt:50","n8bn","w2064",1/2-1/2,0.5,"repetition",101
+93,47,"~/regicide-gen2-work/openings4.txt:47","w2064","n8bn",0-1,0,"no legal moves",66
+103,52,"~/regicide-gen2-work/openings4.txt:52","w2064","n8bn",1/2-1/2,0.5,"repetition",107
+104,52,"~/regicide-gen2-work/openings4.txt:52","n8bn","w2064",1/2-1/2,0.5,"repetition",83
+74,37,"~/regicide-gen2-work/openings4.txt:37","n8bn","w2064",1-0,0,"no legal moves",187
+99,50,"~/regicide-gen2-work/openings4.txt:50","w2064","n8bn",1/2-1/2,0.5,"repetition",83
+106,53,"~/regicide-gen2-work/openings4.txt:53","n8bn","w2064",1/2-1/2,0.5,"repetition",68
+102,51,"~/regicide-gen2-work/openings4.txt:51","n8bn","w2064",1/2-1/2,0.5,"repetition",97
+105,53,"~/regicide-gen2-work/openings4.txt:53","w2064","n8bn",1/2-1/2,0.5,"repetition",115
+110,55,"~/regicide-gen2-work/openings4.txt:55","n8bn","w2064",1/2-1/2,0.5,"repetition",80
+107,54,"~/regicide-gen2-work/openings4.txt:54","w2064","n8bn",1-0,1,"no legal moves",137
+111,56,"~/regicide-gen2-work/openings4.txt:56","w2064","n8bn",1/2-1/2,0.5,"repetition",87
+112,56,"~/regicide-gen2-work/openings4.txt:56","n8bn","w2064",1/2-1/2,0.5,"repetition",74
+80,40,"~/regicide-gen2-work/openings4.txt:40","n8bn","w2064",1-0,0,"no legal moves",169
+113,57,"~/regicide-gen2-work/openings4.txt:57","w2064","n8bn",1/2-1/2,0.5,"repetition",68
+109,55,"~/regicide-gen2-work/openings4.txt:55","w2064","n8bn",1/2-1/2,0.5,"repetition",101
+108,54,"~/regicide-gen2-work/openings4.txt:54","n8bn","w2064",1-0,0,"no legal moves",115
+94,47,"~/regicide-gen2-work/openings4.txt:47","n8bn","w2064",0-1,1,"no legal moves",120
+114,57,"~/regicide-gen2-work/openings4.txt:57","n8bn","w2064",1/2-1/2,0.5,"repetition",77
+115,58,"~/regicide-gen2-work/openings4.txt:58","w2064","n8bn",1/2-1/2,0.5,"repetition",73
+118,59,"~/regicide-gen2-work/openings4.txt:59","n8bn","w2064",1/2-1/2,0.5,"repetition",71
+120,60,"~/regicide-gen2-work/openings4.txt:60","n8bn","w2064",1/2-1/2,0.5,"repetition",120
+123,62,"~/regicide-gen2-work/openings4.txt:62","w2064","n8bn",1/2-1/2,0.5,"repetition",85
+124,62,"~/regicide-gen2-work/openings4.txt:62","n8bn","w2064",1/2-1/2,0.5,"repetition",100
+117,59,"~/regicide-gen2-work/openings4.txt:59","w2064","n8bn",1/2-1/2,0.5,"repetition",89
+125,63,"~/regicide-gen2-work/openings4.txt:63","w2064","n8bn",1/2-1/2,0.5,"repetition",84
+116,58,"~/regicide-gen2-work/openings4.txt:58","n8bn","w2064",1/2-1/2,0.5,"repetition",121
+122,61,"~/regicide-gen2-work/openings4.txt:61","n8bn","w2064",1/2-1/2,0.5,"repetition",65
+119,60,"~/regicide-gen2-work/openings4.txt:60","w2064","n8bn",1/2-1/2,0.5,"repetition",58
+126,63,"~/regicide-gen2-work/openings4.txt:63","n8bn","w2064",1/2-1/2,0.5,"repetition",119
+132,66,"~/regicide-gen2-work/openings4.txt:66","n8bn","w2064",1/2-1/2,0.5,"repetition",83
+131,66,"~/regicide-gen2-work/openings4.txt:66","w2064","n8bn",1/2-1/2,0.5,"repetition",105
+127,64,"~/regicide-gen2-work/openings4.txt:64","w2064","n8bn",1/2-1/2,0.5,"repetition",145
+133,67,"~/regicide-gen2-work/openings4.txt:67","w2064","n8bn",1/2-1/2,0.5,"repetition",66
+130,65,"~/regicide-gen2-work/openings4.txt:65","n8bn","w2064",1/2-1/2,0.5,"repetition",103
+121,61,"~/regicide-gen2-work/openings4.txt:61","w2064","n8bn",1/2-1/2,0.5,"repetition",117
+134,67,"~/regicide-gen2-work/openings4.txt:67","n8bn","w2064",1/2-1/2,0.5,"repetition",97
+137,69,"~/regicide-gen2-work/openings4.txt:69","w2064","n8bn",1/2-1/2,0.5,"repetition",99
+140,70,"~/regicide-gen2-work/openings4.txt:70","n8bn","w2064",1/2-1/2,0.5,"repetition",65
+135,68,"~/regicide-gen2-work/openings4.txt:68","w2064","n8bn",1/2-1/2,0.5,"repetition",121
+138,69,"~/regicide-gen2-work/openings4.txt:69","n8bn","w2064",1/2-1/2,0.5,"repetition",75
+139,70,"~/regicide-gen2-work/openings4.txt:70","w2064","n8bn",1/2-1/2,0.5,"repetition",101
+141,71,"~/regicide-gen2-work/openings4.txt:71","w2064","n8bn",1/2-1/2,0.5,"repetition",69
+142,71,"~/regicide-gen2-work/openings4.txt:71","n8bn","w2064",1/2-1/2,0.5,"repetition",80
+129,65,"~/regicide-gen2-work/openings4.txt:65","w2064","n8bn",0-1,0,"no legal moves",104
+146,73,"~/regicide-gen2-work/openings4.txt:73","n8bn","w2064",1/2-1/2,0.5,"repetition",89
+128,64,"~/regicide-gen2-work/openings4.txt:64","n8bn","w2064",1-0,0,"no legal moves",143
+148,74,"~/regicide-gen2-work/openings4.txt:74","n8bn","w2064",1/2-1/2,0.5,"repetition",83
+143,72,"~/regicide-gen2-work/openings4.txt:72","w2064","n8bn",1/2-1/2,0.5,"repetition",103
+144,72,"~/regicide-gen2-work/openings4.txt:72","n8bn","w2064",1/2-1/2,0.5,"repetition",65
+149,75,"~/regicide-gen2-work/openings4.txt:75","w2064","n8bn",1/2-1/2,0.5,"repetition",86
+145,73,"~/regicide-gen2-work/openings4.txt:73","w2064","n8bn",1/2-1/2,0.5,"repetition",119
+150,75,"~/regicide-gen2-work/openings4.txt:75","n8bn","w2064",1/2-1/2,0.5,"repetition",71
+151,76,"~/regicide-gen2-work/openings4.txt:76","w2064","n8bn",1/2-1/2,0.5,"repetition",68
+153,77,"~/regicide-gen2-work/openings4.txt:77","w2064","n8bn",1/2-1/2,0.5,"repetition",80
+136,68,"~/regicide-gen2-work/openings4.txt:68","n8bn","w2064",0-1,1,"no legal moves",108
+152,76,"~/regicide-gen2-work/openings4.txt:76","n8bn","w2064",1/2-1/2,0.5,"repetition",82
+156,78,"~/regicide-gen2-work/openings4.txt:78","n8bn","w2064",1/2-1/2,0.5,"repetition",85
+155,78,"~/regicide-gen2-work/openings4.txt:78","w2064","n8bn",1/2-1/2,0.5,"repetition",87
+158,79,"~/regicide-gen2-work/openings4.txt:79","n8bn","w2064",1/2-1/2,0.5,"repetition",83
+157,79,"~/regicide-gen2-work/openings4.txt:79","w2064","n8bn",0-1,0,"no legal moves",70
+159,80,"~/regicide-gen2-work/openings4.txt:80","w2064","n8bn",1/2-1/2,0.5,"repetition",77
+101,51,"~/regicide-gen2-work/openings4.txt:51","w2064","n8bn",0-1,0,"no legal moves",312
+162,81,"~/regicide-gen2-work/openings4.txt:81","n8bn","w2064",1/2-1/2,0.5,"repetition",95
+147,74,"~/regicide-gen2-work/openings4.txt:74","w2064","n8bn",1-0,1,"no legal moves",151
+168,84,"~/regicide-gen2-work/openings4.txt:84","n8bn","w2064",1/2-1/2,0.5,"repetition",90
+167,84,"~/regicide-gen2-work/openings4.txt:84","w2064","n8bn",1/2-1/2,0.5,"repetition",102
+161,81,"~/regicide-gen2-work/openings4.txt:81","w2064","n8bn",1/2-1/2,0.5,"repetition",102
+154,77,"~/regicide-gen2-work/openings4.txt:77","n8bn","w2064",1-0,0,"no legal moves",143
+172,86,"~/regicide-gen2-work/openings4.txt:86","n8bn","w2064",1/2-1/2,0.5,"repetition",86
+160,80,"~/regicide-gen2-work/openings4.txt:80","n8bn","w2064",1/2-1/2,0.5,"repetition",130
+171,86,"~/regicide-gen2-work/openings4.txt:86","w2064","n8bn",1/2-1/2,0.5,"repetition",63
+173,87,"~/regicide-gen2-work/openings4.txt:87","w2064","n8bn",1/2-1/2,0.5,"repetition",85
+174,87,"~/regicide-gen2-work/openings4.txt:87","n8bn","w2064",1/2-1/2,0.5,"repetition",77
+176,88,"~/regicide-gen2-work/openings4.txt:88","n8bn","w2064",1/2-1/2,0.5,"repetition",71
+175,88,"~/regicide-gen2-work/openings4.txt:88","w2064","n8bn",1/2-1/2,0.5,"repetition",77
+169,85,"~/regicide-gen2-work/openings4.txt:85","w2064","n8bn",1-0,1,"no legal moves",151
+179,90,"~/regicide-gen2-work/openings4.txt:90","w2064","n8bn",1/2-1/2,0.5,"repetition",92
+180,90,"~/regicide-gen2-work/openings4.txt:90","n8bn","w2064",1/2-1/2,0.5,"repetition",60
+164,82,"~/regicide-gen2-work/openings4.txt:82","n8bn","w2064",0-1,1,"no legal moves",140
+181,91,"~/regicide-gen2-work/openings4.txt:91","w2064","n8bn",1/2-1/2,0.5,"repetition",85
+177,89,"~/regicide-gen2-work/openings4.txt:89","w2064","n8bn",1-0,1,"no legal moves",153
+163,82,"~/regicide-gen2-work/openings4.txt:82","w2064","n8bn",0-1,0,"no legal moves",174
+184,92,"~/regicide-gen2-work/openings4.txt:92","n8bn","w2064",1/2-1/2,0.5,"repetition",86
+183,92,"~/regicide-gen2-work/openings4.txt:92","w2064","n8bn",1/2-1/2,0.5,"repetition",79
+185,93,"~/regicide-gen2-work/openings4.txt:93","w2064","n8bn",1/2-1/2,0.5,"repetition",83
+186,93,"~/regicide-gen2-work/openings4.txt:93","n8bn","w2064",1/2-1/2,0.5,"repetition",79
+166,83,"~/regicide-gen2-work/openings4.txt:83","n8bn","w2064",1-0,0,"no legal moves",197
+188,94,"~/regicide-gen2-work/openings4.txt:94","n8bn","w2064",1/2-1/2,0.5,"repetition",75
+187,94,"~/regicide-gen2-work/openings4.txt:94","w2064","n8bn",1/2-1/2,0.5,"repetition",72
+182,91,"~/regicide-gen2-work/openings4.txt:91","n8bn","w2064",1/2-1/2,0.5,"repetition",136
+178,89,"~/regicide-gen2-work/openings4.txt:89","n8bn","w2064",1-0,0,"no legal moves",159
+170,85,"~/regicide-gen2-work/openings4.txt:85","n8bn","w2064",1-0,0,"no legal moves",167
+195,98,"~/regicide-gen2-work/openings4.txt:98","w2064","n8bn",1/2-1/2,0.5,"repetition",94
+192,96,"~/regicide-gen2-work/openings4.txt:96","n8bn","w2064",1/2-1/2,0.5,"repetition",74
+196,98,"~/regicide-gen2-work/openings4.txt:98","n8bn","w2064",1/2-1/2,0.5,"repetition",73
+193,97,"~/regicide-gen2-work/openings4.txt:97","w2064","n8bn",1/2-1/2,0.5,"repetition",142
+194,97,"~/regicide-gen2-work/openings4.txt:97","n8bn","w2064",1/2-1/2,0.5,"repetition",105
+197,99,"~/regicide-gen2-work/openings4.txt:99","w2064","n8bn",1/2-1/2,0.5,"repetition",72
+165,83,"~/regicide-gen2-work/openings4.txt:83","w2064","n8bn",1-0,1,"no legal moves",223
+189,95,"~/regicide-gen2-work/openings4.txt:95","w2064","n8bn",0-1,0,"no legal moves",100
+202,101,"~/regicide-gen2-work/openings4.txt:101","n8bn","w2064",1/2-1/2,0.5,"repetition",68
+201,101,"~/regicide-gen2-work/openings4.txt:101","w2064","n8bn",1/2-1/2,0.5,"repetition",91
+205,103,"~/regicide-gen2-work/openings4.txt:103","w2064","n8bn",1/2-1/2,0.5,"repetition",77
+200,100,"~/regicide-gen2-work/openings4.txt:100","n8bn","w2064",1/2-1/2,0.5,"repetition",81
+190,95,"~/regicide-gen2-work/openings4.txt:95","n8bn","w2064",0-1,1,"no legal moves",162
+198,99,"~/regicide-gen2-work/openings4.txt:99","n8bn","w2064",0-1,1,"no legal moves",88
+207,104,"~/regicide-gen2-work/openings4.txt:104","w2064","n8bn",1/2-1/2,0.5,"repetition",95
+208,104,"~/regicide-gen2-work/openings4.txt:104","n8bn","w2064",1/2-1/2,0.5,"repetition",91
+206,103,"~/regicide-gen2-work/openings4.txt:103","n8bn","w2064",1/2-1/2,0.5,"repetition",102
+191,96,"~/regicide-gen2-work/openings4.txt:96","w2064","n8bn",1/2-1/2,0.5,"repetition",163
+212,106,"~/regicide-gen2-work/openings4.txt:106","n8bn","w2064",1/2-1/2,0.5,"repetition",87
+214,107,"~/regicide-gen2-work/openings4.txt:107","n8bn","w2064",1/2-1/2,0.5,"repetition",107
+213,107,"~/regicide-gen2-work/openings4.txt:107","w2064","n8bn",1/2-1/2,0.5,"repetition",80
+215,108,"~/regicide-gen2-work/openings4.txt:108","w2064","n8bn",1/2-1/2,0.5,"repetition",71
+199,100,"~/regicide-gen2-work/openings4.txt:100","w2064","n8bn",0-1,0,"no legal moves",128
+209,105,"~/regicide-gen2-work/openings4.txt:105","w2064","n8bn",1-0,1,"no legal moves",131
+217,109,"~/regicide-gen2-work/openings4.txt:109","w2064","n8bn",1/2-1/2,0.5,"repetition",97
+216,108,"~/regicide-gen2-work/openings4.txt:108","n8bn","w2064",1/2-1/2,0.5,"repetition",85
+203,102,"~/regicide-gen2-work/openings4.txt:102","w2064","n8bn",0-1,0,"no legal moves",130
+220,110,"~/regicide-gen2-work/openings4.txt:110","n8bn","w2064",1/2-1/2,0.5,"repetition",86
+224,112,"~/regicide-gen2-work/openings4.txt:112","n8bn","w2064",1/2-1/2,0.5,"repetition",71
+221,111,"~/regicide-gen2-work/openings4.txt:111","w2064","n8bn",1-0,1,"no legal moves",65
+210,105,"~/regicide-gen2-work/openings4.txt:105","n8bn","w2064",1-0,0,"no legal moves",123
+223,112,"~/regicide-gen2-work/openings4.txt:112","w2064","n8bn",1/2-1/2,0.5,"repetition",91
+225,113,"~/regicide-gen2-work/openings4.txt:113","w2064","n8bn",1/2-1/2,0.5,"repetition",81
+226,113,"~/regicide-gen2-work/openings4.txt:113","n8bn","w2064",1/2-1/2,0.5,"repetition",74
+211,106,"~/regicide-gen2-work/openings4.txt:106","w2064","n8bn",0-1,0,"no legal moves",142
+204,102,"~/regicide-gen2-work/openings4.txt:102","n8bn","w2064",0-1,1,"no legal moves",186
+219,110,"~/regicide-gen2-work/openings4.txt:110","w2064","n8bn",1-0,1,"no legal moves",169
+229,115,"~/regicide-gen2-work/openings4.txt:115","w2064","n8bn",0-1,0,"no legal moves",118
+228,114,"~/regicide-gen2-work/openings4.txt:114","n8bn","w2064",0-1,1,"no legal moves",88
+234,117,"~/regicide-gen2-work/openings4.txt:117","n8bn","w2064",1/2-1/2,0.5,"repetition",91
+227,114,"~/regicide-gen2-work/openings4.txt:114","w2064","n8bn",0-1,0,"no legal moves",82
+230,115,"~/regicide-gen2-work/openings4.txt:115","n8bn","w2064",0-1,1,"no legal moves",68
+233,117,"~/regicide-gen2-work/openings4.txt:117","w2064","n8bn",1/2-1/2,0.5,"repetition",91
+236,118,"~/regicide-gen2-work/openings4.txt:118","n8bn","w2064",1/2-1/2,0.5,"repetition",63
+239,120,"~/regicide-gen2-work/openings4.txt:120","w2064","n8bn",1/2-1/2,0.5,"repetition",111
+235,118,"~/regicide-gen2-work/openings4.txt:118","w2064","n8bn",1/2-1/2,0.5,"repetition",63
+237,119,"~/regicide-gen2-work/openings4.txt:119","w2064","n8bn",1/2-1/2,0.5,"repetition",73
+238,119,"~/regicide-gen2-work/openings4.txt:119","n8bn","w2064",1/2-1/2,0.5,"repetition",74
+222,111,"~/regicide-gen2-work/openings4.txt:111","n8bn","w2064",1-0,0,"no legal moves",179
+218,109,"~/regicide-gen2-work/openings4.txt:109","n8bn","w2064",1-0,0,"no legal moves",207
+240,120,"~/regicide-gen2-work/openings4.txt:120","n8bn","w2064",1/2-1/2,0.5,"repetition",106
+244,122,"~/regicide-gen2-work/openings4.txt:122","n8bn","w2064",1/2-1/2,0.5,"repetition",74
+243,122,"~/regicide-gen2-work/openings4.txt:122","w2064","n8bn",1/2-1/2,0.5,"repetition",80
+231,116,"~/regicide-gen2-work/openings4.txt:116","w2064","n8bn",1-0,1,"no legal moves",173
+245,123,"~/regicide-gen2-work/openings4.txt:123","w2064","n8bn",1/2-1/2,0.5,"repetition",97
+246,123,"~/regicide-gen2-work/openings4.txt:123","n8bn","w2064",1/2-1/2,0.5,"repetition",42
+249,125,"~/regicide-gen2-work/openings4.txt:125","w2064","n8bn",1/2-1/2,0.5,"repetition",85
+248,124,"~/regicide-gen2-work/openings4.txt:124","n8bn","w2064",1/2-1/2,0.5,"repetition",97
+250,125,"~/regicide-gen2-work/openings4.txt:125","n8bn","w2064",1/2-1/2,0.5,"repetition",91
+241,121,"~/regicide-gen2-work/openings4.txt:121","w2064","n8bn",1-0,1,"no legal moves",123
+247,124,"~/regicide-gen2-work/openings4.txt:124","w2064","n8bn",1/2-1/2,0.5,"repetition",92
+242,121,"~/regicide-gen2-work/openings4.txt:121","n8bn","w2064",1-0,0,"no legal moves",125
+251,126,"~/regicide-gen2-work/openings4.txt:126","w2064","n8bn",1/2-1/2,0.5,"repetition",95
+257,129,"~/regicide-gen2-work/openings4.txt:129","w2064","n8bn",1/2-1/2,0.5,"repetition",82
+258,129,"~/regicide-gen2-work/openings4.txt:129","n8bn","w2064",1/2-1/2,0.5,"repetition",76
+252,126,"~/regicide-gen2-work/openings4.txt:126","n8bn","w2064",1/2-1/2,0.5,"repetition",100
+260,130,"~/regicide-gen2-work/openings4.txt:130","n8bn","w2064",1/2-1/2,0.5,"repetition",69
+256,128,"~/regicide-gen2-work/openings4.txt:128","n8bn","w2064",1-0,0,"no legal moves",119
+261,131,"~/regicide-gen2-work/openings4.txt:131","w2064","n8bn",1/2-1/2,0.5,"repetition",95
+259,130,"~/regicide-gen2-work/openings4.txt:130","w2064","n8bn",1/2-1/2,0.5,"repetition",83
+255,128,"~/regicide-gen2-work/openings4.txt:128","w2064","n8bn",1-0,1,"no legal moves",113
+262,131,"~/regicide-gen2-work/openings4.txt:131","n8bn","w2064",1/2-1/2,0.5,"repetition",59
+263,132,"~/regicide-gen2-work/openings4.txt:132","w2064","n8bn",1/2-1/2,0.5,"repetition",64
+264,132,"~/regicide-gen2-work/openings4.txt:132","n8bn","w2064",1/2-1/2,0.5,"repetition",83
+253,127,"~/regicide-gen2-work/openings4.txt:127","w2064","n8bn",1-0,1,"no legal moves",125
+265,133,"~/regicide-gen2-work/openings4.txt:133","w2064","n8bn",1/2-1/2,0.5,"repetition",68
+266,133,"~/regicide-gen2-work/openings4.txt:133","n8bn","w2064",1/2-1/2,0.5,"repetition",70
+254,127,"~/regicide-gen2-work/openings4.txt:127","n8bn","w2064",1-0,0,"no legal moves",75
+267,134,"~/regicide-gen2-work/openings4.txt:134","w2064","n8bn",1/2-1/2,0.5,"repetition",93
+271,136,"~/regicide-gen2-work/openings4.txt:136","w2064","n8bn",1/2-1/2,0.5,"repetition",80
+272,136,"~/regicide-gen2-work/openings4.txt:136","n8bn","w2064",1/2-1/2,0.5,"repetition",83
+268,134,"~/regicide-gen2-work/openings4.txt:134","n8bn","w2064",1/2-1/2,0.5,"repetition",60
+232,116,"~/regicide-gen2-work/openings4.txt:116","n8bn","w2064",1-0,0,"no legal moves",191
+274,137,"~/regicide-gen2-work/openings4.txt:137","n8bn","w2064",1/2-1/2,0.5,"repetition",91
+276,138,"~/regicide-gen2-work/openings4.txt:138","n8bn","w2064",1/2-1/2,0.5,"repetition",95
+273,137,"~/regicide-gen2-work/openings4.txt:137","w2064","n8bn",1/2-1/2,0.5,"repetition",103
+278,139,"~/regicide-gen2-work/openings4.txt:139","n8bn","w2064",1/2-1/2,0.5,"repetition",91
+279,140,"~/regicide-gen2-work/openings4.txt:140","w2064","n8bn",1/2-1/2,0.5,"repetition",95
+275,138,"~/regicide-gen2-work/openings4.txt:138","w2064","n8bn",1/2-1/2,0.5,"repetition",66
+277,139,"~/regicide-gen2-work/openings4.txt:139","w2064","n8bn",1/2-1/2,0.5,"repetition",82
+280,140,"~/regicide-gen2-work/openings4.txt:140","n8bn","w2064",1/2-1/2,0.5,"repetition",82
+282,141,"~/regicide-gen2-work/openings4.txt:141","n8bn","w2064",1/2-1/2,0.5,"repetition",75
+281,141,"~/regicide-gen2-work/openings4.txt:141","w2064","n8bn",1/2-1/2,0.5,"repetition",66
+283,142,"~/regicide-gen2-work/openings4.txt:142","w2064","n8bn",1/2-1/2,0.5,"repetition",99
+287,144,"~/regicide-gen2-work/openings4.txt:144","w2064","n8bn",1/2-1/2,0.5,"repetition",88
+286,143,"~/regicide-gen2-work/openings4.txt:143","n8bn","w2064",1/2-1/2,0.5,"repetition",77
+288,144,"~/regicide-gen2-work/openings4.txt:144","n8bn","w2064",1/2-1/2,0.5,"repetition",97
+285,143,"~/regicide-gen2-work/openings4.txt:143","w2064","n8bn",1/2-1/2,0.5,"repetition",91
+289,145,"~/regicide-gen2-work/openings4.txt:145","w2064","n8bn",0-1,0,"no legal moves",56
+290,145,"~/regicide-gen2-work/openings4.txt:145","n8bn","w2064",0-1,1,"no legal moves",60
+291,146,"~/regicide-gen2-work/openings4.txt:146","w2064","n8bn",0-1,0,"no legal moves",66
+293,147,"~/regicide-gen2-work/openings4.txt:147","w2064","n8bn",0-1,0,"no legal moves",126
+284,142,"~/regicide-gen2-work/openings4.txt:142","n8bn","w2064",1-0,0,"no legal moves",143
+294,147,"~/regicide-gen2-work/openings4.txt:147","n8bn","w2064",0-1,1,"no legal moves",118
+269,135,"~/regicide-gen2-work/openings4.txt:135","w2064","n8bn",1-0,1,"no legal moves",215
+295,148,"~/regicide-gen2-work/openings4.txt:148","w2064","n8bn",1-0,1,"no legal moves",61
+299,150,"~/regicide-gen2-work/openings4.txt:150","w2064","n8bn",1/2-1/2,0.5,"repetition",105
+300,150,"~/regicide-gen2-work/openings4.txt:150","n8bn","w2064",1/2-1/2,0.5,"repetition",89
+297,149,"~/regicide-gen2-work/openings4.txt:149","w2064","n8bn",1-0,1,"no legal moves",139
+302,151,"~/regicide-gen2-work/openings4.txt:151","n8bn","w2064",1/2-1/2,0.5,"repetition",61
+270,135,"~/regicide-gen2-work/openings4.txt:135","n8bn","w2064",1-0,0,"no legal moves",217
+301,151,"~/regicide-gen2-work/openings4.txt:151","w2064","n8bn",1/2-1/2,0.5,"repetition",105
+303,152,"~/regicide-gen2-work/openings4.txt:152","w2064","n8bn",1-0,1,"no legal moves",121
+307,154,"~/regicide-gen2-work/openings4.txt:154","w2064","n8bn",1/2-1/2,0.5,"repetition",79
+308,154,"~/regicide-gen2-work/openings4.txt:154","n8bn","w2064",1/2-1/2,0.5,"repetition",63
+306,153,"~/regicide-gen2-work/openings4.txt:153","n8bn","w2064",1-0,0,"no legal moves",117
+309,155,"~/regicide-gen2-work/openings4.txt:155","w2064","n8bn",1/2-1/2,0.5,"repetition",91
+310,155,"~/regicide-gen2-work/openings4.txt:155","n8bn","w2064",1/2-1/2,0.5,"repetition",101
+311,156,"~/regicide-gen2-work/openings4.txt:156","w2064","n8bn",1/2-1/2,0.5,"repetition",115
+305,153,"~/regicide-gen2-work/openings4.txt:153","w2064","n8bn",1-0,1,"no legal moves",169
+298,149,"~/regicide-gen2-work/openings4.txt:149","n8bn","w2064",1-0,0,"no legal moves",113
+312,156,"~/regicide-gen2-work/openings4.txt:156","n8bn","w2064",1/2-1/2,0.5,"repetition",101
+304,152,"~/regicide-gen2-work/openings4.txt:152","n8bn","w2064",1-0,0,"no legal moves",79
+318,159,"~/regicide-gen2-work/openings4.txt:159","n8bn","w2064",1/2-1/2,0.5,"repetition",59
+315,158,"~/regicide-gen2-work/openings4.txt:158","w2064","n8bn",1-0,1,"no legal moves",127
+317,159,"~/regicide-gen2-work/openings4.txt:159","w2064","n8bn",1/2-1/2,0.5,"repetition",74
+320,160,"~/regicide-gen2-work/openings4.txt:160","n8bn","w2064",1/2-1/2,0.5,"repetition",105
+319,160,"~/regicide-gen2-work/openings4.txt:160","w2064","n8bn",1/2-1/2,0.5,"repetition",90
+314,157,"~/regicide-gen2-work/openings4.txt:157","n8bn","w2064",1-0,0,"no legal moves",155
+296,148,"~/regicide-gen2-work/openings4.txt:148","n8bn","w2064",1-0,0,"no legal moves",179
+323,162,"~/regicide-gen2-work/openings4.txt:162","w2064","n8bn",1/2-1/2,0.5,"repetition",114
+313,157,"~/regicide-gen2-work/openings4.txt:157","w2064","n8bn",1-0,1,"no legal moves",163
+322,161,"~/regicide-gen2-work/openings4.txt:161","n8bn","w2064",1/2-1/2,0.5,"repetition",82
+324,162,"~/regicide-gen2-work/openings4.txt:162","n8bn","w2064",1/2-1/2,0.5,"repetition",93
+292,146,"~/regicide-gen2-work/openings4.txt:146","n8bn","w2064",0-1,1,"no legal moves",250
+321,161,"~/regicide-gen2-work/openings4.txt:161","w2064","n8bn",1/2-1/2,0.5,"repetition",95
+328,164,"~/regicide-gen2-work/openings4.txt:164","n8bn","w2064",1/2-1/2,0.5,"repetition",76
+325,163,"~/regicide-gen2-work/openings4.txt:163","w2064","n8bn",1/2-1/2,0.5,"repetition",69
+332,166,"~/regicide-gen2-work/openings4.txt:166","n8bn","w2064",1/2-1/2,0.5,"repetition",64
+331,166,"~/regicide-gen2-work/openings4.txt:166","w2064","n8bn",1/2-1/2,0.5,"repetition",64
+333,167,"~/regicide-gen2-work/openings4.txt:167","w2064","n8bn",1/2-1/2,0.5,"repetition",65
+334,167,"~/regicide-gen2-work/openings4.txt:167","n8bn","w2064",1/2-1/2,0.5,"repetition",94
+329,165,"~/regicide-gen2-work/openings4.txt:165","w2064","n8bn",1/2-1/2,0.5,"repetition",103
+335,168,"~/regicide-gen2-work/openings4.txt:168","w2064","n8bn",1/2-1/2,0.5,"repetition",89
+336,168,"~/regicide-gen2-work/openings4.txt:168","n8bn","w2064",1/2-1/2,0.5,"repetition",86
+330,165,"~/regicide-gen2-work/openings4.txt:165","n8bn","w2064",1/2-1/2,0.5,"repetition",95
+316,158,"~/regicide-gen2-work/openings4.txt:158","n8bn","w2064",1-0,0,"no legal moves",195
+339,170,"~/regicide-gen2-work/openings4.txt:170","w2064","n8bn",1/2-1/2,0.5,"repetition",77
+340,170,"~/regicide-gen2-work/openings4.txt:170","n8bn","w2064",1/2-1/2,0.5,"repetition",88
+341,171,"~/regicide-gen2-work/openings4.txt:171","w2064","n8bn",1/2-1/2,0.5,"repetition",79
+327,164,"~/regicide-gen2-work/openings4.txt:164","w2064","n8bn",1/2-1/2,0.5,"repetition",121
+342,171,"~/regicide-gen2-work/openings4.txt:171","n8bn","w2064",1/2-1/2,0.5,"repetition",91
+343,172,"~/regicide-gen2-work/openings4.txt:172","w2064","n8bn",0-1,0,"no legal moves",100
+349,175,"~/regicide-gen2-work/openings4.txt:175","w2064","n8bn",1/2-1/2,0.5,"repetition",82
+338,169,"~/regicide-gen2-work/openings4.txt:169","n8bn","w2064",1-0,0,"no legal moves",133
+344,172,"~/regicide-gen2-work/openings4.txt:172","n8bn","w2064",0-1,1,"no legal moves",116
+326,163,"~/regicide-gen2-work/openings4.txt:163","n8bn","w2064",0-1,1,"no legal moves",188
+348,174,"~/regicide-gen2-work/openings4.txt:174","n8bn","w2064",0-1,1,"no legal moves",102
+352,176,"~/regicide-gen2-work/openings4.txt:176","n8bn","w2064",1/2-1/2,0.5,"repetition",79
+346,173,"~/regicide-gen2-work/openings4.txt:173","n8bn","w2064",0-1,1,"no legal moves",88
+350,175,"~/regicide-gen2-work/openings4.txt:175","n8bn","w2064",1/2-1/2,0.5,"repetition",111
+345,173,"~/regicide-gen2-work/openings4.txt:173","w2064","n8bn",0-1,0,"no legal moves",84
+351,176,"~/regicide-gen2-work/openings4.txt:176","w2064","n8bn",1/2-1/2,0.5,"repetition",83
+353,177,"~/regicide-gen2-work/openings4.txt:177","w2064","n8bn",1/2-1/2,0.5,"repetition",71
+357,179,"~/regicide-gen2-work/openings4.txt:179","w2064","n8bn",1/2-1/2,0.5,"repetition",72
+355,178,"~/regicide-gen2-work/openings4.txt:178","w2064","n8bn",1/2-1/2,0.5,"repetition",95
+358,179,"~/regicide-gen2-work/openings4.txt:179","n8bn","w2064",1/2-1/2,0.5,"repetition",81
+356,178,"~/regicide-gen2-work/openings4.txt:178","n8bn","w2064",1/2-1/2,0.5,"repetition",77
+354,177,"~/regicide-gen2-work/openings4.txt:177","n8bn","w2064",1/2-1/2,0.5,"repetition",86
+359,180,"~/regicide-gen2-work/openings4.txt:180","w2064","n8bn",1/2-1/2,0.5,"repetition",75
+364,182,"~/regicide-gen2-work/openings4.txt:182","n8bn","w2064",1/2-1/2,0.5,"repetition",87
+360,180,"~/regicide-gen2-work/openings4.txt:180","n8bn","w2064",1/2-1/2,0.5,"repetition",83
+363,182,"~/regicide-gen2-work/openings4.txt:182","w2064","n8bn",1/2-1/2,0.5,"repetition",95
+361,181,"~/regicide-gen2-work/openings4.txt:181","w2064","n8bn",1-0,1,"no legal moves",109
+337,169,"~/regicide-gen2-work/openings4.txt:169","w2064","n8bn",1-0,1,"no legal moves",207
+366,183,"~/regicide-gen2-work/openings4.txt:183","n8bn","w2064",1/2-1/2,0.5,"repetition",95
+367,184,"~/regicide-gen2-work/openings4.txt:184","w2064","n8bn",1/2-1/2,0.5,"repetition",88
+365,183,"~/regicide-gen2-work/openings4.txt:183","w2064","n8bn",1/2-1/2,0.5,"repetition",69
+369,185,"~/regicide-gen2-work/openings4.txt:185","w2064","n8bn",1/2-1/2,0.5,"repetition",75
+370,185,"~/regicide-gen2-work/openings4.txt:185","n8bn","w2064",1/2-1/2,0.5,"repetition",103
+368,184,"~/regicide-gen2-work/openings4.txt:184","n8bn","w2064",1/2-1/2,0.5,"repetition",63
+372,186,"~/regicide-gen2-work/openings4.txt:186","n8bn","w2064",1/2-1/2,0.5,"repetition",74
+377,189,"~/regicide-gen2-work/openings4.txt:189","w2064","n8bn",1/2-1/2,0.5,"repetition",89
+371,186,"~/regicide-gen2-work/openings4.txt:186","w2064","n8bn",1/2-1/2,0.5,"repetition",58
+379,190,"~/regicide-gen2-work/openings4.txt:190","w2064","n8bn",1/2-1/2,0.5,"repetition",79
+378,189,"~/regicide-gen2-work/openings4.txt:189","n8bn","w2064",1/2-1/2,0.5,"repetition",82
+347,174,"~/regicide-gen2-work/openings4.txt:174","w2064","n8bn",0-1,0,"no legal moves",204
+381,191,"~/regicide-gen2-work/openings4.txt:191","w2064","n8bn",1/2-1/2,0.5,"repetition",82
+373,187,"~/regicide-gen2-work/openings4.txt:187","w2064","n8bn",1-0,1,"no legal moves",105
+383,192,"~/regicide-gen2-work/openings4.txt:192","w2064","n8bn",1/2-1/2,0.5,"repetition",69
+382,191,"~/regicide-gen2-work/openings4.txt:191","n8bn","w2064",1/2-1/2,0.5,"repetition",76
+380,190,"~/regicide-gen2-work/openings4.txt:190","n8bn","w2064",1/2-1/2,0.5,"repetition",90
+374,187,"~/regicide-gen2-work/openings4.txt:187","n8bn","w2064",1-0,0,"no legal moves",105
+384,192,"~/regicide-gen2-work/openings4.txt:192","n8bn","w2064",1/2-1/2,0.5,"repetition",65
+387,194,"~/regicide-gen2-work/openings4.txt:194","w2064","n8bn",1/2-1/2,0.5,"repetition",100
+391,196,"~/regicide-gen2-work/openings4.txt:196","w2064","n8bn",1/2-1/2,0.5,"repetition",73
+388,194,"~/regicide-gen2-work/openings4.txt:194","n8bn","w2064",1/2-1/2,0.5,"repetition",87
+362,181,"~/regicide-gen2-work/openings4.txt:181","n8bn","w2064",1-0,0,"no legal moves",167
+389,195,"~/regicide-gen2-work/openings4.txt:195","w2064","n8bn",1/2-1/2,0.5,"repetition",44
+395,198,"~/regicide-gen2-work/openings4.txt:198","w2064","n8bn",1/2-1/2,0.5,"repetition",81
+385,193,"~/regicide-gen2-work/openings4.txt:193","w2064","n8bn",1-0,1,"no legal moves",135
+392,196,"~/regicide-gen2-work/openings4.txt:196","n8bn","w2064",1/2-1/2,0.5,"repetition",88
+390,195,"~/regicide-gen2-work/openings4.txt:195","n8bn","w2064",1/2-1/2,0.5,"repetition",99
+375,188,"~/regicide-gen2-work/openings4.txt:188","w2064","n8bn",1/2-1/2,0.5,"repetition",150
+396,198,"~/regicide-gen2-work/openings4.txt:198","n8bn","w2064",1/2-1/2,0.5,"repetition",88
+393,197,"~/regicide-gen2-work/openings4.txt:197","w2064","n8bn",1/2-1/2,0.5,"repetition",82
+400,200,"~/regicide-gen2-work/openings4.txt:200","n8bn","w2064",1/2-1/2,0.5,"repetition",74
+399,200,"~/regicide-gen2-work/openings4.txt:200","w2064","n8bn",1/2-1/2,0.5,"repetition",99
+402,201,"~/regicide-gen2-work/openings4.txt:201","n8bn","w2064",0-1,1,"no legal moves",76
+404,202,"~/regicide-gen2-work/openings4.txt:202","n8bn","w2064",0-1,1,"no legal moves",114
+397,199,"~/regicide-gen2-work/openings4.txt:199","w2064","n8bn",1-0,1,"no legal moves",151
+403,202,"~/regicide-gen2-work/openings4.txt:202","w2064","n8bn",0-1,0,"no legal moves",96
+405,203,"~/regicide-gen2-work/openings4.txt:203","w2064","n8bn",0-1,0,"no legal moves",58
+394,197,"~/regicide-gen2-work/openings4.txt:197","n8bn","w2064",0-1,1,"no legal moves",156
+406,203,"~/regicide-gen2-work/openings4.txt:203","n8bn","w2064",0-1,1,"no legal moves",128
+376,188,"~/regicide-gen2-work/openings4.txt:188","n8bn","w2064",1-0,0,"no legal moves",239
+386,193,"~/regicide-gen2-work/openings4.txt:193","n8bn","w2064",1-0,0,"no legal moves",189
+398,199,"~/regicide-gen2-work/openings4.txt:199","n8bn","w2064",1-0,0,"no legal moves",145
+407,204,"~/regicide-gen2-work/openings4.txt:204","w2064","n8bn",1-0,1,"no legal moves",125
+411,206,"~/regicide-gen2-work/openings4.txt:206","w2064","n8bn",1-0,1,"no legal moves",65
+409,205,"~/regicide-gen2-work/openings4.txt:205","w2064","n8bn",1-0,1,"no legal moves",143
+413,207,"~/regicide-gen2-work/openings4.txt:207","w2064","n8bn",1-0,1,"no legal moves",63
+414,207,"~/regicide-gen2-work/openings4.txt:207","n8bn","w2064",1-0,0,"no legal moves",121
+412,206,"~/regicide-gen2-work/openings4.txt:206","n8bn","w2064",1-0,0,"no legal moves",139
+401,201,"~/regicide-gen2-work/openings4.txt:201","w2064","n8bn",0-1,0,"no legal moves",194
+416,208,"~/regicide-gen2-work/openings4.txt:208","n8bn","w2064",1-0,0,"no legal moves",83
+410,205,"~/regicide-gen2-work/openings4.txt:205","n8bn","w2064",1-0,0,"no legal moves",147
+420,210,"~/regicide-gen2-work/openings4.txt:210","n8bn","w2064",1/2-1/2,0.5,"repetition",109
+419,210,"~/regicide-gen2-work/openings4.txt:210","w2064","n8bn",1/2-1/2,0.5,"repetition",86
+408,204,"~/regicide-gen2-work/openings4.txt:204","n8bn","w2064",1-0,0,"no legal moves",157
+418,209,"~/regicide-gen2-work/openings4.txt:209","n8bn","w2064",1-0,0,"no legal moves",111
+423,212,"~/regicide-gen2-work/openings4.txt:212","w2064","n8bn",1/2-1/2,0.5,"repetition",105
+424,212,"~/regicide-gen2-work/openings4.txt:212","n8bn","w2064",1/2-1/2,0.5,"repetition",69
+425,213,"~/regicide-gen2-work/openings4.txt:213","w2064","n8bn",1/2-1/2,0.5,"repetition",64
+415,208,"~/regicide-gen2-work/openings4.txt:208","w2064","n8bn",1-0,1,"no legal moves",139
+428,214,"~/regicide-gen2-work/openings4.txt:214","n8bn","w2064",1/2-1/2,0.5,"repetition",89
+426,213,"~/regicide-gen2-work/openings4.txt:213","n8bn","w2064",1/2-1/2,0.5,"repetition",85
+430,215,"~/regicide-gen2-work/openings4.txt:215","n8bn","w2064",1/2-1/2,0.5,"repetition",75
+429,215,"~/regicide-gen2-work/openings4.txt:215","w2064","n8bn",1/2-1/2,0.5,"repetition",76
+427,214,"~/regicide-gen2-work/openings4.txt:214","w2064","n8bn",1/2-1/2,0.5,"repetition",117
+431,216,"~/regicide-gen2-work/openings4.txt:216","w2064","n8bn",1/2-1/2,0.5,"repetition",73
+434,217,"~/regicide-gen2-work/openings4.txt:217","n8bn","w2064",1/2-1/2,0.5,"repetition",78
+421,211,"~/regicide-gen2-work/openings4.txt:211","w2064","n8bn",1/2-1/2,0.5,"repetition",109
+433,217,"~/regicide-gen2-work/openings4.txt:217","w2064","n8bn",1/2-1/2,0.5,"repetition",87
+437,219,"~/regicide-gen2-work/openings4.txt:219","w2064","n8bn",1/2-1/2,0.5,"repetition",85
+435,218,"~/regicide-gen2-work/openings4.txt:218","w2064","n8bn",1/2-1/2,0.5,"repetition",82
+438,219,"~/regicide-gen2-work/openings4.txt:219","n8bn","w2064",1/2-1/2,0.5,"repetition",126
+439,220,"~/regicide-gen2-work/openings4.txt:220","w2064","n8bn",1/2-1/2,0.5,"repetition",95
+442,221,"~/regicide-gen2-work/openings4.txt:221","n8bn","w2064",1/2-1/2,0.5,"repetition",72
+440,220,"~/regicide-gen2-work/openings4.txt:220","n8bn","w2064",1/2-1/2,0.5,"repetition",85
+441,221,"~/regicide-gen2-work/openings4.txt:221","w2064","n8bn",1/2-1/2,0.5,"repetition",64
+436,218,"~/regicide-gen2-work/openings4.txt:218","n8bn","w2064",1/2-1/2,0.5,"repetition",87
+443,222,"~/regicide-gen2-work/openings4.txt:222","w2064","n8bn",1/2-1/2,0.5,"repetition",67
+444,222,"~/regicide-gen2-work/openings4.txt:222","n8bn","w2064",1/2-1/2,0.5,"repetition",87
+446,223,"~/regicide-gen2-work/openings4.txt:223","n8bn","w2064",1/2-1/2,0.5,"repetition",68
+445,223,"~/regicide-gen2-work/openings4.txt:223","w2064","n8bn",1/2-1/2,0.5,"repetition",79
+417,209,"~/regicide-gen2-work/openings4.txt:209","w2064","n8bn",1-0,1,"no legal moves",201
+453,227,"~/regicide-gen2-work/openings4.txt:227","w2064","n8bn",1/2-1/2,0.5,"repetition",93
+449,225,"~/regicide-gen2-work/openings4.txt:225","w2064","n8bn",1/2-1/2,0.5,"repetition",99
+454,227,"~/regicide-gen2-work/openings4.txt:227","n8bn","w2064",1/2-1/2,0.5,"repetition",79
+455,228,"~/regicide-gen2-work/openings4.txt:228","w2064","n8bn",1/2-1/2,0.5,"repetition",91
+456,228,"~/regicide-gen2-work/openings4.txt:228","n8bn","w2064",1/2-1/2,0.5,"repetition",83
+450,225,"~/regicide-gen2-work/openings4.txt:225","n8bn","w2064",1-0,0,"no legal moves",143
+457,229,"~/regicide-gen2-work/openings4.txt:229","w2064","n8bn",1/2-1/2,0.5,"repetition",97
+451,226,"~/regicide-gen2-work/openings4.txt:226","w2064","n8bn",1-0,1,"no legal moves",141
+458,229,"~/regicide-gen2-work/openings4.txt:229","n8bn","w2064",1/2-1/2,0.5,"repetition",83
+422,211,"~/regicide-gen2-work/openings4.txt:211","n8bn","w2064",1-0,0,"no legal moves",221
+460,230,"~/regicide-gen2-work/openings4.txt:230","n8bn","w2064",1/2-1/2,0.5,"repetition",83
+459,230,"~/regicide-gen2-work/openings4.txt:230","w2064","n8bn",1/2-1/2,0.5,"repetition",105
+463,232,"~/regicide-gen2-work/openings4.txt:232","w2064","n8bn",1/2-1/2,0.5,"repetition",85
+448,224,"~/regicide-gen2-work/openings4.txt:224","n8bn","w2064",0-1,1,"no legal moves",156
+432,216,"~/regicide-gen2-work/openings4.txt:216","n8bn","w2064",1-0,0,"no legal moves",215
+466,233,"~/regicide-gen2-work/openings4.txt:233","n8bn","w2064",1/2-1/2,0.5,"repetition",113
+462,231,"~/regicide-gen2-work/openings4.txt:231","n8bn","w2064",1/2-1/2,0.5,"repetition",91
+467,234,"~/regicide-gen2-work/openings4.txt:234","w2064","n8bn",1/2-1/2,0.5,"repetition",73
+470,235,"~/regicide-gen2-work/openings4.txt:235","n8bn","w2064",1/2-1/2,0.5,"repetition",96
+468,234,"~/regicide-gen2-work/openings4.txt:234","n8bn","w2064",1/2-1/2,0.5,"repetition",102
+471,236,"~/regicide-gen2-work/openings4.txt:236","w2064","n8bn",1/2-1/2,0.5,"repetition",97
+474,237,"~/regicide-gen2-work/openings4.txt:237","n8bn","w2064",1/2-1/2,0.5,"repetition",106
+469,235,"~/regicide-gen2-work/openings4.txt:235","w2064","n8bn",1/2-1/2,0.5,"repetition",91
+473,237,"~/regicide-gen2-work/openings4.txt:237","w2064","n8bn",1/2-1/2,0.5,"repetition",87
+472,236,"~/regicide-gen2-work/openings4.txt:236","n8bn","w2064",1/2-1/2,0.5,"repetition",85
+464,232,"~/regicide-gen2-work/openings4.txt:232","n8bn","w2064",1/2-1/2,0.5,"repetition",122
+475,238,"~/regicide-gen2-work/openings4.txt:238","w2064","n8bn",1/2-1/2,0.5,"repetition",74
+476,238,"~/regicide-gen2-work/openings4.txt:238","n8bn","w2064",1/2-1/2,0.5,"repetition",87
+477,239,"~/regicide-gen2-work/openings4.txt:239","w2064","n8bn",1/2-1/2,0.5,"repetition",81
+461,231,"~/regicide-gen2-work/openings4.txt:231","w2064","n8bn",1-0,1,"no legal moves",175
+479,240,"~/regicide-gen2-work/openings4.txt:240","w2064","n8bn",0-1,0,"no legal moves",90
+483,242,"~/regicide-gen2-work/openings4.txt:242","w2064","n8bn",1/2-1/2,0.5,"repetition",72
+481,241,"~/regicide-gen2-work/openings4.txt:241","w2064","n8bn",1/2-1/2,0.5,"repetition",87
+452,226,"~/regicide-gen2-work/openings4.txt:226","n8bn","w2064",1-0,0,"no legal moves",247
+484,242,"~/regicide-gen2-work/openings4.txt:242","n8bn","w2064",1/2-1/2,0.5,"repetition",66
+486,243,"~/regicide-gen2-work/openings4.txt:243","n8bn","w2064",1/2-1/2,0.5,"repetition",80
+485,243,"~/regicide-gen2-work/openings4.txt:243","w2064","n8bn",1/2-1/2,0.5,"repetition",101
+478,239,"~/regicide-gen2-work/openings4.txt:239","n8bn","w2064",1-0,0,"no legal moves",157
+489,245,"~/regicide-gen2-work/openings4.txt:245","w2064","n8bn",1/2-1/2,0.5,"repetition",112
+487,244,"~/regicide-gen2-work/openings4.txt:244","w2064","n8bn",1/2-1/2,0.5,"repetition",91
+490,245,"~/regicide-gen2-work/openings4.txt:245","n8bn","w2064",1/2-1/2,0.5,"repetition",87
+447,224,"~/regicide-gen2-work/openings4.txt:224","w2064","n8bn",1/2-1/2,0.5,"no progress",273
+488,244,"~/regicide-gen2-work/openings4.txt:244","n8bn","w2064",1/2-1/2,0.5,"repetition",81
+492,246,"~/regicide-gen2-work/openings4.txt:246","n8bn","w2064",0-1,1,"no legal moves",96
+495,248,"~/regicide-gen2-work/openings4.txt:248","w2064","n8bn",1/2-1/2,0.5,"repetition",105
+493,247,"~/regicide-gen2-work/openings4.txt:247","w2064","n8bn",1/2-1/2,0.5,"repetition",99
+494,247,"~/regicide-gen2-work/openings4.txt:247","n8bn","w2064",1/2-1/2,0.5,"repetition",107
+499,250,"~/regicide-gen2-work/openings4.txt:250","w2064","n8bn",1/2-1/2,0.5,"repetition",71
+465,233,"~/regicide-gen2-work/openings4.txt:233","w2064","n8bn",1-0,1,"no legal moves",249
+500,250,"~/regicide-gen2-work/openings4.txt:250","n8bn","w2064",1/2-1/2,0.5,"repetition",83
+503,252,"~/regicide-gen2-work/openings4.txt:252","w2064","n8bn",1/2-1/2,0.5,"repetition",80
+480,240,"~/regicide-gen2-work/openings4.txt:240","n8bn","w2064",0-1,1,"no legal moves",160
+502,251,"~/regicide-gen2-work/openings4.txt:251","n8bn","w2064",1/2-1/2,0.5,"repetition",107
+497,249,"~/regicide-gen2-work/openings4.txt:249","w2064","n8bn",1-0,1,"no legal moves",165
+482,241,"~/regicide-gen2-work/openings4.txt:241","n8bn","w2064",1-0,0,"no legal moves",161
+501,251,"~/regicide-gen2-work/openings4.txt:251","w2064","n8bn",1/2-1/2,0.5,"repetition",95
+506,253,"~/regicide-gen2-work/openings4.txt:253","n8bn","w2064",1/2-1/2,0.5,"repetition",88
+504,252,"~/regicide-gen2-work/openings4.txt:252","n8bn","w2064",1/2-1/2,0.5,"repetition",83
+496,248,"~/regicide-gen2-work/openings4.txt:248","n8bn","w2064",1/2-1/2,0.5,"repetition",136
+510,255,"~/regicide-gen2-work/openings4.txt:255","n8bn","w2064",1-0,0,"no legal moves",47
+513,257,"~/regicide-gen2-work/openings4.txt:257","w2064","n8bn",1/2-1/2,0.5,"repetition",87
+505,253,"~/regicide-gen2-work/openings4.txt:253","w2064","n8bn",1/2-1/2,0.5,"repetition",103
+511,256,"~/regicide-gen2-work/openings4.txt:256","w2064","n8bn",1/2-1/2,0.5,"repetition",87
+514,257,"~/regicide-gen2-work/openings4.txt:257","n8bn","w2064",1/2-1/2,0.5,"repetition",82
+512,256,"~/regicide-gen2-work/openings4.txt:256","n8bn","w2064",1/2-1/2,0.5,"repetition",87
+516,258,"~/regicide-gen2-work/openings4.txt:258","n8bn","w2064",1/2-1/2,0.5,"repetition",89
+515,258,"~/regicide-gen2-work/openings4.txt:258","w2064","n8bn",1/2-1/2,0.5,"repetition",71
+507,254,"~/regicide-gen2-work/openings4.txt:254","w2064","n8bn",1-0,1,"no legal moves",115
+519,260,"~/regicide-gen2-work/openings4.txt:260","w2064","n8bn",1/2-1/2,0.5,"repetition",85
+522,261,"~/regicide-gen2-work/openings4.txt:261","n8bn","w2064",1/2-1/2,0.5,"repetition",81
+520,260,"~/regicide-gen2-work/openings4.txt:260","n8bn","w2064",1/2-1/2,0.5,"repetition",77
+508,254,"~/regicide-gen2-work/openings4.txt:254","n8bn","w2064",1-0,0,"no legal moves",151
+518,259,"~/regicide-gen2-work/openings4.txt:259","n8bn","w2064",1/2-1/2,0.5,"repetition",71
+491,246,"~/regicide-gen2-work/openings4.txt:246","w2064","n8bn",0-1,0,"no legal moves",242
+521,261,"~/regicide-gen2-work/openings4.txt:261","w2064","n8bn",1/2-1/2,0.5,"repetition",109
+523,262,"~/regicide-gen2-work/openings4.txt:262","w2064","n8bn",1/2-1/2,0.5,"repetition",58
+526,263,"~/regicide-gen2-work/openings4.txt:263","n8bn","w2064",1/2-1/2,0.5,"repetition",108
+498,249,"~/regicide-gen2-work/openings4.txt:249","n8bn","w2064",1-0,0,"no legal moves",207
+528,264,"~/regicide-gen2-work/openings4.txt:264","n8bn","w2064",1/2-1/2,0.5,"repetition",70
+527,264,"~/regicide-gen2-work/openings4.txt:264","w2064","n8bn",1/2-1/2,0.5,"repetition",69
+525,263,"~/regicide-gen2-work/openings4.txt:263","w2064","n8bn",1/2-1/2,0.5,"repetition",118
+524,262,"~/regicide-gen2-work/openings4.txt:262","n8bn","w2064",1/2-1/2,0.5,"repetition",95
+536,268,"~/regicide-gen2-work/openings4.txt:268","n8bn","w2064",1/2-1/2,0.5,"repetition",111
+534,267,"~/regicide-gen2-work/openings4.txt:267","n8bn","w2064",1/2-1/2,0.5,"repetition",80
+535,268,"~/regicide-gen2-work/openings4.txt:268","w2064","n8bn",1/2-1/2,0.5,"repetition",70
+529,265,"~/regicide-gen2-work/openings4.txt:265","w2064","n8bn",0-1,0,"no legal moves",88
+517,259,"~/regicide-gen2-work/openings4.txt:259","w2064","n8bn",1/2-1/2,0.5,"repetition",103
+509,255,"~/regicide-gen2-work/openings4.txt:255","w2064","n8bn",1-0,1,"no legal moves",167
+530,265,"~/regicide-gen2-work/openings4.txt:265","n8bn","w2064",0-1,1,"no legal moves",88
+541,271,"~/regicide-gen2-work/openings4.txt:271","w2064","n8bn",1/2-1/2,0.5,"repetition",93
+538,269,"~/regicide-gen2-work/openings4.txt:269","n8bn","w2064",1-0,0,"no legal moves",117
+543,272,"~/regicide-gen2-work/openings4.txt:272","w2064","n8bn",1/2-1/2,0.5,"repetition",91
+542,271,"~/regicide-gen2-work/openings4.txt:271","n8bn","w2064",1/2-1/2,0.5,"repetition",107
+537,269,"~/regicide-gen2-work/openings4.txt:269","w2064","n8bn",1-0,1,"no legal moves",125
+545,273,"~/regicide-gen2-work/openings4.txt:273","w2064","n8bn",1/2-1/2,0.5,"repetition",83
+544,272,"~/regicide-gen2-work/openings4.txt:272","n8bn","w2064",1/2-1/2,0.5,"repetition",85
+546,273,"~/regicide-gen2-work/openings4.txt:273","n8bn","w2064",1/2-1/2,0.5,"repetition",83
+547,274,"~/regicide-gen2-work/openings4.txt:274","w2064","n8bn",1/2-1/2,0.5,"repetition",89
+548,274,"~/regicide-gen2-work/openings4.txt:274","n8bn","w2064",1/2-1/2,0.5,"repetition",85
+549,275,"~/regicide-gen2-work/openings4.txt:275","w2064","n8bn",1-0,1,"no legal moves",111
+550,275,"~/regicide-gen2-work/openings4.txt:275","n8bn","w2064",1-0,0,"no legal moves",121
+532,266,"~/regicide-gen2-work/openings4.txt:266","n8bn","w2064",1-0,0,"no legal moves",183
+553,277,"~/regicide-gen2-work/openings4.txt:277","w2064","n8bn",1/2-1/2,0.5,"repetition",91
+554,277,"~/regicide-gen2-work/openings4.txt:277","n8bn","w2064",1/2-1/2,0.5,"repetition",85
+556,278,"~/regicide-gen2-work/openings4.txt:278","n8bn","w2064",1/2-1/2,0.5,"repetition",83
+558,279,"~/regicide-gen2-work/openings4.txt:279","n8bn","w2064",1/2-1/2,0.5,"repetition",70
+555,278,"~/regicide-gen2-work/openings4.txt:278","w2064","n8bn",1/2-1/2,0.5,"repetition",82
+557,279,"~/regicide-gen2-work/openings4.txt:279","w2064","n8bn",1/2-1/2,0.5,"repetition",65
+551,276,"~/regicide-gen2-work/openings4.txt:276","w2064","n8bn",1-0,1,"no legal moves",121
+539,270,"~/regicide-gen2-work/openings4.txt:270","w2064","n8bn",1-0,1,"no legal moves",191
+562,281,"~/regicide-gen2-work/openings4.txt:281","n8bn","w2064",1-0,0,"no legal moves",121
+540,270,"~/regicide-gen2-work/openings4.txt:270","n8bn","w2064",1-0,0,"no legal moves",183
+560,280,"~/regicide-gen2-work/openings4.txt:280","n8bn","w2064",1/2-1/2,0.5,"repetition",92
+559,280,"~/regicide-gen2-work/openings4.txt:280","w2064","n8bn",1/2-1/2,0.5,"repetition",99
+563,282,"~/regicide-gen2-work/openings4.txt:282","w2064","n8bn",1-0,1,"no legal moves",123
+564,282,"~/regicide-gen2-work/openings4.txt:282","n8bn","w2064",1-0,0,"no legal moves",109
+565,283,"~/regicide-gen2-work/openings4.txt:283","w2064","n8bn",1/2-1/2,0.5,"repetition",72
+533,267,"~/regicide-gen2-work/openings4.txt:267","w2064","n8bn",1-0,1,"no legal moves",277
+566,283,"~/regicide-gen2-work/openings4.txt:283","n8bn","w2064",1/2-1/2,0.5,"repetition",70
+561,281,"~/regicide-gen2-work/openings4.txt:281","w2064","n8bn",1-0,1,"no legal moves",185
+572,286,"~/regicide-gen2-work/openings4.txt:286","n8bn","w2064",1/2-1/2,0.5,"repetition",64
+569,285,"~/regicide-gen2-work/openings4.txt:285","w2064","n8bn",1/2-1/2,0.5,"repetition",68
+531,266,"~/regicide-gen2-work/openings4.txt:266","w2064","n8bn",1-0,1,"no legal moves",317
+571,286,"~/regicide-gen2-work/openings4.txt:286","w2064","n8bn",1/2-1/2,0.5,"repetition",93
+573,287,"~/regicide-gen2-work/openings4.txt:287","w2064","n8bn",1/2-1/2,0.5,"repetition",77
+574,287,"~/regicide-gen2-work/openings4.txt:287","n8bn","w2064",1/2-1/2,0.5,"repetition",90
+570,285,"~/regicide-gen2-work/openings4.txt:285","n8bn","w2064",1-0,0,"no legal moves",129
+576,288,"~/regicide-gen2-work/openings4.txt:288","n8bn","w2064",1-0,0,"no legal moves",143
+575,288,"~/regicide-gen2-work/openings4.txt:288","w2064","n8bn",1-0,1,"no legal moves",147
+579,290,"~/regicide-gen2-work/openings4.txt:290","w2064","n8bn",1/2-1/2,0.5,"repetition",103
+552,276,"~/regicide-gen2-work/openings4.txt:276","n8bn","w2064",1-0,0,"no legal moves",243
+581,291,"~/regicide-gen2-work/openings4.txt:291","w2064","n8bn",1/2-1/2,0.5,"repetition",101
+583,292,"~/regicide-gen2-work/openings4.txt:292","w2064","n8bn",1/2-1/2,0.5,"repetition",85
+582,291,"~/regicide-gen2-work/openings4.txt:291","n8bn","w2064",1/2-1/2,0.5,"repetition",89
+577,289,"~/regicide-gen2-work/openings4.txt:289","w2064","n8bn",1-0,1,"no legal moves",155
+584,292,"~/regicide-gen2-work/openings4.txt:292","n8bn","w2064",1/2-1/2,0.5,"repetition",98
+568,284,"~/regicide-gen2-work/openings4.txt:284","n8bn","w2064",1-0,0,"no legal moves",205
+587,294,"~/regicide-gen2-work/openings4.txt:294","w2064","n8bn",1/2-1/2,0.5,"repetition",56
+588,294,"~/regicide-gen2-work/openings4.txt:294","n8bn","w2064",1/2-1/2,0.5,"repetition",78
+578,289,"~/regicide-gen2-work/openings4.txt:289","n8bn","w2064",1-0,0,"no legal moves",159
+590,295,"~/regicide-gen2-work/openings4.txt:295","n8bn","w2064",1-0,0,"no legal moves",139
+592,296,"~/regicide-gen2-work/openings4.txt:296","n8bn","w2064",1-0,0,"no legal moves",135
+580,290,"~/regicide-gen2-work/openings4.txt:290","n8bn","w2064",1-0,0,"no legal moves",181
+593,297,"~/regicide-gen2-work/openings4.txt:297","w2064","n8bn",1-0,1,"no legal moves",67
+594,297,"~/regicide-gen2-work/openings4.txt:297","n8bn","w2064",1-0,0,"no legal moves",71
+598,299,"~/regicide-gen2-work/openings4.txt:299","n8bn","w2064",1/2-1/2,0.5,"repetition",89
+595,298,"~/regicide-gen2-work/openings4.txt:298","w2064","n8bn",1/2-1/2,0.5,"repetition",119
+567,284,"~/regicide-gen2-work/openings4.txt:284","w2064","n8bn",1-0,1,"no legal moves",281
+596,298,"~/regicide-gen2-work/openings4.txt:298","n8bn","w2064",1-0,0,"no legal moves",119
+586,293,"~/regicide-gen2-work/openings4.txt:293","n8bn","w2064",0-1,1,"no legal moves",172
+600,300,"~/regicide-gen2-work/openings4.txt:300","n8bn","w2064",1-0,0,"no legal moves",137
+585,293,"~/regicide-gen2-work/openings4.txt:293","w2064","n8bn",0-1,0,"no legal moves",212
+601,301,"~/regicide-gen2-work/openings4.txt:301","w2064","n8bn",1-0,1,"no legal moves",135
+606,303,"~/regicide-gen2-work/openings4.txt:303","n8bn","w2064",1/2-1/2,0.5,"repetition",95
+599,300,"~/regicide-gen2-work/openings4.txt:300","w2064","n8bn",1-0,1,"no legal moves",95
+607,304,"~/regicide-gen2-work/openings4.txt:304","w2064","n8bn",1/2-1/2,0.5,"repetition",97
+591,296,"~/regicide-gen2-work/openings4.txt:296","w2064","n8bn",1-0,1,"no legal moves",175
+605,303,"~/regicide-gen2-work/openings4.txt:303","w2064","n8bn",1/2-1/2,0.5,"repetition",99
+608,304,"~/regicide-gen2-work/openings4.txt:304","n8bn","w2064",1/2-1/2,0.5,"repetition",98
+604,302,"~/regicide-gen2-work/openings4.txt:302","n8bn","w2064",1-0,0,"no legal moves",127
+589,295,"~/regicide-gen2-work/openings4.txt:295","w2064","n8bn",1-0,1,"no legal moves",215
+602,301,"~/regicide-gen2-work/openings4.txt:301","n8bn","w2064",1-0,0,"no legal moves",87
+597,299,"~/regicide-gen2-work/openings4.txt:299","w2064","n8bn",1-0,1,"no legal moves",185
+610,305,"~/regicide-gen2-work/openings4.txt:305","n8bn","w2064",1/2-1/2,0.5,"repetition",117
+615,308,"~/regicide-gen2-work/openings4.txt:308","w2064","n8bn",1/2-1/2,0.5,"repetition",90
+619,310,"~/regicide-gen2-work/openings4.txt:310","w2064","n8bn",1/2-1/2,0.5,"repetition",87
+612,306,"~/regicide-gen2-work/openings4.txt:306","n8bn","w2064",1-0,0,"no legal moves",137
+616,308,"~/regicide-gen2-work/openings4.txt:308","n8bn","w2064",1/2-1/2,0.5,"repetition",84
+603,302,"~/regicide-gen2-work/openings4.txt:302","w2064","n8bn",1-0,1,"no legal moves",171
+620,310,"~/regicide-gen2-work/openings4.txt:310","n8bn","w2064",1/2-1/2,0.5,"repetition",79
+613,307,"~/regicide-gen2-work/openings4.txt:307","w2064","n8bn",1-0,1,"no legal moves",95
+611,306,"~/regicide-gen2-work/openings4.txt:306","w2064","n8bn",1-0,1,"no legal moves",123
+623,312,"~/regicide-gen2-work/openings4.txt:312","w2064","n8bn",1-0,1,"no legal moves",51
+618,309,"~/regicide-gen2-work/openings4.txt:309","n8bn","w2064",1-0,0,"no legal moves",135
+609,305,"~/regicide-gen2-work/openings4.txt:305","w2064","n8bn",0-1,0,"no legal moves",136
+624,312,"~/regicide-gen2-work/openings4.txt:312","n8bn","w2064",1-0,0,"no legal moves",143
+626,313,"~/regicide-gen2-work/openings4.txt:313","n8bn","w2064",1/2-1/2,0.5,"repetition",69
+630,315,"~/regicide-gen2-work/openings4.txt:315","n8bn","w2064",1/2-1/2,0.5,"repetition",69
+617,309,"~/regicide-gen2-work/openings4.txt:309","w2064","n8bn",1-0,1,"no legal moves",161
+629,315,"~/regicide-gen2-work/openings4.txt:315","w2064","n8bn",1/2-1/2,0.5,"repetition",79
+621,311,"~/regicide-gen2-work/openings4.txt:311","w2064","n8bn",1-0,1,"no legal moves",173
+632,316,"~/regicide-gen2-work/openings4.txt:316","n8bn","w2064",0-1,1,"no legal moves",118
+622,311,"~/regicide-gen2-work/openings4.txt:311","n8bn","w2064",1-0,0,"no legal moves",175
+633,317,"~/regicide-gen2-work/openings4.txt:317","w2064","n8bn",0-1,0,"no legal moves",96
+635,318,"~/regicide-gen2-work/openings4.txt:318","w2064","n8bn",0-1,0,"no legal moves",42
+634,317,"~/regicide-gen2-work/openings4.txt:317","n8bn","w2064",0-1,1,"no legal moves",114
+625,313,"~/regicide-gen2-work/openings4.txt:313","w2064","n8bn",0-1,0,"no legal moves",142
+639,320,"~/regicide-gen2-work/openings4.txt:320","w2064","n8bn",1/2-1/2,0.5,"repetition",111
+637,319,"~/regicide-gen2-work/openings4.txt:319","w2064","n8bn",1-0,1,"no legal moves",147
+642,321,"~/regicide-gen2-work/openings4.txt:321","n8bn","w2064",1/2-1/2,0.5,"repetition",83
+627,314,"~/regicide-gen2-work/openings4.txt:314","w2064","n8bn",1-0,1,"no legal moves",189
+614,307,"~/regicide-gen2-work/openings4.txt:307","n8bn","w2064",1-0,0,"no legal moves",287
+631,316,"~/regicide-gen2-work/openings4.txt:316","w2064","n8bn",0-1,0,"no legal moves",162
+647,324,"~/regicide-gen2-work/openings4.txt:324","w2064","n8bn",1/2-1/2,0.5,"repetition",87
+641,321,"~/regicide-gen2-work/openings4.txt:321","w2064","n8bn",1/2-1/2,0.5,"repetition",94
+628,314,"~/regicide-gen2-work/openings4.txt:314","n8bn","w2064",1-0,0,"no legal moves",199
+643,322,"~/regicide-gen2-work/openings4.txt:322","w2064","n8bn",1/2-1/2,0.5,"repetition",117
+649,325,"~/regicide-gen2-work/openings4.txt:325","w2064","n8bn",1/2-1/2,0.5,"repetition",83
+640,320,"~/regicide-gen2-work/openings4.txt:320","n8bn","w2064",1-0,0,"no legal moves",161
+646,323,"~/regicide-gen2-work/openings4.txt:323","n8bn","w2064",1-0,0,"no legal moves",65
+636,318,"~/regicide-gen2-work/openings4.txt:318","n8bn","w2064",0-1,1,"no legal moves",140
+652,326,"~/regicide-gen2-work/openings4.txt:326","n8bn","w2064",1/2-1/2,0.5,"repetition",64
+651,326,"~/regicide-gen2-work/openings4.txt:326","w2064","n8bn",1/2-1/2,0.5,"repetition",85
+650,325,"~/regicide-gen2-work/openings4.txt:325","n8bn","w2064",1/2-1/2,0.5,"repetition",89
+653,327,"~/regicide-gen2-work/openings4.txt:327","w2064","n8bn",1-0,1,"no legal moves",113
+638,319,"~/regicide-gen2-work/openings4.txt:319","n8bn","w2064",1-0,0,"no legal moves",181
+658,329,"~/regicide-gen2-work/openings4.txt:329","n8bn","w2064",1/2-1/2,0.5,"repetition",90
+657,329,"~/regicide-gen2-work/openings4.txt:329","w2064","n8bn",1/2-1/2,0.5,"repetition",97
+659,330,"~/regicide-gen2-work/openings4.txt:330","w2064","n8bn",1/2-1/2,0.5,"repetition",63
+660,330,"~/regicide-gen2-work/openings4.txt:330","n8bn","w2064",1/2-1/2,0.5,"repetition",83
+661,331,"~/regicide-gen2-work/openings4.txt:331","w2064","n8bn",1/2-1/2,0.5,"repetition",63
+662,331,"~/regicide-gen2-work/openings4.txt:331","n8bn","w2064",1/2-1/2,0.5,"repetition",73
+665,333,"~/regicide-gen2-work/openings4.txt:333","w2064","n8bn",1/2-1/2,0.5,"repetition",70
+664,332,"~/regicide-gen2-work/openings4.txt:332","n8bn","w2064",1/2-1/2,0.5,"repetition",115
+656,328,"~/regicide-gen2-work/openings4.txt:328","n8bn","w2064",1-0,0,"no legal moves",167
+667,334,"~/regicide-gen2-work/openings4.txt:334","w2064","n8bn",1/2-1/2,0.5,"repetition",77
+654,327,"~/regicide-gen2-work/openings4.txt:327","n8bn","w2064",1-0,0,"no legal moves",147
+663,332,"~/regicide-gen2-work/openings4.txt:332","w2064","n8bn",1/2-1/2,0.5,"repetition",97
+645,323,"~/regicide-gen2-work/openings4.txt:323","w2064","n8bn",1-0,1,"no legal moves",197
+648,324,"~/regicide-gen2-work/openings4.txt:324","n8bn","w2064",1-0,0,"no legal moves",193
+668,334,"~/regicide-gen2-work/openings4.txt:334","n8bn","w2064",1/2-1/2,0.5,"repetition",97
+666,333,"~/regicide-gen2-work/openings4.txt:333","n8bn","w2064",1/2-1/2,0.5,"repetition",97
+644,322,"~/regicide-gen2-work/openings4.txt:322","n8bn","w2064",1-0,0,"no legal moves",215
+675,338,"~/regicide-gen2-work/openings4.txt:338","w2064","n8bn",1/2-1/2,0.5,"repetition",74
+671,336,"~/regicide-gen2-work/openings4.txt:336","w2064","n8bn",1/2-1/2,0.5,"repetition",71
+676,338,"~/regicide-gen2-work/openings4.txt:338","n8bn","w2064",1/2-1/2,0.5,"repetition",97
+670,335,"~/regicide-gen2-work/openings4.txt:335","n8bn","w2064",1-0,0,"no legal moves",115
+674,337,"~/regicide-gen2-work/openings4.txt:337","n8bn","w2064",1/2-1/2,0.5,"repetition",75
+655,328,"~/regicide-gen2-work/openings4.txt:328","w2064","n8bn",1-0,1,"no legal moves",197
+679,340,"~/regicide-gen2-work/openings4.txt:340","w2064","n8bn",1/2-1/2,0.5,"repetition",85
+669,335,"~/regicide-gen2-work/openings4.txt:335","w2064","n8bn",1-0,1,"no legal moves",67
+673,337,"~/regicide-gen2-work/openings4.txt:337","w2064","n8bn",1/2-1/2,0.5,"repetition",97
+680,340,"~/regicide-gen2-work/openings4.txt:340","n8bn","w2064",1/2-1/2,0.5,"repetition",68
+683,342,"~/regicide-gen2-work/openings4.txt:342","w2064","n8bn",1/2-1/2,0.5,"repetition",86
+684,342,"~/regicide-gen2-work/openings4.txt:342","n8bn","w2064",1/2-1/2,0.5,"repetition",132
+678,339,"~/regicide-gen2-work/openings4.txt:339","n8bn","w2064",1-0,0,"no legal moves",153
+687,344,"~/regicide-gen2-work/openings4.txt:344","w2064","n8bn",1/2-1/2,0.5,"repetition",93
+682,341,"~/regicide-gen2-work/openings4.txt:341","n8bn","w2064",1-0,0,"no legal moves",85
+685,343,"~/regicide-gen2-work/openings4.txt:343","w2064","n8bn",0-1,0,"no legal moves",64
+690,345,"~/regicide-gen2-work/openings4.txt:345","n8bn","w2064",1/2-1/2,0.5,"repetition",100
+688,344,"~/regicide-gen2-work/openings4.txt:344","n8bn","w2064",1/2-1/2,0.5,"repetition",119
+689,345,"~/regicide-gen2-work/openings4.txt:345","w2064","n8bn",1/2-1/2,0.5,"repetition",103
+692,346,"~/regicide-gen2-work/openings4.txt:346","n8bn","w2064",1/2-1/2,0.5,"repetition",74
+691,346,"~/regicide-gen2-work/openings4.txt:346","w2064","n8bn",1/2-1/2,0.5,"repetition",101
+694,347,"~/regicide-gen2-work/openings4.txt:347","n8bn","w2064",1/2-1/2,0.5,"repetition",92
+696,348,"~/regicide-gen2-work/openings4.txt:348","n8bn","w2064",0-1,1,"no legal moves",120
+693,347,"~/regicide-gen2-work/openings4.txt:347","w2064","n8bn",1/2-1/2,0.5,"repetition",101
+686,343,"~/regicide-gen2-work/openings4.txt:343","n8bn","w2064",0-1,1,"no legal moves",158
+681,341,"~/regicide-gen2-work/openings4.txt:341","w2064","n8bn",1-0,1,"no legal moves",201
+677,339,"~/regicide-gen2-work/openings4.txt:339","w2064","n8bn",1-0,1,"no legal moves",231
+697,349,"~/regicide-gen2-work/openings4.txt:349","w2064","n8bn",1-0,1,"no legal moves",131
+699,350,"~/regicide-gen2-work/openings4.txt:350","w2064","n8bn",1-0,1,"no legal moves",99
+701,351,"~/regicide-gen2-work/openings4.txt:351","w2064","n8bn",1-0,1,"no legal moves",71
+672,336,"~/regicide-gen2-work/openings4.txt:336","n8bn","w2064",0-1,1,"no legal moves",244
+700,350,"~/regicide-gen2-work/openings4.txt:350","n8bn","w2064",1-0,0,"no legal moves",147
+702,351,"~/regicide-gen2-work/openings4.txt:351","n8bn","w2064",1-0,0,"no legal moves",141
+709,355,"~/regicide-gen2-work/openings4.txt:355","w2064","n8bn",1/2-1/2,0.5,"repetition",97
+704,352,"~/regicide-gen2-work/openings4.txt:352","n8bn","w2064",1-0,0,"no legal moves",133
+707,354,"~/regicide-gen2-work/openings4.txt:354","w2064","n8bn",1-0,1,"no legal moves",115
+710,355,"~/regicide-gen2-work/openings4.txt:355","n8bn","w2064",1/2-1/2,0.5,"repetition",72
+705,353,"~/regicide-gen2-work/openings4.txt:353","w2064","n8bn",1-0,1,"no legal moves",161
+711,356,"~/regicide-gen2-work/openings4.txt:356","w2064","n8bn",1/2-1/2,0.5,"repetition",73
+695,348,"~/regicide-gen2-work/openings4.txt:348","w2064","n8bn",0-1,0,"no legal moves",198
+714,357,"~/regicide-gen2-work/openings4.txt:357","n8bn","w2064",1/2-1/2,0.5,"repetition",66
+713,357,"~/regicide-gen2-work/openings4.txt:357","w2064","n8bn",1/2-1/2,0.5,"repetition",107
+698,349,"~/regicide-gen2-work/openings4.txt:349","n8bn","w2064",1/2-1/2,0.5,"no progress",166
+703,352,"~/regicide-gen2-work/openings4.txt:352","w2064","n8bn",1-0,1,"no legal moves",185
+716,358,"~/regicide-gen2-work/openings4.txt:358","n8bn","w2064",1/2-1/2,0.5,"repetition",66
+715,358,"~/regicide-gen2-work/openings4.txt:358","w2064","n8bn",1/2-1/2,0.5,"repetition",62
+712,356,"~/regicide-gen2-work/openings4.txt:356","n8bn","w2064",1/2-1/2,0.5,"repetition",111
+717,359,"~/regicide-gen2-work/openings4.txt:359","w2064","n8bn",1/2-1/2,0.5,"repetition",64
+718,359,"~/regicide-gen2-work/openings4.txt:359","n8bn","w2064",1/2-1/2,0.5,"repetition",77
+719,360,"~/regicide-gen2-work/openings4.txt:360","w2064","n8bn",1/2-1/2,0.5,"repetition",90
+721,361,"~/regicide-gen2-work/openings4.txt:361","w2064","n8bn",1/2-1/2,0.5,"repetition",97
+720,360,"~/regicide-gen2-work/openings4.txt:360","n8bn","w2064",1/2-1/2,0.5,"repetition",87
+722,361,"~/regicide-gen2-work/openings4.txt:361","n8bn","w2064",1/2-1/2,0.5,"repetition",66
+706,353,"~/regicide-gen2-work/openings4.txt:353","n8bn","w2064",1-0,0,"no legal moves",173
+725,363,"~/regicide-gen2-work/openings4.txt:363","w2064","n8bn",1/2-1/2,0.5,"repetition",70
+726,363,"~/regicide-gen2-work/openings4.txt:363","n8bn","w2064",1/2-1/2,0.5,"repetition",110
+708,354,"~/regicide-gen2-work/openings4.txt:354","n8bn","w2064",1-0,0,"no legal moves",171
+723,362,"~/regicide-gen2-work/openings4.txt:362","w2064","n8bn",1/2-1/2,0.5,"repetition",72
+731,366,"~/regicide-gen2-work/openings4.txt:366","w2064","n8bn",1/2-1/2,0.5,"repetition",85
+728,364,"~/regicide-gen2-work/openings4.txt:364","n8bn","w2064",1/2-1/2,0.5,"repetition",93
+727,364,"~/regicide-gen2-work/openings4.txt:364","w2064","n8bn",1/2-1/2,0.5,"repetition",97
+729,365,"~/regicide-gen2-work/openings4.txt:365","w2064","n8bn",0-1,0,"no legal moves",62
+732,366,"~/regicide-gen2-work/openings4.txt:366","n8bn","w2064",1/2-1/2,0.5,"repetition",98
+736,368,"~/regicide-gen2-work/openings4.txt:368","n8bn","w2064",1-0,0,"no legal moves",47
+730,365,"~/regicide-gen2-work/openings4.txt:365","n8bn","w2064",0-1,1,"no legal moves",106
+737,369,"~/regicide-gen2-work/openings4.txt:369","w2064","n8bn",1/2-1/2,0.5,"repetition",90
+738,369,"~/regicide-gen2-work/openings4.txt:369","n8bn","w2064",1/2-1/2,0.5,"repetition",81
+734,367,"~/regicide-gen2-work/openings4.txt:367","n8bn","w2064",1-0,0,"no legal moves",127
+742,371,"~/regicide-gen2-work/openings4.txt:371","n8bn","w2064",1/2-1/2,0.5,"repetition",81
+740,370,"~/regicide-gen2-work/openings4.txt:370","n8bn","w2064",1/2-1/2,0.5,"repetition",115
+735,368,"~/regicide-gen2-work/openings4.txt:368","w2064","n8bn",1-0,1,"no legal moves",115
+724,362,"~/regicide-gen2-work/openings4.txt:362","n8bn","w2064",0-1,1,"no legal moves",134
+745,373,"~/regicide-gen2-work/openings4.txt:373","w2064","n8bn",1/2-1/2,0.5,"repetition",59
+746,373,"~/regicide-gen2-work/openings4.txt:373","n8bn","w2064",1/2-1/2,0.5,"repetition",114
+744,372,"~/regicide-gen2-work/openings4.txt:372","n8bn","w2064",1/2-1/2,0.5,"repetition",89
+747,374,"~/regicide-gen2-work/openings4.txt:374","w2064","n8bn",1/2-1/2,0.5,"repetition",66
+749,375,"~/regicide-gen2-work/openings4.txt:375","w2064","n8bn",1/2-1/2,0.5,"repetition",93
+750,375,"~/regicide-gen2-work/openings4.txt:375","n8bn","w2064",1/2-1/2,0.5,"repetition",97
+741,371,"~/regicide-gen2-work/openings4.txt:371","w2064","n8bn",1/2-1/2,0.5,"repetition",97
+748,374,"~/regicide-gen2-work/openings4.txt:374","n8bn","w2064",1/2-1/2,0.5,"repetition",107
+756,378,"~/regicide-gen2-work/openings4.txt:378","n8bn","w2064",1/2-1/2,0.5,"repetition",73
+733,367,"~/regicide-gen2-work/openings4.txt:367","w2064","n8bn",1-0,1,"no legal moves",191
+739,370,"~/regicide-gen2-work/openings4.txt:370","w2064","n8bn",0-1,0,"no legal moves",118
+755,378,"~/regicide-gen2-work/openings4.txt:378","w2064","n8bn",1/2-1/2,0.5,"repetition",79
+758,379,"~/regicide-gen2-work/openings4.txt:379","n8bn","w2064",1/2-1/2,0.5,"repetition",94
+753,377,"~/regicide-gen2-work/openings4.txt:377","w2064","n8bn",1-0,1,"no legal moves",137
+757,379,"~/regicide-gen2-work/openings4.txt:379","w2064","n8bn",1/2-1/2,0.5,"repetition",89
+751,376,"~/regicide-gen2-work/openings4.txt:376","w2064","n8bn",1-0,1,"no legal moves",79
+754,377,"~/regicide-gen2-work/openings4.txt:377","n8bn","w2064",1/2-1/2,0.5,"repetition",99
+752,376,"~/regicide-gen2-work/openings4.txt:376","n8bn","w2064",1-0,0,"no legal moves",149
+759,380,"~/regicide-gen2-work/openings4.txt:380","w2064","n8bn",1/2-1/2,0.5,"repetition",106
+761,381,"~/regicide-gen2-work/openings4.txt:381","w2064","n8bn",1/2-1/2,0.5,"repetition",88
+762,381,"~/regicide-gen2-work/openings4.txt:381","n8bn","w2064",1/2-1/2,0.5,"repetition",115
+760,380,"~/regicide-gen2-work/openings4.txt:380","n8bn","w2064",1/2-1/2,0.5,"repetition",114
+769,385,"~/regicide-gen2-work/openings4.txt:385","w2064","n8bn",1/2-1/2,0.5,"repetition",91
+764,382,"~/regicide-gen2-work/openings4.txt:382","n8bn","w2064",1-0,0,"no legal moves",93
+763,382,"~/regicide-gen2-work/openings4.txt:382","w2064","n8bn",1-0,1,"no legal moves",121
+770,385,"~/regicide-gen2-work/openings4.txt:385","n8bn","w2064",1/2-1/2,0.5,"repetition",63
+765,383,"~/regicide-gen2-work/openings4.txt:383","w2064","n8bn",1-0,1,"no legal moves",165
+772,386,"~/regicide-gen2-work/openings4.txt:386","n8bn","w2064",1/2-1/2,0.5,"repetition",58
+743,372,"~/regicide-gen2-work/openings4.txt:372","w2064","n8bn",0-1,0,"no legal moves",230
+773,387,"~/regicide-gen2-work/openings4.txt:387","w2064","n8bn",1/2-1/2,0.5,"repetition",77
+774,387,"~/regicide-gen2-work/openings4.txt:387","n8bn","w2064",1/2-1/2,0.5,"repetition",75
+768,384,"~/regicide-gen2-work/openings4.txt:384","n8bn","w2064",1-0,0,"no legal moves",151
+771,386,"~/regicide-gen2-work/openings4.txt:386","w2064","n8bn",1/2-1/2,0.5,"repetition",109
+775,388,"~/regicide-gen2-work/openings4.txt:388","w2064","n8bn",1/2-1/2,0.5,"repetition",86
+781,391,"~/regicide-gen2-work/openings4.txt:391","w2064","n8bn",1/2-1/2,0.5,"repetition",85
+782,391,"~/regicide-gen2-work/openings4.txt:391","n8bn","w2064",1/2-1/2,0.5,"repetition",104
+778,389,"~/regicide-gen2-work/openings4.txt:389","n8bn","w2064",0-1,1,"no legal moves",118
+779,390,"~/regicide-gen2-work/openings4.txt:390","w2064","n8bn",1/2-1/2,0.5,"repetition",78
+777,389,"~/regicide-gen2-work/openings4.txt:389","w2064","n8bn",0-1,0,"no legal moves",98
+767,384,"~/regicide-gen2-work/openings4.txt:384","w2064","n8bn",1-0,1,"no legal moves",161
+783,392,"~/regicide-gen2-work/openings4.txt:392","w2064","n8bn",1/2-1/2,0.5,"repetition",97
+784,392,"~/regicide-gen2-work/openings4.txt:392","n8bn","w2064",1/2-1/2,0.5,"repetition",77
+776,388,"~/regicide-gen2-work/openings4.txt:388","n8bn","w2064",0-1,1,"no legal moves",126
+789,395,"~/regicide-gen2-work/openings4.txt:395","w2064","n8bn",1/2-1/2,0.5,"repetition",78
+766,383,"~/regicide-gen2-work/openings4.txt:383","n8bn","w2064",1-0,0,"no legal moves",209
+790,395,"~/regicide-gen2-work/openings4.txt:395","n8bn","w2064",1/2-1/2,0.5,"repetition",79
+785,393,"~/regicide-gen2-work/openings4.txt:393","w2064","n8bn",1-0,1,"no legal moves",147
+791,396,"~/regicide-gen2-work/openings4.txt:396","w2064","n8bn",1/2-1/2,0.5,"repetition",96
+786,393,"~/regicide-gen2-work/openings4.txt:393","n8bn","w2064",1-0,0,"no legal moves",151
+795,398,"~/regicide-gen2-work/openings4.txt:398","w2064","n8bn",1/2-1/2,0.5,"repetition",92
+797,399,"~/regicide-gen2-work/openings4.txt:399","w2064","n8bn",1/2-1/2,0.5,"repetition",81
+793,397,"~/regicide-gen2-work/openings4.txt:397","w2064","n8bn",1/2-1/2,0.5,"repetition",69
+788,394,"~/regicide-gen2-work/openings4.txt:394","n8bn","w2064",1-0,0,"no legal moves",165
+794,397,"~/regicide-gen2-work/openings4.txt:397","n8bn","w2064",1/2-1/2,0.5,"repetition",91
+792,396,"~/regicide-gen2-work/openings4.txt:396","n8bn","w2064",1/2-1/2,0.5,"repetition",94
+787,394,"~/regicide-gen2-work/openings4.txt:394","w2064","n8bn",1-0,1,"no legal moves",153
+798,399,"~/regicide-gen2-work/openings4.txt:399","n8bn","w2064",1/2-1/2,0.5,"repetition",95
+801,401,"~/regicide-gen2-work/openings4.txt:401","w2064","n8bn",1/2-1/2,0.5,"repetition",87
+802,401,"~/regicide-gen2-work/openings4.txt:401","n8bn","w2064",1/2-1/2,0.5,"repetition",71
+805,403,"~/regicide-gen2-work/openings4.txt:403","w2064","n8bn",1/2-1/2,0.5,"repetition",83
+806,403,"~/regicide-gen2-work/openings4.txt:403","n8bn","w2064",1/2-1/2,0.5,"repetition",80
+803,402,"~/regicide-gen2-work/openings4.txt:402","w2064","n8bn",1/2-1/2,0.5,"repetition",71
+807,404,"~/regicide-gen2-work/openings4.txt:404","w2064","n8bn",1/2-1/2,0.5,"repetition",109
+799,400,"~/regicide-gen2-work/openings4.txt:400","w2064","n8bn",1-0,1,"no legal moves",125
+808,404,"~/regicide-gen2-work/openings4.txt:404","n8bn","w2064",1/2-1/2,0.5,"repetition",93
+804,402,"~/regicide-gen2-work/openings4.txt:402","n8bn","w2064",1/2-1/2,0.5,"repetition",108
+811,406,"~/regicide-gen2-work/openings4.txt:406","w2064","n8bn",1/2-1/2,0.5,"repetition",62
+812,406,"~/regicide-gen2-work/openings4.txt:406","n8bn","w2064",1/2-1/2,0.5,"repetition",68
+800,400,"~/regicide-gen2-work/openings4.txt:400","n8bn","w2064",1-0,0,"no legal moves",81
+815,408,"~/regicide-gen2-work/openings4.txt:408","w2064","n8bn",1/2-1/2,0.5,"repetition",95
+780,390,"~/regicide-gen2-work/openings4.txt:390","n8bn","w2064",1-0,0,"no legal moves",193
+810,405,"~/regicide-gen2-work/openings4.txt:405","n8bn","w2064",0-1,1,"no legal moves",106
+796,398,"~/regicide-gen2-work/openings4.txt:398","n8bn","w2064",0-1,1,"no legal moves",110
+816,408,"~/regicide-gen2-work/openings4.txt:408","n8bn","w2064",1/2-1/2,0.5,"repetition",85
+818,409,"~/regicide-gen2-work/openings4.txt:409","n8bn","w2064",1/2-1/2,0.5,"repetition",108
+813,407,"~/regicide-gen2-work/openings4.txt:407","w2064","n8bn",0-1,0,"no legal moves",64
+814,407,"~/regicide-gen2-work/openings4.txt:407","n8bn","w2064",0-1,1,"no legal moves",74
+823,412,"~/regicide-gen2-work/openings4.txt:412","w2064","n8bn",1/2-1/2,0.5,"repetition",54
+824,412,"~/regicide-gen2-work/openings4.txt:412","n8bn","w2064",1/2-1/2,0.5,"repetition",64
+819,410,"~/regicide-gen2-work/openings4.txt:410","w2064","n8bn",1-0,1,"no legal moves",127
+817,409,"~/regicide-gen2-work/openings4.txt:409","w2064","n8bn",1/2-1/2,0.5,"repetition",127
+826,413,"~/regicide-gen2-work/openings4.txt:413","n8bn","w2064",1/2-1/2,0.5,"repetition",107
+820,410,"~/regicide-gen2-work/openings4.txt:410","n8bn","w2064",1-0,0,"no legal moves",125
+829,415,"~/regicide-gen2-work/openings4.txt:415","w2064","n8bn",1/2-1/2,0.5,"repetition",77
+821,411,"~/regicide-gen2-work/openings4.txt:411","w2064","n8bn",1-0,1,"no legal moves",123
+830,415,"~/regicide-gen2-work/openings4.txt:415","n8bn","w2064",1/2-1/2,0.5,"repetition",104
+834,417,"~/regicide-gen2-work/openings4.txt:417","n8bn","w2064",1/2-1/2,0.5,"repetition",88
+825,413,"~/regicide-gen2-work/openings4.txt:413","w2064","n8bn",0-1,0,"no legal moves",122
+833,417,"~/regicide-gen2-work/openings4.txt:417","w2064","n8bn",1/2-1/2,0.5,"repetition",84
+809,405,"~/regicide-gen2-work/openings4.txt:405","w2064","n8bn",0-1,0,"no legal moves",158
+831,416,"~/regicide-gen2-work/openings4.txt:416","w2064","n8bn",1-0,1,"no legal moves",69
+838,419,"~/regicide-gen2-work/openings4.txt:419","n8bn","w2064",1/2-1/2,0.5,"repetition",97
+837,419,"~/regicide-gen2-work/openings4.txt:419","w2064","n8bn",1/2-1/2,0.5,"repetition",120
+827,414,"~/regicide-gen2-work/openings4.txt:414","w2064","n8bn",0-1,0,"no legal moves",130
+839,420,"~/regicide-gen2-work/openings4.txt:420","w2064","n8bn",0-1,0,"no legal moves",54
+841,421,"~/regicide-gen2-work/openings4.txt:421","w2064","n8bn",0-1,0,"no legal moves",74
+835,418,"~/regicide-gen2-work/openings4.txt:418","w2064","n8bn",1-0,1,"no legal moves",159
+840,420,"~/regicide-gen2-work/openings4.txt:420","n8bn","w2064",0-1,1,"no legal moves",74
+842,421,"~/regicide-gen2-work/openings4.txt:421","n8bn","w2064",0-1,1,"no legal moves",58
+846,423,"~/regicide-gen2-work/openings4.txt:423","n8bn","w2064",1/2-1/2,0.5,"repetition",67
+822,411,"~/regicide-gen2-work/openings4.txt:411","n8bn","w2064",1-0,0,"no legal moves",191
+843,422,"~/regicide-gen2-work/openings4.txt:422","w2064","n8bn",0-1,0,"no legal moves",64
+828,414,"~/regicide-gen2-work/openings4.txt:414","n8bn","w2064",0-1,1,"no legal moves",216
+832,416,"~/regicide-gen2-work/openings4.txt:416","n8bn","w2064",1-0,0,"no legal moves",209
+852,426,"~/regicide-gen2-work/openings4.txt:426","n8bn","w2064",1/2-1/2,0.5,"repetition",80
+851,426,"~/regicide-gen2-work/openings4.txt:426","w2064","n8bn",1/2-1/2,0.5,"repetition",89
+848,424,"~/regicide-gen2-work/openings4.txt:424","n8bn","w2064",1/2-1/2,0.5,"repetition",87
+845,423,"~/regicide-gen2-work/openings4.txt:423","w2064","n8bn",1/2-1/2,0.5,"repetition",115
+844,422,"~/regicide-gen2-work/openings4.txt:422","n8bn","w2064",0-1,1,"no legal moves",160
+850,425,"~/regicide-gen2-work/openings4.txt:425","n8bn","w2064",1-0,0,"no legal moves",51
+853,427,"~/regicide-gen2-work/openings4.txt:427","w2064","n8bn",1/2-1/2,0.5,"repetition",79
+849,425,"~/regicide-gen2-work/openings4.txt:425","w2064","n8bn",1-0,1,"no legal moves",147
+856,428,"~/regicide-gen2-work/openings4.txt:428","n8bn","w2064",1/2-1/2,0.5,"repetition",68
+854,427,"~/regicide-gen2-work/openings4.txt:427","n8bn","w2064",1/2-1/2,0.5,"repetition",82
+847,424,"~/regicide-gen2-work/openings4.txt:424","w2064","n8bn",1/2-1/2,0.5,"repetition",109
+855,428,"~/regicide-gen2-work/openings4.txt:428","w2064","n8bn",1/2-1/2,0.5,"repetition",80
+858,429,"~/regicide-gen2-work/openings4.txt:429","n8bn","w2064",1/2-1/2,0.5,"repetition",87
+861,431,"~/regicide-gen2-work/openings4.txt:431","w2064","n8bn",1/2-1/2,0.5,"repetition",57
+863,432,"~/regicide-gen2-work/openings4.txt:432","w2064","n8bn",1/2-1/2,0.5,"repetition",104
+836,418,"~/regicide-gen2-work/openings4.txt:418","n8bn","w2064",1-0,0,"no legal moves",207
+864,432,"~/regicide-gen2-work/openings4.txt:432","n8bn","w2064",1/2-1/2,0.5,"repetition",81
+860,430,"~/regicide-gen2-work/openings4.txt:430","n8bn","w2064",1-0,0,"no legal moves",133
+869,435,"~/regicide-gen2-work/openings4.txt:435","w2064","n8bn",1/2-1/2,0.5,"repetition",78
+859,430,"~/regicide-gen2-work/openings4.txt:430","w2064","n8bn",1-0,1,"no legal moves",137
+865,433,"~/regicide-gen2-work/openings4.txt:433","w2064","n8bn",1/2-1/2,0.5,"repetition",98
+871,436,"~/regicide-gen2-work/openings4.txt:436","w2064","n8bn",1/2-1/2,0.5,"repetition",85
+867,434,"~/regicide-gen2-work/openings4.txt:434","w2064","n8bn",1/2-1/2,0.5,"repetition",117
+862,431,"~/regicide-gen2-work/openings4.txt:431","n8bn","w2064",1/2-1/2,0.5,"repetition",85
+873,437,"~/regicide-gen2-work/openings4.txt:437","w2064","n8bn",1/2-1/2,0.5,"repetition",82
+868,434,"~/regicide-gen2-work/openings4.txt:434","n8bn","w2064",1/2-1/2,0.5,"repetition",103
+874,437,"~/regicide-gen2-work/openings4.txt:437","n8bn","w2064",1/2-1/2,0.5,"repetition",87
+872,436,"~/regicide-gen2-work/openings4.txt:436","n8bn","w2064",1/2-1/2,0.5,"repetition",91
+866,433,"~/regicide-gen2-work/openings4.txt:433","n8bn","w2064",1/2-1/2,0.5,"repetition",120
+877,439,"~/regicide-gen2-work/openings4.txt:439","w2064","n8bn",1/2-1/2,0.5,"repetition",101
+878,439,"~/regicide-gen2-work/openings4.txt:439","n8bn","w2064",1/2-1/2,0.5,"repetition",81
+883,442,"~/regicide-gen2-work/openings4.txt:442","w2064","n8bn",1/2-1/2,0.5,"repetition",81
+870,435,"~/regicide-gen2-work/openings4.txt:435","n8bn","w2064",1-0,0,"no legal moves",95
+875,438,"~/regicide-gen2-work/openings4.txt:438","w2064","n8bn",1-0,1,"no legal moves",129
+884,442,"~/regicide-gen2-work/openings4.txt:442","n8bn","w2064",1/2-1/2,0.5,"repetition",77
+881,441,"~/regicide-gen2-work/openings4.txt:441","w2064","n8bn",1-0,1,"no legal moves",133
+885,443,"~/regicide-gen2-work/openings4.txt:443","w2064","n8bn",1/2-1/2,0.5,"repetition",92
+886,443,"~/regicide-gen2-work/openings4.txt:443","n8bn","w2064",1/2-1/2,0.5,"repetition",73
+889,445,"~/regicide-gen2-work/openings4.txt:445","w2064","n8bn",0-1,0,"no legal moves",48
+891,446,"~/regicide-gen2-work/openings4.txt:446","w2064","n8bn",1/2-1/2,0.5,"repetition",83
+857,429,"~/regicide-gen2-work/openings4.txt:429","w2064","n8bn",1-0,1,"no legal moves",233
+888,444,"~/regicide-gen2-work/openings4.txt:444","n8bn","w2064",0-1,1,"no legal moves",68
+893,447,"~/regicide-gen2-work/openings4.txt:447","w2064","n8bn",1/2-1/2,0.5,"repetition",83
+890,445,"~/regicide-gen2-work/openings4.txt:445","n8bn","w2064",0-1,1,"no legal moves",78
+892,446,"~/regicide-gen2-work/openings4.txt:446","n8bn","w2064",1/2-1/2,0.5,"repetition",52
+876,438,"~/regicide-gen2-work/openings4.txt:438","n8bn","w2064",1-0,0,"no legal moves",207
+882,441,"~/regicide-gen2-work/openings4.txt:441","n8bn","w2064",1-0,0,"no legal moves",177
+880,440,"~/regicide-gen2-work/openings4.txt:440","n8bn","w2064",0-1,1,"no legal moves",158
+897,449,"~/regicide-gen2-work/openings4.txt:449","w2064","n8bn",1/2-1/2,0.5,"repetition",93
+879,440,"~/regicide-gen2-work/openings4.txt:440","w2064","n8bn",0-1,0,"no legal moves",200
+894,447,"~/regicide-gen2-work/openings4.txt:447","n8bn","w2064",1/2-1/2,0.5,"repetition",104
+898,449,"~/regicide-gen2-work/openings4.txt:449","n8bn","w2064",1/2-1/2,0.5,"repetition",57
+895,448,"~/regicide-gen2-work/openings4.txt:448","w2064","n8bn",1/2-1/2,0.5,"repetition",85
+900,450,"~/regicide-gen2-work/openings4.txt:450","n8bn","w2064",1-0,0,"no legal moves",49
+904,452,"~/regicide-gen2-work/openings4.txt:452","n8bn","w2064",1/2-1/2,0.5,"repetition",109
+903,452,"~/regicide-gen2-work/openings4.txt:452","w2064","n8bn",1/2-1/2,0.5,"repetition",85
+899,450,"~/regicide-gen2-work/openings4.txt:450","w2064","n8bn",1-0,1,"no legal moves",129
+901,451,"~/regicide-gen2-work/openings4.txt:451","w2064","n8bn",1-0,1,"no legal moves",95
+908,454,"~/regicide-gen2-work/openings4.txt:454","n8bn","w2064",1/2-1/2,0.5,"repetition",95
+907,454,"~/regicide-gen2-work/openings4.txt:454","w2064","n8bn",1/2-1/2,0.5,"repetition",71
+911,456,"~/regicide-gen2-work/openings4.txt:456","w2064","n8bn",1/2-1/2,0.5,"repetition",94
+905,453,"~/regicide-gen2-work/openings4.txt:453","w2064","n8bn",1/2-1/2,0.5,"repetition",65
+909,455,"~/regicide-gen2-work/openings4.txt:455","w2064","n8bn",1/2-1/2,0.5,"repetition",96
+912,456,"~/regicide-gen2-work/openings4.txt:456","n8bn","w2064",1/2-1/2,0.5,"repetition",107
+896,448,"~/regicide-gen2-work/openings4.txt:448","n8bn","w2064",1/2-1/2,0.5,"repetition",128
+913,457,"~/regicide-gen2-work/openings4.txt:457","w2064","n8bn",1/2-1/2,0.5,"repetition",82
+914,457,"~/regicide-gen2-work/openings4.txt:457","n8bn","w2064",1/2-1/2,0.5,"repetition",97
+887,444,"~/regicide-gen2-work/openings4.txt:444","w2064","n8bn",0-1,0,"no legal moves",252
+915,458,"~/regicide-gen2-work/openings4.txt:458","w2064","n8bn",1-0,1,"no legal moves",61
+919,460,"~/regicide-gen2-work/openings4.txt:460","w2064","n8bn",1/2-1/2,0.5,"repetition",73
+910,455,"~/regicide-gen2-work/openings4.txt:455","n8bn","w2064",1/2-1/2,0.5,"repetition",155
+920,460,"~/regicide-gen2-work/openings4.txt:460","n8bn","w2064",1/2-1/2,0.5,"repetition",63
+906,453,"~/regicide-gen2-work/openings4.txt:453","n8bn","w2064",1-0,0,"no legal moves",165
+925,463,"~/regicide-gen2-work/openings4.txt:463","w2064","n8bn",1/2-1/2,0.5,"repetition",111
+924,462,"~/regicide-gen2-work/openings4.txt:462","n8bn","w2064",1/2-1/2,0.5,"repetition",83
+917,459,"~/regicide-gen2-work/openings4.txt:459","w2064","n8bn",1-0,1,"no legal moves",165
+923,462,"~/regicide-gen2-work/openings4.txt:462","w2064","n8bn",1/2-1/2,0.5,"repetition",79
+926,463,"~/regicide-gen2-work/openings4.txt:463","n8bn","w2064",1/2-1/2,0.5,"repetition",66
+918,459,"~/regicide-gen2-work/openings4.txt:459","n8bn","w2064",1-0,0,"no legal moves",133
+927,464,"~/regicide-gen2-work/openings4.txt:464","w2064","n8bn",1/2-1/2,0.5,"repetition",88
+931,466,"~/regicide-gen2-work/openings4.txt:466","w2064","n8bn",1/2-1/2,0.5,"repetition",54
+932,466,"~/regicide-gen2-work/openings4.txt:466","n8bn","w2064",1/2-1/2,0.5,"repetition",68
+929,465,"~/regicide-gen2-work/openings4.txt:465","w2064","n8bn",1/2-1/2,0.5,"repetition",99
+902,451,"~/regicide-gen2-work/openings4.txt:451","n8bn","w2064",1-0,0,"no legal moves",205
+930,465,"~/regicide-gen2-work/openings4.txt:465","n8bn","w2064",1/2-1/2,0.5,"repetition",81
+934,467,"~/regicide-gen2-work/openings4.txt:467","n8bn","w2064",1/2-1/2,0.5,"repetition",84
+936,468,"~/regicide-gen2-work/openings4.txt:468","n8bn","w2064",1/2-1/2,0.5,"repetition",99
+935,468,"~/regicide-gen2-work/openings4.txt:468","w2064","n8bn",1/2-1/2,0.5,"repetition",93
+933,467,"~/regicide-gen2-work/openings4.txt:467","w2064","n8bn",1/2-1/2,0.5,"repetition",101
+939,470,"~/regicide-gen2-work/openings4.txt:470","w2064","n8bn",1/2-1/2,0.5,"repetition",89
+916,458,"~/regicide-gen2-work/openings4.txt:458","n8bn","w2064",1-0,0,"no legal moves",221
+941,471,"~/regicide-gen2-work/openings4.txt:471","w2064","n8bn",1/2-1/2,0.5,"repetition",77
+937,469,"~/regicide-gen2-work/openings4.txt:469","w2064","n8bn",1/2-1/2,0.5,"repetition",69
+942,471,"~/regicide-gen2-work/openings4.txt:471","n8bn","w2064",1/2-1/2,0.5,"repetition",77
+940,470,"~/regicide-gen2-work/openings4.txt:470","n8bn","w2064",1/2-1/2,0.5,"repetition",67
+928,464,"~/regicide-gen2-work/openings4.txt:464","n8bn","w2064",0-1,1,"no legal moves",114
+938,469,"~/regicide-gen2-work/openings4.txt:469","n8bn","w2064",1/2-1/2,0.5,"repetition",84
+945,473,"~/regicide-gen2-work/openings4.txt:473","w2064","n8bn",1/2-1/2,0.5,"repetition",74
+946,473,"~/regicide-gen2-work/openings4.txt:473","n8bn","w2064",1/2-1/2,0.5,"repetition",74
+947,474,"~/regicide-gen2-work/openings4.txt:474","w2064","n8bn",1/2-1/2,0.5,"repetition",64
+948,474,"~/regicide-gen2-work/openings4.txt:474","n8bn","w2064",1/2-1/2,0.5,"repetition",65
+949,475,"~/regicide-gen2-work/openings4.txt:475","w2064","n8bn",1/2-1/2,0.5,"repetition",74
+950,475,"~/regicide-gen2-work/openings4.txt:475","n8bn","w2064",1/2-1/2,0.5,"repetition",91
+944,472,"~/regicide-gen2-work/openings4.txt:472","n8bn","w2064",1/2-1/2,0.5,"repetition",79
+943,472,"~/regicide-gen2-work/openings4.txt:472","w2064","n8bn",1/2-1/2,0.5,"repetition",107
+922,461,"~/regicide-gen2-work/openings4.txt:461","n8bn","w2064",1-0,0,"no legal moves",179
+952,476,"~/regicide-gen2-work/openings4.txt:476","n8bn","w2064",1/2-1/2,0.5,"repetition",102
+951,476,"~/regicide-gen2-work/openings4.txt:476","w2064","n8bn",1/2-1/2,0.5,"repetition",99
+954,477,"~/regicide-gen2-work/openings4.txt:477","n8bn","w2064",1/2-1/2,0.5,"repetition",77
+953,477,"~/regicide-gen2-work/openings4.txt:477","w2064","n8bn",1/2-1/2,0.5,"repetition",72
+957,479,"~/regicide-gen2-work/openings4.txt:479","w2064","n8bn",1/2-1/2,0.5,"repetition",85
+958,479,"~/regicide-gen2-work/openings4.txt:479","n8bn","w2064",1/2-1/2,0.5,"repetition",84
+959,480,"~/regicide-gen2-work/openings4.txt:480","w2064","n8bn",1/2-1/2,0.5,"repetition",81
+960,480,"~/regicide-gen2-work/openings4.txt:480","n8bn","w2064",1/2-1/2,0.5,"repetition",98
+956,478,"~/regicide-gen2-work/openings4.txt:478","n8bn","w2064",0-1,1,"no legal moves",134
+964,482,"~/regicide-gen2-work/openings4.txt:482","n8bn","w2064",1/2-1/2,0.5,"repetition",90
+962,481,"~/regicide-gen2-work/openings4.txt:481","n8bn","w2064",1/2-1/2,0.5,"repetition",90
+961,481,"~/regicide-gen2-work/openings4.txt:481","w2064","n8bn",1/2-1/2,0.5,"repetition",86
+963,482,"~/regicide-gen2-work/openings4.txt:482","w2064","n8bn",1/2-1/2,0.5,"repetition",86
+969,485,"~/regicide-gen2-work/openings4.txt:485","w2064","n8bn",1/2-1/2,0.5,"repetition",67
+921,461,"~/regicide-gen2-work/openings4.txt:461","w2064","n8bn",1-0,1,"no legal moves",297
+965,483,"~/regicide-gen2-work/openings4.txt:483","w2064","n8bn",1/2-1/2,0.5,"repetition",90
+955,478,"~/regicide-gen2-work/openings4.txt:478","w2064","n8bn",0-1,0,"no legal moves",142
+970,485,"~/regicide-gen2-work/openings4.txt:485","n8bn","w2064",1/2-1/2,0.5,"repetition",87
+966,483,"~/regicide-gen2-work/openings4.txt:483","n8bn","w2064",1/2-1/2,0.5,"repetition",53
+967,484,"~/regicide-gen2-work/openings4.txt:484","w2064","n8bn",0-1,0,"no legal moves",94
+968,484,"~/regicide-gen2-work/openings4.txt:484","n8bn","w2064",0-1,1,"no legal moves",82
+973,487,"~/regicide-gen2-work/openings4.txt:487","w2064","n8bn",1/2-1/2,0.5,"repetition",97
+974,487,"~/regicide-gen2-work/openings4.txt:487","n8bn","w2064",1/2-1/2,0.5,"repetition",97
+975,488,"~/regicide-gen2-work/openings4.txt:488","w2064","n8bn",1/2-1/2,0.5,"repetition",66
+979,490,"~/regicide-gen2-work/openings4.txt:490","w2064","n8bn",1/2-1/2,0.5,"repetition",90
+978,489,"~/regicide-gen2-work/openings4.txt:489","n8bn","w2064",1/2-1/2,0.5,"repetition",103
+972,486,"~/regicide-gen2-work/openings4.txt:486","n8bn","w2064",1/2-1/2,0.5,"repetition",87
+976,488,"~/regicide-gen2-work/openings4.txt:488","n8bn","w2064",1/2-1/2,0.5,"repetition",93
+981,491,"~/regicide-gen2-work/openings4.txt:491","w2064","n8bn",1/2-1/2,0.5,"repetition",96
+980,490,"~/regicide-gen2-work/openings4.txt:490","n8bn","w2064",1/2-1/2,0.5,"repetition",79
+971,486,"~/regicide-gen2-work/openings4.txt:486","w2064","n8bn",1/2-1/2,0.5,"repetition",108
+982,491,"~/regicide-gen2-work/openings4.txt:491","n8bn","w2064",1/2-1/2,0.5,"repetition",61
+977,489,"~/regicide-gen2-work/openings4.txt:489","w2064","n8bn",1/2-1/2,0.5,"repetition",95
+983,492,"~/regicide-gen2-work/openings4.txt:492","w2064","n8bn",1/2-1/2,0.5,"repetition",78
+985,493,"~/regicide-gen2-work/openings4.txt:493","w2064","n8bn",1/2-1/2,0.5,"repetition",89
+987,494,"~/regicide-gen2-work/openings4.txt:494","w2064","n8bn",1/2-1/2,0.5,"repetition",68
+988,494,"~/regicide-gen2-work/openings4.txt:494","n8bn","w2064",1/2-1/2,0.5,"repetition",86
+989,495,"~/regicide-gen2-work/openings4.txt:495","w2064","n8bn",1/2-1/2,0.5,"repetition",70
+991,496,"~/regicide-gen2-work/openings4.txt:496","w2064","n8bn",1/2-1/2,0.5,"repetition",79
+990,495,"~/regicide-gen2-work/openings4.txt:495","n8bn","w2064",1/2-1/2,0.5,"repetition",85
+984,492,"~/regicide-gen2-work/openings4.txt:492","n8bn","w2064",1/2-1/2,0.5,"repetition",80
+986,493,"~/regicide-gen2-work/openings4.txt:493","n8bn","w2064",1/2-1/2,0.5,"repetition",81
+993,497,"~/regicide-gen2-work/openings4.txt:497","w2064","n8bn",1/2-1/2,0.5,"repetition",58
+995,498,"~/regicide-gen2-work/openings4.txt:498","w2064","n8bn",1/2-1/2,0.5,"repetition",96
+999,500,"~/regicide-gen2-work/openings4.txt:500","w2064","n8bn",1/2-1/2,0.5,"repetition",93
+998,499,"~/regicide-gen2-work/openings4.txt:499","n8bn","w2064",1/2-1/2,0.5,"repetition",69
+994,497,"~/regicide-gen2-work/openings4.txt:497","n8bn","w2064",1/2-1/2,0.5,"repetition",104
+1001,501,"~/regicide-gen2-work/openings4.txt:501","w2064","n8bn",1/2-1/2,0.5,"repetition",81
+1000,500,"~/regicide-gen2-work/openings4.txt:500","n8bn","w2064",1/2-1/2,0.5,"repetition",77
+997,499,"~/regicide-gen2-work/openings4.txt:499","w2064","n8bn",1/2-1/2,0.5,"repetition",77
+1002,501,"~/regicide-gen2-work/openings4.txt:501","n8bn","w2064",1/2-1/2,0.5,"repetition",95
+1006,503,"~/regicide-gen2-work/openings4.txt:503","n8bn","w2064",1/2-1/2,0.5,"repetition",67
+996,498,"~/regicide-gen2-work/openings4.txt:498","n8bn","w2064",1/2-1/2,0.5,"repetition",52
+1007,504,"~/regicide-gen2-work/openings4.txt:504","w2064","n8bn",1/2-1/2,0.5,"repetition",77
+1004,502,"~/regicide-gen2-work/openings4.txt:502","n8bn","w2064",1/2-1/2,0.5,"repetition",90
+1005,503,"~/regicide-gen2-work/openings4.txt:503","w2064","n8bn",1/2-1/2,0.5,"repetition",85
+1011,506,"~/regicide-gen2-work/openings4.txt:506","w2064","n8bn",1/2-1/2,0.5,"repetition",86
+1012,506,"~/regicide-gen2-work/openings4.txt:506","n8bn","w2064",1/2-1/2,0.5,"repetition",85
+1009,505,"~/regicide-gen2-work/openings4.txt:505","w2064","n8bn",1/2-1/2,0.5,"repetition",65
+1008,504,"~/regicide-gen2-work/openings4.txt:504","n8bn","w2064",1/2-1/2,0.5,"repetition",108
+1015,508,"~/regicide-gen2-work/openings4.txt:508","w2064","n8bn",1/2-1/2,0.5,"repetition",88
+1016,508,"~/regicide-gen2-work/openings4.txt:508","n8bn","w2064",1/2-1/2,0.5,"repetition",77
+1003,502,"~/regicide-gen2-work/openings4.txt:502","w2064","n8bn",1/2-1/2,0.5,"repetition",97
+1017,509,"~/regicide-gen2-work/openings4.txt:509","w2064","n8bn",1/2-1/2,0.5,"repetition",77
+1019,510,"~/regicide-gen2-work/openings4.txt:510","w2064","n8bn",1/2-1/2,0.5,"repetition",77
+1021,511,"~/regicide-gen2-work/openings4.txt:511","w2064","n8bn",1/2-1/2,0.5,"repetition",94
+1010,505,"~/regicide-gen2-work/openings4.txt:505","n8bn","w2064",1/2-1/2,0.5,"repetition",94
+1018,509,"~/regicide-gen2-work/openings4.txt:509","n8bn","w2064",1/2-1/2,0.5,"repetition",90
+1020,510,"~/regicide-gen2-work/openings4.txt:510","n8bn","w2064",1/2-1/2,0.5,"repetition",85
+1022,511,"~/regicide-gen2-work/openings4.txt:511","n8bn","w2064",1/2-1/2,0.5,"repetition",95
+1014,507,"~/regicide-gen2-work/openings4.txt:507","n8bn","w2064",1/2-1/2,0.5,"repetition",64
+1024,512,"~/regicide-gen2-work/openings4.txt:512","n8bn","w2064",1/2-1/2,0.5,"repetition",75
+1028,514,"~/regicide-gen2-work/openings4.txt:514","n8bn","w2064",1/2-1/2,0.5,"repetition",64
+1029,515,"~/regicide-gen2-work/openings4.txt:515","w2064","n8bn",1/2-1/2,0.5,"repetition",65
+1027,514,"~/regicide-gen2-work/openings4.txt:514","w2064","n8bn",1/2-1/2,0.5,"repetition",85
+1023,512,"~/regicide-gen2-work/openings4.txt:512","w2064","n8bn",1/2-1/2,0.5,"repetition",83
+992,496,"~/regicide-gen2-work/openings4.txt:496","n8bn","w2064",1-0,0,"no legal moves",207
+1032,516,"~/regicide-gen2-work/openings4.txt:516","n8bn","w2064",1/2-1/2,0.5,"repetition",105
+1034,517,"~/regicide-gen2-work/openings4.txt:517","n8bn","w2064",1/2-1/2,0.5,"repetition",111
+1025,513,"~/regicide-gen2-work/openings4.txt:513","w2064","n8bn",0-1,0,"no legal moves",78
+1033,517,"~/regicide-gen2-work/openings4.txt:517","w2064","n8bn",1/2-1/2,0.5,"repetition",104
+1030,515,"~/regicide-gen2-work/openings4.txt:515","n8bn","w2064",1/2-1/2,0.5,"repetition",80
+1031,516,"~/regicide-gen2-work/openings4.txt:516","w2064","n8bn",1/2-1/2,0.5,"repetition",86
+1013,507,"~/regicide-gen2-work/openings4.txt:507","w2064","n8bn",1/2-1/2,0.5,"repetition",143
+1035,518,"~/regicide-gen2-work/openings4.txt:518","w2064","n8bn",1/2-1/2,0.5,"repetition",71
+1041,521,"~/regicide-gen2-work/openings4.txt:521","w2064","n8bn",1/2-1/2,0.5,"repetition",75
+1036,518,"~/regicide-gen2-work/openings4.txt:518","n8bn","w2064",1/2-1/2,0.5,"repetition",75
+1037,519,"~/regicide-gen2-work/openings4.txt:519","w2064","n8bn",1/2-1/2,0.5,"repetition",90
+1038,519,"~/regicide-gen2-work/openings4.txt:519","n8bn","w2064",1/2-1/2,0.5,"repetition",90
+1040,520,"~/regicide-gen2-work/openings4.txt:520","n8bn","w2064",1/2-1/2,0.5,"repetition",100
+1042,521,"~/regicide-gen2-work/openings4.txt:521","n8bn","w2064",1/2-1/2,0.5,"repetition",89
+1044,522,"~/regicide-gen2-work/openings4.txt:522","n8bn","w2064",1/2-1/2,0.5,"repetition",73
+1045,523,"~/regicide-gen2-work/openings4.txt:523","w2064","n8bn",1/2-1/2,0.5,"repetition",67
+1047,524,"~/regicide-gen2-work/openings4.txt:524","w2064","n8bn",1/2-1/2,0.5,"repetition",67
+1039,520,"~/regicide-gen2-work/openings4.txt:520","w2064","n8bn",1/2-1/2,0.5,"repetition",70
+1048,524,"~/regicide-gen2-work/openings4.txt:524","n8bn","w2064",1/2-1/2,0.5,"repetition",81
+1043,522,"~/regicide-gen2-work/openings4.txt:522","w2064","n8bn",1/2-1/2,0.5,"repetition",87
+1054,527,"~/regicide-gen2-work/openings4.txt:527","n8bn","w2064",1/2-1/2,0.5,"repetition",85
+1052,526,"~/regicide-gen2-work/openings4.txt:526","n8bn","w2064",1/2-1/2,0.5,"repetition",93
+1046,523,"~/regicide-gen2-work/openings4.txt:523","n8bn","w2064",1/2-1/2,0.5,"repetition",99
+1051,526,"~/regicide-gen2-work/openings4.txt:526","w2064","n8bn",1/2-1/2,0.5,"repetition",101
+1055,528,"~/regicide-gen2-work/openings4.txt:528","w2064","n8bn",1/2-1/2,0.5,"repetition",121
+1053,527,"~/regicide-gen2-work/openings4.txt:527","w2064","n8bn",1/2-1/2,0.5,"repetition",99
+1058,529,"~/regicide-gen2-work/openings4.txt:529","n8bn","w2064",1/2-1/2,0.5,"repetition",95
+1057,529,"~/regicide-gen2-work/openings4.txt:529","w2064","n8bn",1/2-1/2,0.5,"repetition",107
+1059,530,"~/regicide-gen2-work/openings4.txt:530","w2064","n8bn",1/2-1/2,0.5,"repetition",87
+1056,528,"~/regicide-gen2-work/openings4.txt:528","n8bn","w2064",1/2-1/2,0.5,"repetition",95
+1060,530,"~/regicide-gen2-work/openings4.txt:530","n8bn","w2064",1/2-1/2,0.5,"repetition",100
+1049,525,"~/regicide-gen2-work/openings4.txt:525","w2064","n8bn",1-0,1,"no legal moves",127
+1050,525,"~/regicide-gen2-work/openings4.txt:525","n8bn","w2064",1-0,0,"no legal moves",171
+1061,531,"~/regicide-gen2-work/openings4.txt:531","w2064","n8bn",1/2-1/2,0.5,"repetition",83
+1063,532,"~/regicide-gen2-work/openings4.txt:532","w2064","n8bn",1-0,1,"no legal moves",103
+1026,513,"~/regicide-gen2-work/openings4.txt:513","n8bn","w2064",0-1,1,"no legal moves",230
+1062,531,"~/regicide-gen2-work/openings4.txt:531","n8bn","w2064",1/2-1/2,0.5,"repetition",90
+1067,534,"~/regicide-gen2-work/openings4.txt:534","w2064","n8bn",1/2-1/2,0.5,"repetition",69
+1066,533,"~/regicide-gen2-work/openings4.txt:533","n8bn","w2064",1/2-1/2,0.5,"repetition",79
+1069,535,"~/regicide-gen2-work/openings4.txt:535","w2064","n8bn",1/2-1/2,0.5,"repetition",68
+1068,534,"~/regicide-gen2-work/openings4.txt:534","n8bn","w2064",1/2-1/2,0.5,"repetition",91
+1070,535,"~/regicide-gen2-work/openings4.txt:535","n8bn","w2064",1/2-1/2,0.5,"repetition",95
+1065,533,"~/regicide-gen2-work/openings4.txt:533","w2064","n8bn",1/2-1/2,0.5,"repetition",99
+1071,536,"~/regicide-gen2-work/openings4.txt:536","w2064","n8bn",1/2-1/2,0.5,"repetition",74
+1078,539,"~/regicide-gen2-work/openings4.txt:539","n8bn","w2064",1/2-1/2,0.5,"repetition",94
+1073,537,"~/regicide-gen2-work/openings4.txt:537","w2064","n8bn",0-1,0,"no legal moves",68
+1075,538,"~/regicide-gen2-work/openings4.txt:538","w2064","n8bn",1-0,1,"no legal moves",125
+1074,537,"~/regicide-gen2-work/openings4.txt:537","n8bn","w2064",0-1,1,"no legal moves",58
+1064,532,"~/regicide-gen2-work/openings4.txt:532","n8bn","w2064",1-0,0,"no legal moves",143
+1077,539,"~/regicide-gen2-work/openings4.txt:539","w2064","n8bn",1/2-1/2,0.5,"repetition",126
+1082,541,"~/regicide-gen2-work/openings4.txt:541","n8bn","w2064",1/2-1/2,0.5,"repetition",84
+1079,540,"~/regicide-gen2-work/openings4.txt:540","w2064","n8bn",1/2-1/2,0.5,"repetition",85
+1081,541,"~/regicide-gen2-work/openings4.txt:541","w2064","n8bn",1/2-1/2,0.5,"repetition",75
+1084,542,"~/regicide-gen2-work/openings4.txt:542","n8bn","w2064",1/2-1/2,0.5,"repetition",74
+1080,540,"~/regicide-gen2-work/openings4.txt:540","n8bn","w2064",1/2-1/2,0.5,"repetition",118
+1087,544,"~/regicide-gen2-work/openings4.txt:544","w2064","n8bn",1/2-1/2,0.5,"repetition",75
+1083,542,"~/regicide-gen2-work/openings4.txt:542","w2064","n8bn",1/2-1/2,0.5,"repetition",103
+1085,543,"~/regicide-gen2-work/openings4.txt:543","w2064","n8bn",1-0,1,"no legal moves",49
+1088,544,"~/regicide-gen2-work/openings4.txt:544","n8bn","w2064",1/2-1/2,0.5,"repetition",95
+1089,545,"~/regicide-gen2-work/openings4.txt:545","w2064","n8bn",1/2-1/2,0.5,"repetition",99
+1091,546,"~/regicide-gen2-work/openings4.txt:546","w2064","n8bn",1/2-1/2,0.5,"repetition",59
+1093,547,"~/regicide-gen2-work/openings4.txt:547","w2064","n8bn",1/2-1/2,0.5,"repetition",79
+1092,546,"~/regicide-gen2-work/openings4.txt:546","n8bn","w2064",1/2-1/2,0.5,"repetition",84
+1094,547,"~/regicide-gen2-work/openings4.txt:547","n8bn","w2064",1/2-1/2,0.5,"repetition",77
+1095,548,"~/regicide-gen2-work/openings4.txt:548","w2064","n8bn",1/2-1/2,0.5,"repetition",80
+1098,549,"~/regicide-gen2-work/openings4.txt:549","n8bn","w2064",1/2-1/2,0.5,"repetition",97
+1086,543,"~/regicide-gen2-work/openings4.txt:543","n8bn","w2064",1-0,0,"no legal moves",117
+1076,538,"~/regicide-gen2-work/openings4.txt:538","n8bn","w2064",1-0,0,"no legal moves",171
+1097,549,"~/regicide-gen2-work/openings4.txt:549","w2064","n8bn",1/2-1/2,0.5,"repetition",96
+1090,545,"~/regicide-gen2-work/openings4.txt:545","n8bn","w2064",1/2-1/2,0.5,"repetition",122
+1103,552,"~/regicide-gen2-work/openings4.txt:552","w2064","n8bn",1/2-1/2,0.5,"repetition",103
+1102,551,"~/regicide-gen2-work/openings4.txt:551","n8bn","w2064",1/2-1/2,0.5,"repetition",65
+1101,551,"~/regicide-gen2-work/openings4.txt:551","w2064","n8bn",1/2-1/2,0.5,"repetition",107
+1099,550,"~/regicide-gen2-work/openings4.txt:550","w2064","n8bn",0-1,0,"no legal moves",88
+1104,552,"~/regicide-gen2-work/openings4.txt:552","n8bn","w2064",1/2-1/2,0.5,"repetition",101
+1109,555,"~/regicide-gen2-work/openings4.txt:555","w2064","n8bn",1/2-1/2,0.5,"repetition",79
+1096,548,"~/regicide-gen2-work/openings4.txt:548","n8bn","w2064",0-1,1,"no legal moves",156
+1072,536,"~/regicide-gen2-work/openings4.txt:536","n8bn","w2064",1-0,0,"no legal moves",199
+1110,555,"~/regicide-gen2-work/openings4.txt:555","n8bn","w2064",1/2-1/2,0.5,"repetition",75
+1106,553,"~/regicide-gen2-work/openings4.txt:553","n8bn","w2064",1-0,0,"no legal moves",45
+1111,556,"~/regicide-gen2-work/openings4.txt:556","w2064","n8bn",1/2-1/2,0.5,"repetition",82
+1107,554,"~/regicide-gen2-work/openings4.txt:554","w2064","n8bn",1/2-1/2,0.5,"repetition",95
+1105,553,"~/regicide-gen2-work/openings4.txt:553","w2064","n8bn",1-0,1,"no legal moves",59
+1108,554,"~/regicide-gen2-work/openings4.txt:554","n8bn","w2064",1/2-1/2,0.5,"repetition",77
+1112,556,"~/regicide-gen2-work/openings4.txt:556","n8bn","w2064",1/2-1/2,0.5,"repetition",71
+1100,550,"~/regicide-gen2-work/openings4.txt:550","n8bn","w2064",0-1,1,"no legal moves",164
+1120,560,"~/regicide-gen2-work/openings4.txt:560","n8bn","w2064",1/2-1/2,0.5,"repetition",71
+1118,559,"~/regicide-gen2-work/openings4.txt:559","n8bn","w2064",1/2-1/2,0.5,"repetition",64
+1115,558,"~/regicide-gen2-work/openings4.txt:558","w2064","n8bn",1/2-1/2,0.5,"repetition",87
+1116,558,"~/regicide-gen2-work/openings4.txt:558","n8bn","w2064",1/2-1/2,0.5,"repetition",92
+1119,560,"~/regicide-gen2-work/openings4.txt:560","w2064","n8bn",1/2-1/2,0.5,"repetition",90
+1114,557,"~/regicide-gen2-work/openings4.txt:557","n8bn","w2064",1-0,0,"no legal moves",121
+1124,562,"~/regicide-gen2-work/openings4.txt:562","n8bn","w2064",1/2-1/2,0.5,"repetition",91
+1125,563,"~/regicide-gen2-work/openings4.txt:563","w2064","n8bn",1/2-1/2,0.5,"repetition",59
+1126,563,"~/regicide-gen2-work/openings4.txt:563","n8bn","w2064",1/2-1/2,0.5,"repetition",101
+1129,565,"~/regicide-gen2-work/openings4.txt:565","w2064","n8bn",1/2-1/2,0.5,"repetition",78
+1117,559,"~/regicide-gen2-work/openings4.txt:559","w2064","n8bn",1/2-1/2,0.5,"repetition",125
+1130,565,"~/regicide-gen2-work/openings4.txt:565","n8bn","w2064",1/2-1/2,0.5,"repetition",97
+1132,566,"~/regicide-gen2-work/openings4.txt:566","n8bn","w2064",1/2-1/2,0.5,"repetition",88
+1127,564,"~/regicide-gen2-work/openings4.txt:564","w2064","n8bn",1-0,1,"no legal moves",71
+1133,567,"~/regicide-gen2-work/openings4.txt:567","w2064","n8bn",1/2-1/2,0.5,"repetition",96
+1113,557,"~/regicide-gen2-work/openings4.txt:557","w2064","n8bn",1-0,1,"no legal moves",179
+1131,566,"~/regicide-gen2-work/openings4.txt:566","w2064","n8bn",1/2-1/2,0.5,"repetition",86
+1134,567,"~/regicide-gen2-work/openings4.txt:567","n8bn","w2064",1/2-1/2,0.5,"repetition",91
+1123,562,"~/regicide-gen2-work/openings4.txt:562","w2064","n8bn",0-1,0,"no legal moves",102
+1136,568,"~/regicide-gen2-work/openings4.txt:568","n8bn","w2064",1/2-1/2,0.5,"repetition",107
+1135,568,"~/regicide-gen2-work/openings4.txt:568","w2064","n8bn",1/2-1/2,0.5,"repetition",80
+1138,569,"~/regicide-gen2-work/openings4.txt:569","n8bn","w2064",1-0,0,"no legal moves",127
+1139,570,"~/regicide-gen2-work/openings4.txt:570","w2064","n8bn",1-0,1,"no legal moves",139
+1143,572,"~/regicide-gen2-work/openings4.txt:572","w2064","n8bn",1/2-1/2,0.5,"repetition",91
+1128,564,"~/regicide-gen2-work/openings4.txt:564","n8bn","w2064",1-0,0,"no legal moves",171
+1140,570,"~/regicide-gen2-work/openings4.txt:570","n8bn","w2064",1-0,0,"no legal moves",153
+1121,561,"~/regicide-gen2-work/openings4.txt:561","w2064","n8bn",0-1,0,"no legal moves",202
+1122,561,"~/regicide-gen2-work/openings4.txt:561","n8bn","w2064",0-1,1,"no legal moves",192
+1137,569,"~/regicide-gen2-work/openings4.txt:569","w2064","n8bn",1-0,1,"no legal moves",147
+1147,574,"~/regicide-gen2-work/openings4.txt:574","w2064","n8bn",1/2-1/2,0.5,"repetition",94
+1149,575,"~/regicide-gen2-work/openings4.txt:575","w2064","n8bn",1/2-1/2,0.5,"repetition",91
+1144,572,"~/regicide-gen2-work/openings4.txt:572","n8bn","w2064",1-0,0,"no legal moves",137
+1150,575,"~/regicide-gen2-work/openings4.txt:575","n8bn","w2064",1/2-1/2,0.5,"repetition",89
+1142,571,"~/regicide-gen2-work/openings4.txt:571","n8bn","w2064",1/2-1/2,0.5,"repetition",138
+1141,571,"~/regicide-gen2-work/openings4.txt:571","w2064","n8bn",1-0,1,"no legal moves",121
+1146,573,"~/regicide-gen2-work/openings4.txt:573","n8bn","w2064",1-0,0,"no legal moves",155
+1148,574,"~/regicide-gen2-work/openings4.txt:574","n8bn","w2064",1-0,0,"no legal moves",149
+1153,577,"~/regicide-gen2-work/openings4.txt:577","w2064","n8bn",1-0,1,"no legal moves",123
+1157,579,"~/regicide-gen2-work/openings4.txt:579","w2064","n8bn",1/2-1/2,0.5,"repetition",67
+1158,579,"~/regicide-gen2-work/openings4.txt:579","n8bn","w2064",1/2-1/2,0.5,"repetition",82
+1152,576,"~/regicide-gen2-work/openings4.txt:576","n8bn","w2064",1-0,0,"no legal moves",145
+1145,573,"~/regicide-gen2-work/openings4.txt:573","w2064","n8bn",1-0,1,"no legal moves",173
+1151,576,"~/regicide-gen2-work/openings4.txt:576","w2064","n8bn",1-0,1,"no legal moves",153
+1160,580,"~/regicide-gen2-work/openings4.txt:580","n8bn","w2064",1/2-1/2,0.5,"repetition",107
+1159,580,"~/regicide-gen2-work/openings4.txt:580","w2064","n8bn",1/2-1/2,0.5,"repetition",74
+1156,578,"~/regicide-gen2-work/openings4.txt:578","n8bn","w2064",1/2-1/2,0.5,"repetition",107
+1161,581,"~/regicide-gen2-work/openings4.txt:581","w2064","n8bn",1-0,1,"no legal moves",61
+1162,581,"~/regicide-gen2-work/openings4.txt:581","n8bn","w2064",1-0,0,"no legal moves",127
+1169,585,"~/regicide-gen2-work/openings4.txt:585","w2064","n8bn",1/2-1/2,0.5,"repetition",60
+1163,582,"~/regicide-gen2-work/openings4.txt:582","w2064","n8bn",1-0,1,"no legal moves",143
+1167,584,"~/regicide-gen2-work/openings4.txt:584","w2064","n8bn",0-1,0,"no legal moves",126
+1171,586,"~/regicide-gen2-work/openings4.txt:586","w2064","n8bn",1/2-1/2,0.5,"repetition",91
+1166,583,"~/regicide-gen2-work/openings4.txt:583","n8bn","w2064",1-0,0,"no legal moves",85
+1154,577,"~/regicide-gen2-work/openings4.txt:577","n8bn","w2064",1-0,0,"no legal moves",161
+1170,585,"~/regicide-gen2-work/openings4.txt:585","n8bn","w2064",1/2-1/2,0.5,"repetition",113
+1172,586,"~/regicide-gen2-work/openings4.txt:586","n8bn","w2064",1/2-1/2,0.5,"repetition",85
+1165,583,"~/regicide-gen2-work/openings4.txt:583","w2064","n8bn",1-0,1,"no legal moves",155
+1168,584,"~/regicide-gen2-work/openings4.txt:584","n8bn","w2064",0-1,1,"no legal moves",122
+1176,588,"~/regicide-gen2-work/openings4.txt:588","n8bn","w2064",0-1,1,"no legal moves",48
+1177,589,"~/regicide-gen2-work/openings4.txt:589","w2064","n8bn",1/2-1/2,0.5,"repetition",74
+1179,590,"~/regicide-gen2-work/openings4.txt:590","w2064","n8bn",1/2-1/2,0.5,"repetition",72
+1178,589,"~/regicide-gen2-work/openings4.txt:589","n8bn","w2064",1/2-1/2,0.5,"repetition",57
+1155,578,"~/regicide-gen2-work/openings4.txt:578","w2064","n8bn",0-1,0,"no legal moves",196
+1173,587,"~/regicide-gen2-work/openings4.txt:587","w2064","n8bn",0-1,0,"no legal moves",90
+1175,588,"~/regicide-gen2-work/openings4.txt:588","w2064","n8bn",0-1,0,"no legal moves",84
+1182,591,"~/regicide-gen2-work/openings4.txt:591","n8bn","w2064",1/2-1/2,0.5,"repetition",84
+1180,590,"~/regicide-gen2-work/openings4.txt:590","n8bn","w2064",1/2-1/2,0.5,"repetition",71
+1183,592,"~/regicide-gen2-work/openings4.txt:592","w2064","n8bn",1/2-1/2,0.5,"repetition",97
+1174,587,"~/regicide-gen2-work/openings4.txt:587","n8bn","w2064",0-1,1,"no legal moves",84
+1184,592,"~/regicide-gen2-work/openings4.txt:592","n8bn","w2064",1/2-1/2,0.5,"repetition",85
+1181,591,"~/regicide-gen2-work/openings4.txt:591","w2064","n8bn",1/2-1/2,0.5,"repetition",95
+1187,594,"~/regicide-gen2-work/openings4.txt:594","w2064","n8bn",1/2-1/2,0.5,"repetition",67
+1188,594,"~/regicide-gen2-work/openings4.txt:594","n8bn","w2064",1/2-1/2,0.5,"repetition",81
+1164,582,"~/regicide-gen2-work/openings4.txt:582","n8bn","w2064",1-0,0,"no legal moves",195
+1191,596,"~/regicide-gen2-work/openings4.txt:596","w2064","n8bn",1/2-1/2,0.5,"repetition",120
+1186,593,"~/regicide-gen2-work/openings4.txt:593","n8bn","w2064",1-0,0,"no legal moves",121
+1190,595,"~/regicide-gen2-work/openings4.txt:595","n8bn","w2064",1/2-1/2,0.5,"repetition",83
+1189,595,"~/regicide-gen2-work/openings4.txt:595","w2064","n8bn",1/2-1/2,0.5,"repetition",88
+1194,597,"~/regicide-gen2-work/openings4.txt:597","n8bn","w2064",1/2-1/2,0.5,"repetition",79
+1195,598,"~/regicide-gen2-work/openings4.txt:598","w2064","n8bn",1/2-1/2,0.5,"repetition",68
+1196,598,"~/regicide-gen2-work/openings4.txt:598","n8bn","w2064",1/2-1/2,0.5,"repetition",90
+1192,596,"~/regicide-gen2-work/openings4.txt:596","n8bn","w2064",1/2-1/2,0.5,"repetition",50
+1201,601,"~/regicide-gen2-work/openings4.txt:601","w2064","n8bn",1/2-1/2,0.5,"repetition",89
+1202,601,"~/regicide-gen2-work/openings4.txt:601","n8bn","w2064",1/2-1/2,0.5,"repetition",97
+1199,600,"~/regicide-gen2-work/openings4.txt:600","w2064","n8bn",1/2-1/2,0.5,"repetition",57
+1200,600,"~/regicide-gen2-work/openings4.txt:600","n8bn","w2064",1/2-1/2,0.5,"repetition",108
+1198,599,"~/regicide-gen2-work/openings4.txt:599","n8bn","w2064",1-0,0,"no legal moves",63
+1205,603,"~/regicide-gen2-work/openings4.txt:603","w2064","n8bn",1/2-1/2,0.5,"repetition",83
+1204,602,"~/regicide-gen2-work/openings4.txt:602","n8bn","w2064",1/2-1/2,0.5,"repetition",83
+1203,602,"~/regicide-gen2-work/openings4.txt:602","w2064","n8bn",1/2-1/2,0.5,"repetition",95
+1206,603,"~/regicide-gen2-work/openings4.txt:603","n8bn","w2064",1/2-1/2,0.5,"repetition",115
+1212,606,"~/regicide-gen2-work/openings4.txt:606","n8bn","w2064",1/2-1/2,0.5,"repetition",80
+1185,593,"~/regicide-gen2-work/openings4.txt:593","w2064","n8bn",1-0,1,"no legal moves",185
+1211,606,"~/regicide-gen2-work/openings4.txt:606","w2064","n8bn",1/2-1/2,0.5,"repetition",85
+1197,599,"~/regicide-gen2-work/openings4.txt:599","w2064","n8bn",1-0,1,"no legal moves",157
+1208,604,"~/regicide-gen2-work/openings4.txt:604","n8bn","w2064",1/2-1/2,0.5,"repetition",125
+1209,605,"~/regicide-gen2-work/openings4.txt:605","w2064","n8bn",0-1,0,"no legal moves",94
+1207,604,"~/regicide-gen2-work/openings4.txt:604","w2064","n8bn",1-0,1,"no legal moves",135
+1218,609,"~/regicide-gen2-work/openings4.txt:609","n8bn","w2064",1/2-1/2,0.5,"repetition",87
+1216,608,"~/regicide-gen2-work/openings4.txt:608","n8bn","w2064",1/2-1/2,0.5,"repetition",80
+1193,597,"~/regicide-gen2-work/openings4.txt:597","w2064","n8bn",1-0,1,"no legal moves",147
+1215,608,"~/regicide-gen2-work/openings4.txt:608","w2064","n8bn",1/2-1/2,0.5,"repetition",92
+1217,609,"~/regicide-gen2-work/openings4.txt:609","w2064","n8bn",1/2-1/2,0.5,"repetition",97
+1213,607,"~/regicide-gen2-work/openings4.txt:607","w2064","n8bn",1-0,1,"no legal moves",67
+1220,610,"~/regicide-gen2-work/openings4.txt:610","n8bn","w2064",1/2-1/2,0.5,"repetition",87
+1219,610,"~/regicide-gen2-work/openings4.txt:610","w2064","n8bn",1/2-1/2,0.5,"repetition",97
+1222,611,"~/regicide-gen2-work/openings4.txt:611","n8bn","w2064",1/2-1/2,0.5,"repetition",109
+1221,611,"~/regicide-gen2-work/openings4.txt:611","w2064","n8bn",1/2-1/2,0.5,"repetition",93
+1223,612,"~/regicide-gen2-work/openings4.txt:612","w2064","n8bn",1/2-1/2,0.5,"repetition",85
+1225,613,"~/regicide-gen2-work/openings4.txt:613","w2064","n8bn",1/2-1/2,0.5,"repetition",69
+1226,613,"~/regicide-gen2-work/openings4.txt:613","n8bn","w2064",1/2-1/2,0.5,"repetition",92
+1229,615,"~/regicide-gen2-work/openings4.txt:615","w2064","n8bn",1/2-1/2,0.5,"repetition",80
+1231,616,"~/regicide-gen2-work/openings4.txt:616","w2064","n8bn",1/2-1/2,0.5,"repetition",83
+1232,616,"~/regicide-gen2-work/openings4.txt:616","n8bn","w2064",1/2-1/2,0.5,"repetition",60
+1210,605,"~/regicide-gen2-work/openings4.txt:605","n8bn","w2064",0-1,1,"no legal moves",132
+1224,612,"~/regicide-gen2-work/openings4.txt:612","n8bn","w2064",1/2-1/2,0.5,"repetition",91
+1233,617,"~/regicide-gen2-work/openings4.txt:617","w2064","n8bn",1/2-1/2,0.5,"repetition",87
+1235,618,"~/regicide-gen2-work/openings4.txt:618","w2064","n8bn",1/2-1/2,0.5,"repetition",63
+1228,614,"~/regicide-gen2-work/openings4.txt:614","n8bn","w2064",1-0,0,"no legal moves",161
+1236,618,"~/regicide-gen2-work/openings4.txt:618","n8bn","w2064",1/2-1/2,0.5,"repetition",78
+1234,617,"~/regicide-gen2-work/openings4.txt:617","n8bn","w2064",1/2-1/2,0.5,"repetition",95
+1239,620,"~/regicide-gen2-work/openings4.txt:620","w2064","n8bn",1/2-1/2,0.5,"repetition",73
+1230,615,"~/regicide-gen2-work/openings4.txt:615","n8bn","w2064",1/2-1/2,0.5,"repetition",130
+1238,619,"~/regicide-gen2-work/openings4.txt:619","n8bn","w2064",1/2-1/2,0.5,"repetition",87
+1237,619,"~/regicide-gen2-work/openings4.txt:619","w2064","n8bn",1/2-1/2,0.5,"repetition",91
+1243,622,"~/regicide-gen2-work/openings4.txt:622","w2064","n8bn",1/2-1/2,0.5,"repetition",69
+1240,620,"~/regicide-gen2-work/openings4.txt:620","n8bn","w2064",1/2-1/2,0.5,"repetition",69
+1241,621,"~/regicide-gen2-work/openings4.txt:621","w2064","n8bn",1/2-1/2,0.5,"repetition",74
+1242,621,"~/regicide-gen2-work/openings4.txt:621","n8bn","w2064",1/2-1/2,0.5,"repetition",77
+1244,622,"~/regicide-gen2-work/openings4.txt:622","n8bn","w2064",1/2-1/2,0.5,"repetition",74
+1246,623,"~/regicide-gen2-work/openings4.txt:623","n8bn","w2064",1-0,0,"no legal moves",77
+1248,624,"~/regicide-gen2-work/openings4.txt:624","n8bn","w2064",1/2-1/2,0.5,"repetition",76
+1251,626,"~/regicide-gen2-work/openings4.txt:626","w2064","n8bn",1/2-1/2,0.5,"repetition",62
+1245,623,"~/regicide-gen2-work/openings4.txt:623","w2064","n8bn",1-0,1,"no legal moves",143
+1214,607,"~/regicide-gen2-work/openings4.txt:607","n8bn","w2064",1-0,0,"no legal moves",221
+1250,625,"~/regicide-gen2-work/openings4.txt:625","n8bn","w2064",1-0,0,"no legal moves",109
+1252,626,"~/regicide-gen2-work/openings4.txt:626","n8bn","w2064",1/2-1/2,0.5,"repetition",85
+1253,627,"~/regicide-gen2-work/openings4.txt:627","w2064","n8bn",1/2-1/2,0.5,"repetition",85
+1255,628,"~/regicide-gen2-work/openings4.txt:628","w2064","n8bn",0-1,0,"no legal moves",64
+1249,625,"~/regicide-gen2-work/openings4.txt:625","w2064","n8bn",1-0,1,"no legal moves",87
+1259,630,"~/regicide-gen2-work/openings4.txt:630","w2064","n8bn",1/2-1/2,0.5,"repetition",93
+1227,614,"~/regicide-gen2-work/openings4.txt:614","w2064","n8bn",1-0,1,"no legal moves",195
+1256,628,"~/regicide-gen2-work/openings4.txt:628","n8bn","w2064",0-1,1,"no legal moves",100
+1262,631,"~/regicide-gen2-work/openings4.txt:631","n8bn","w2064",1/2-1/2,0.5,"repetition",66
+1254,627,"~/regicide-gen2-work/openings4.txt:627","n8bn","w2064",1-0,0,"no legal moves",77
+1261,631,"~/regicide-gen2-work/openings4.txt:631","w2064","n8bn",1/2-1/2,0.5,"repetition",102
+1257,629,"~/regicide-gen2-work/openings4.txt:629","w2064","n8bn",0-1,0,"no legal moves",94
+1247,624,"~/regicide-gen2-work/openings4.txt:624","w2064","n8bn",1-0,1,"no legal moves",173
+1258,629,"~/regicide-gen2-work/openings4.txt:629","n8bn","w2064",0-1,1,"no legal moves",84
+1267,634,"~/regicide-gen2-work/openings4.txt:634","w2064","n8bn",1/2-1/2,0.5,"repetition",91
+1264,632,"~/regicide-gen2-work/openings4.txt:632","n8bn","w2064",1-0,0,"no legal moves",133
+1270,635,"~/regicide-gen2-work/openings4.txt:635","n8bn","w2064",1/2-1/2,0.5,"repetition",92
+1266,633,"~/regicide-gen2-work/openings4.txt:633","n8bn","w2064",1-0,0,"no legal moves",119
+1273,637,"~/regicide-gen2-work/openings4.txt:637","w2064","n8bn",1/2-1/2,0.5,"repetition",81
+1272,636,"~/regicide-gen2-work/openings4.txt:636","n8bn","w2064",1/2-1/2,0.5,"repetition",66
+1275,638,"~/regicide-gen2-work/openings4.txt:638","w2064","n8bn",1/2-1/2,0.5,"repetition",73
+1274,637,"~/regicide-gen2-work/openings4.txt:637","n8bn","w2064",1/2-1/2,0.5,"repetition",87
+1269,635,"~/regicide-gen2-work/openings4.txt:635","w2064","n8bn",1/2-1/2,0.5,"repetition",93
+1271,636,"~/regicide-gen2-work/openings4.txt:636","w2064","n8bn",0-1,0,"no legal moves",118
+1276,638,"~/regicide-gen2-work/openings4.txt:638","n8bn","w2064",1/2-1/2,0.5,"repetition",79
+1278,639,"~/regicide-gen2-work/openings4.txt:639","n8bn","w2064",1/2-1/2,0.5,"repetition",94
+1265,633,"~/regicide-gen2-work/openings4.txt:633","w2064","n8bn",1-0,1,"no legal moves",177
+1277,639,"~/regicide-gen2-work/openings4.txt:639","w2064","n8bn",1/2-1/2,0.5,"repetition",125
+1282,641,"~/regicide-gen2-work/openings4.txt:641","n8bn","w2064",1/2-1/2,0.5,"repetition",97
+1268,634,"~/regicide-gen2-work/openings4.txt:634","n8bn","w2064",1-0,0,"no legal moves",143
+1280,640,"~/regicide-gen2-work/openings4.txt:640","n8bn","w2064",1/2-1/2,0.5,"repetition",90
+1260,630,"~/regicide-gen2-work/openings4.txt:630","n8bn","w2064",1-0,0,"no legal moves",175
+1281,641,"~/regicide-gen2-work/openings4.txt:641","w2064","n8bn",0-1,0,"no legal moves",70
+1287,644,"~/regicide-gen2-work/openings4.txt:644","w2064","n8bn",1/2-1/2,0.5,"repetition",89
+1263,632,"~/regicide-gen2-work/openings4.txt:632","w2064","n8bn",1-0,1,"no legal moves",179
+1289,645,"~/regicide-gen2-work/openings4.txt:645","w2064","n8bn",1/2-1/2,0.5,"repetition",87
+1279,640,"~/regicide-gen2-work/openings4.txt:640","w2064","n8bn",1/2-1/2,0.5,"repetition",139
+1285,643,"~/regicide-gen2-work/openings4.txt:643","w2064","n8bn",1-0,1,"no legal moves",155
+1284,642,"~/regicide-gen2-work/openings4.txt:642","n8bn","w2064",1-0,0,"no legal moves",147
+1290,645,"~/regicide-gen2-work/openings4.txt:645","n8bn","w2064",1/2-1/2,0.5,"repetition",95
+1283,642,"~/regicide-gen2-work/openings4.txt:642","w2064","n8bn",1-0,1,"no legal moves",85
+1291,646,"~/regicide-gen2-work/openings4.txt:646","w2064","n8bn",1/2-1/2,0.5,"repetition",71
+1292,646,"~/regicide-gen2-work/openings4.txt:646","n8bn","w2064",1/2-1/2,0.5,"repetition",66
+1293,647,"~/regicide-gen2-work/openings4.txt:647","w2064","n8bn",1/2-1/2,0.5,"repetition",95
+1288,644,"~/regicide-gen2-work/openings4.txt:644","n8bn","w2064",1/2-1/2,0.5,"repetition",111
+1296,648,"~/regicide-gen2-work/openings4.txt:648","n8bn","w2064",1/2-1/2,0.5,"repetition",93
+1286,643,"~/regicide-gen2-work/openings4.txt:643","n8bn","w2064",1-0,0,"no legal moves",165
+1294,647,"~/regicide-gen2-work/openings4.txt:647","n8bn","w2064",1/2-1/2,0.5,"repetition",69
+1295,648,"~/regicide-gen2-work/openings4.txt:648","w2064","n8bn",1/2-1/2,0.5,"repetition",74
+1297,649,"~/regicide-gen2-work/openings4.txt:649","w2064","n8bn",1/2-1/2,0.5,"repetition",90
+1298,649,"~/regicide-gen2-work/openings4.txt:649","n8bn","w2064",1/2-1/2,0.5,"repetition",71
+1307,654,"~/regicide-gen2-work/openings4.txt:654","w2064","n8bn",1/2-1/2,0.5,"repetition",81
+1303,652,"~/regicide-gen2-work/openings4.txt:652","w2064","n8bn",1-0,1,"no legal moves",131
+1301,651,"~/regicide-gen2-work/openings4.txt:651","w2064","n8bn",1-0,1,"no legal moves",71
+1309,655,"~/regicide-gen2-work/openings4.txt:655","w2064","n8bn",1/2-1/2,0.5,"repetition",97
+1308,654,"~/regicide-gen2-work/openings4.txt:654","n8bn","w2064",1/2-1/2,0.5,"repetition",103
+1305,653,"~/regicide-gen2-work/openings4.txt:653","w2064","n8bn",1-0,1,"no legal moves",121
+1300,650,"~/regicide-gen2-work/openings4.txt:650","n8bn","w2064",1-0,0,"no legal moves",81
+1311,656,"~/regicide-gen2-work/openings4.txt:656","w2064","n8bn",1/2-1/2,0.5,"repetition",85
+1310,655,"~/regicide-gen2-work/openings4.txt:655","n8bn","w2064",1/2-1/2,0.5,"repetition",119
+1306,653,"~/regicide-gen2-work/openings4.txt:653","n8bn","w2064",1-0,0,"no legal moves",87
+1299,650,"~/regicide-gen2-work/openings4.txt:650","w2064","n8bn",1-0,1,"no legal moves",191
+1302,651,"~/regicide-gen2-work/openings4.txt:651","n8bn","w2064",1-0,0,"no legal moves",165
+1317,659,"~/regicide-gen2-work/openings4.txt:659","w2064","n8bn",1-0,1,"no legal moves",143
+1315,658,"~/regicide-gen2-work/openings4.txt:658","w2064","n8bn",1-0,1,"no legal moves",163
+1312,656,"~/regicide-gen2-work/openings4.txt:656","n8bn","w2064",1/2-1/2,0.5,"repetition",85
+1318,659,"~/regicide-gen2-work/openings4.txt:659","n8bn","w2064",1-0,0,"no legal moves",69
+1316,658,"~/regicide-gen2-work/openings4.txt:658","n8bn","w2064",1-0,0,"no legal moves",149
+1314,657,"~/regicide-gen2-work/openings4.txt:657","n8bn","w2064",1-0,0,"no legal moves",113
+1320,660,"~/regicide-gen2-work/openings4.txt:660","n8bn","w2064",1/2-1/2,0.5,"repetition",74
+1324,662,"~/regicide-gen2-work/openings4.txt:662","n8bn","w2064",1/2-1/2,0.5,"repetition",87
+1322,661,"~/regicide-gen2-work/openings4.txt:661","n8bn","w2064",1/2-1/2,0.5,"repetition",82
+1321,661,"~/regicide-gen2-work/openings4.txt:661","w2064","n8bn",1/2-1/2,0.5,"repetition",99
+1323,662,"~/regicide-gen2-work/openings4.txt:662","w2064","n8bn",1/2-1/2,0.5,"repetition",79
+1304,652,"~/regicide-gen2-work/openings4.txt:652","n8bn","w2064",1-0,0,"no legal moves",239
+1325,663,"~/regicide-gen2-work/openings4.txt:663","w2064","n8bn",1-0,1,"no legal moves",155
+1313,657,"~/regicide-gen2-work/openings4.txt:657","w2064","n8bn",1-0,1,"no legal moves",181
+1333,667,"~/regicide-gen2-work/openings4.txt:667","w2064","n8bn",1/2-1/2,0.5,"repetition",86
+1328,664,"~/regicide-gen2-work/openings4.txt:664","n8bn","w2064",1-0,0,"no legal moves",133
+1329,665,"~/regicide-gen2-work/openings4.txt:665","w2064","n8bn",1-0,1,"no legal moves",153
+1326,663,"~/regicide-gen2-work/openings4.txt:663","n8bn","w2064",1-0,0,"no legal moves",83
+1331,666,"~/regicide-gen2-work/openings4.txt:666","w2064","n8bn",1-0,1,"no legal moves",137
+1334,667,"~/regicide-gen2-work/openings4.txt:667","n8bn","w2064",1/2-1/2,0.5,"repetition",89
+1336,668,"~/regicide-gen2-work/openings4.txt:668","n8bn","w2064",1/2-1/2,0.5,"repetition",120
+1335,668,"~/regicide-gen2-work/openings4.txt:668","w2064","n8bn",1/2-1/2,0.5,"repetition",88
+1339,670,"~/regicide-gen2-work/openings4.txt:670","w2064","n8bn",1/2-1/2,0.5,"repetition",78
+1340,670,"~/regicide-gen2-work/openings4.txt:670","n8bn","w2064",1/2-1/2,0.5,"repetition",91
+1338,669,"~/regicide-gen2-work/openings4.txt:669","n8bn","w2064",1/2-1/2,0.5,"repetition",94
+1344,672,"~/regicide-gen2-work/openings4.txt:672","n8bn","w2064",1/2-1/2,0.5,"repetition",99
+1343,672,"~/regicide-gen2-work/openings4.txt:672","w2064","n8bn",1/2-1/2,0.5,"repetition",85
+1319,660,"~/regicide-gen2-work/openings4.txt:660","w2064","n8bn",0-1,0,"no legal moves",182
+1341,671,"~/regicide-gen2-work/openings4.txt:671","w2064","n8bn",1/2-1/2,0.5,"repetition",111
+1342,671,"~/regicide-gen2-work/openings4.txt:671","n8bn","w2064",1/2-1/2,0.5,"repetition",91
+1347,674,"~/regicide-gen2-work/openings4.txt:674","w2064","n8bn",1/2-1/2,0.5,"repetition",94
+1345,673,"~/regicide-gen2-work/openings4.txt:673","w2064","n8bn",1/2-1/2,0.5,"repetition",74
+1337,669,"~/regicide-gen2-work/openings4.txt:669","w2064","n8bn",1/2-1/2,0.5,"repetition",137
+1348,674,"~/regicide-gen2-work/openings4.txt:674","n8bn","w2064",1/2-1/2,0.5,"repetition",102
+1346,673,"~/regicide-gen2-work/openings4.txt:673","n8bn","w2064",1/2-1/2,0.5,"repetition",89
+1349,675,"~/regicide-gen2-work/openings4.txt:675","w2064","n8bn",1/2-1/2,0.5,"repetition",85
+1330,665,"~/regicide-gen2-work/openings4.txt:665","n8bn","w2064",1-0,0,"no legal moves",199
+1352,676,"~/regicide-gen2-work/openings4.txt:676","n8bn","w2064",1/2-1/2,0.5,"repetition",95
+1351,676,"~/regicide-gen2-work/openings4.txt:676","w2064","n8bn",1/2-1/2,0.5,"repetition",86
+1354,677,"~/regicide-gen2-work/openings4.txt:677","n8bn","w2064",1/2-1/2,0.5,"repetition",55
+1350,675,"~/regicide-gen2-work/openings4.txt:675","n8bn","w2064",1/2-1/2,0.5,"repetition",89
+1353,677,"~/regicide-gen2-work/openings4.txt:677","w2064","n8bn",1/2-1/2,0.5,"repetition",67
+1327,664,"~/regicide-gen2-work/openings4.txt:664","w2064","n8bn",1-0,1,"no legal moves",223
+1357,679,"~/regicide-gen2-work/openings4.txt:679","w2064","n8bn",1/2-1/2,0.5,"repetition",87
+1332,666,"~/regicide-gen2-work/openings4.txt:666","n8bn","w2064",1-0,0,"no legal moves",197
+1358,679,"~/regicide-gen2-work/openings4.txt:679","n8bn","w2064",1/2-1/2,0.5,"repetition",90
+1361,681,"~/regicide-gen2-work/openings4.txt:681","w2064","n8bn",1/2-1/2,0.5,"repetition",94
+1355,678,"~/regicide-gen2-work/openings4.txt:678","w2064","n8bn",1/2-1/2,0.5,"repetition",108
+1363,682,"~/regicide-gen2-work/openings4.txt:682","w2064","n8bn",1/2-1/2,0.5,"repetition",87
+1365,683,"~/regicide-gen2-work/openings4.txt:683","w2064","n8bn",1/2-1/2,0.5,"repetition",94
+1359,680,"~/regicide-gen2-work/openings4.txt:680","w2064","n8bn",1/2-1/2,0.5,"repetition",72
+1364,682,"~/regicide-gen2-work/openings4.txt:682","n8bn","w2064",1/2-1/2,0.5,"repetition",75
+1362,681,"~/regicide-gen2-work/openings4.txt:681","n8bn","w2064",1/2-1/2,0.5,"repetition",88
+1366,683,"~/regicide-gen2-work/openings4.txt:683","n8bn","w2064",1/2-1/2,0.5,"repetition",75
+1360,680,"~/regicide-gen2-work/openings4.txt:680","n8bn","w2064",1/2-1/2,0.5,"repetition",113
+1368,684,"~/regicide-gen2-work/openings4.txt:684","n8bn","w2064",1/2-1/2,0.5,"repetition",93
+1367,684,"~/regicide-gen2-work/openings4.txt:684","w2064","n8bn",1/2-1/2,0.5,"repetition",99
+1371,686,"~/regicide-gen2-work/openings4.txt:686","w2064","n8bn",1/2-1/2,0.5,"repetition",71
+1372,686,"~/regicide-gen2-work/openings4.txt:686","n8bn","w2064",1/2-1/2,0.5,"repetition",85
+1369,685,"~/regicide-gen2-work/openings4.txt:685","w2064","n8bn",1/2-1/2,0.5,"repetition",93
+1370,685,"~/regicide-gen2-work/openings4.txt:685","n8bn","w2064",1/2-1/2,0.5,"repetition",124
+1375,688,"~/regicide-gen2-work/openings4.txt:688","w2064","n8bn",1/2-1/2,0.5,"repetition",78
+1374,687,"~/regicide-gen2-work/openings4.txt:687","n8bn","w2064",1/2-1/2,0.5,"repetition",70
+1377,689,"~/regicide-gen2-work/openings4.txt:689","w2064","n8bn",1/2-1/2,0.5,"repetition",74
+1376,688,"~/regicide-gen2-work/openings4.txt:688","n8bn","w2064",1/2-1/2,0.5,"repetition",86
+1378,689,"~/regicide-gen2-work/openings4.txt:689","n8bn","w2064",1/2-1/2,0.5,"repetition",103
+1373,687,"~/regicide-gen2-work/openings4.txt:687","w2064","n8bn",1/2-1/2,0.5,"repetition",111
+1381,691,"~/regicide-gen2-work/openings4.txt:691","w2064","n8bn",1/2-1/2,0.5,"repetition",67
+1382,691,"~/regicide-gen2-work/openings4.txt:691","n8bn","w2064",1/2-1/2,0.5,"repetition",93
+1385,693,"~/regicide-gen2-work/openings4.txt:693","w2064","n8bn",1/2-1/2,0.5,"repetition",91
+1386,693,"~/regicide-gen2-work/openings4.txt:693","n8bn","w2064",1/2-1/2,0.5,"repetition",91
+1384,692,"~/regicide-gen2-work/openings4.txt:692","n8bn","w2064",1/2-1/2,0.5,"repetition",81
+1383,692,"~/regicide-gen2-work/openings4.txt:692","w2064","n8bn",1/2-1/2,0.5,"repetition",91
+1379,690,"~/regicide-gen2-work/openings4.txt:690","w2064","n8bn",1/2-1/2,0.5,"repetition",105
+1387,694,"~/regicide-gen2-work/openings4.txt:694","w2064","n8bn",1/2-1/2,0.5,"repetition",73
+1389,695,"~/regicide-gen2-work/openings4.txt:695","w2064","n8bn",1/2-1/2,0.5,"repetition",85
+1390,695,"~/regicide-gen2-work/openings4.txt:695","n8bn","w2064",1/2-1/2,0.5,"repetition",78
+1388,694,"~/regicide-gen2-work/openings4.txt:694","n8bn","w2064",1/2-1/2,0.5,"repetition",80
+1395,698,"~/regicide-gen2-work/openings4.txt:698","w2064","n8bn",1/2-1/2,0.5,"repetition",86
+1397,699,"~/regicide-gen2-work/openings4.txt:699","w2064","n8bn",1/2-1/2,0.5,"repetition",81
+1356,678,"~/regicide-gen2-work/openings4.txt:678","n8bn","w2064",1-0,0,"no legal moves",215
+1399,700,"~/regicide-gen2-work/openings4.txt:700","w2064","n8bn",1/2-1/2,0.5,"repetition",72
+1398,699,"~/regicide-gen2-work/openings4.txt:699","n8bn","w2064",1/2-1/2,0.5,"repetition",91
+1396,698,"~/regicide-gen2-work/openings4.txt:698","n8bn","w2064",1/2-1/2,0.5,"repetition",108
+1402,701,"~/regicide-gen2-work/openings4.txt:701","n8bn","w2064",1/2-1/2,0.5,"repetition",78
+1401,701,"~/regicide-gen2-work/openings4.txt:701","w2064","n8bn",1/2-1/2,0.5,"repetition",105
+1393,697,"~/regicide-gen2-work/openings4.txt:697","w2064","n8bn",1-0,1,"no legal moves",147
+1404,702,"~/regicide-gen2-work/openings4.txt:702","n8bn","w2064",1/2-1/2,0.5,"repetition",86
+1405,703,"~/regicide-gen2-work/openings4.txt:703","w2064","n8bn",1/2-1/2,0.5,"repetition",65
+1400,700,"~/regicide-gen2-work/openings4.txt:700","n8bn","w2064",1/2-1/2,0.5,"repetition",87
+1406,703,"~/regicide-gen2-work/openings4.txt:703","n8bn","w2064",1/2-1/2,0.5,"repetition",98
+1392,696,"~/regicide-gen2-work/openings4.txt:696","n8bn","w2064",1-0,0,"no legal moves",127
+1408,704,"~/regicide-gen2-work/openings4.txt:704","n8bn","w2064",1/2-1/2,0.5,"repetition",101
+1407,704,"~/regicide-gen2-work/openings4.txt:704","w2064","n8bn",1/2-1/2,0.5,"repetition",99
+1411,706,"~/regicide-gen2-work/openings4.txt:706","w2064","n8bn",1/2-1/2,0.5,"repetition",88
+1409,705,"~/regicide-gen2-work/openings4.txt:705","w2064","n8bn",1/2-1/2,0.5,"repetition",93
+1403,702,"~/regicide-gen2-work/openings4.txt:702","w2064","n8bn",1/2-1/2,0.5,"repetition",119
+1414,707,"~/regicide-gen2-work/openings4.txt:707","n8bn","w2064",1/2-1/2,0.5,"repetition",67
+1380,690,"~/regicide-gen2-work/openings4.txt:690","n8bn","w2064",1-0,0,"no legal moves",223
+1412,706,"~/regicide-gen2-work/openings4.txt:706","n8bn","w2064",1/2-1/2,0.5,"repetition",111
+1416,708,"~/regicide-gen2-work/openings4.txt:708","n8bn","w2064",1/2-1/2,0.5,"repetition",64
+1413,707,"~/regicide-gen2-work/openings4.txt:707","w2064","n8bn",1/2-1/2,0.5,"repetition",78
+1394,697,"~/regicide-gen2-work/openings4.txt:697","n8bn","w2064",1-0,0,"no legal moves",187
+1410,705,"~/regicide-gen2-work/openings4.txt:705","n8bn","w2064",1/2-1/2,0.5,"repetition",95
+1415,708,"~/regicide-gen2-work/openings4.txt:708","w2064","n8bn",1/2-1/2,0.5,"repetition",98
+1391,696,"~/regicide-gen2-work/openings4.txt:696","w2064","n8bn",1-0,1,"no legal moves",209
+1422,711,"~/regicide-gen2-work/openings4.txt:711","n8bn","w2064",1/2-1/2,0.5,"repetition",93
+1418,709,"~/regicide-gen2-work/openings4.txt:709","n8bn","w2064",1/2-1/2,0.5,"repetition",69
+1417,709,"~/regicide-gen2-work/openings4.txt:709","w2064","n8bn",1/2-1/2,0.5,"repetition",82
+1426,713,"~/regicide-gen2-work/openings4.txt:713","n8bn","w2064",1/2-1/2,0.5,"repetition",84
+1428,714,"~/regicide-gen2-work/openings4.txt:714","n8bn","w2064",1/2-1/2,0.5,"repetition",101
+1427,714,"~/regicide-gen2-work/openings4.txt:714","w2064","n8bn",1/2-1/2,0.5,"repetition",87
+1430,715,"~/regicide-gen2-work/openings4.txt:715","n8bn","w2064",1/2-1/2,0.5,"repetition",93
+1429,715,"~/regicide-gen2-work/openings4.txt:715","w2064","n8bn",1/2-1/2,0.5,"repetition",68
+1423,712,"~/regicide-gen2-work/openings4.txt:712","w2064","n8bn",1/2-1/2,0.5,"repetition",117
+1431,716,"~/regicide-gen2-work/openings4.txt:716","w2064","n8bn",1/2-1/2,0.5,"repetition",81
+1420,710,"~/regicide-gen2-work/openings4.txt:710","n8bn","w2064",1-0,0,"no legal moves",131
+1432,716,"~/regicide-gen2-work/openings4.txt:716","n8bn","w2064",1/2-1/2,0.5,"repetition",83
+1421,711,"~/regicide-gen2-work/openings4.txt:711","w2064","n8bn",0-1,0,"no legal moves",112
+1437,719,"~/regicide-gen2-work/openings4.txt:719","w2064","n8bn",1/2-1/2,0.5,"repetition",68
+1425,713,"~/regicide-gen2-work/openings4.txt:713","w2064","n8bn",0-1,0,"no legal moves",114
+1439,720,"~/regicide-gen2-work/openings4.txt:720","w2064","n8bn",1/2-1/2,0.5,"repetition",63
+1424,712,"~/regicide-gen2-work/openings4.txt:712","n8bn","w2064",1/2-1/2,0.5,"repetition",141
+1433,717,"~/regicide-gen2-work/openings4.txt:717","w2064","n8bn",1-0,1,"no legal moves",129
+1436,718,"~/regicide-gen2-work/openings4.txt:718","n8bn","w2064",1/2-1/2,0.5,"repetition",134
+1419,710,"~/regicide-gen2-work/openings4.txt:710","w2064","n8bn",1-0,1,"no legal moves",169
+1435,718,"~/regicide-gen2-work/openings4.txt:718","w2064","n8bn",0-1,0,"no legal moves",92
+1445,723,"~/regicide-gen2-work/openings4.txt:723","w2064","n8bn",1/2-1/2,0.5,"repetition",68
+1443,722,"~/regicide-gen2-work/openings4.txt:722","w2064","n8bn",1/2-1/2,0.5,"repetition",74
+1444,722,"~/regicide-gen2-work/openings4.txt:722","n8bn","w2064",1/2-1/2,0.5,"repetition",74
+1440,720,"~/regicide-gen2-work/openings4.txt:720","n8bn","w2064",1/2-1/2,0.5,"repetition",97
+1441,721,"~/regicide-gen2-work/openings4.txt:721","w2064","n8bn",1-0,1,"no legal moves",73
+1447,724,"~/regicide-gen2-work/openings4.txt:724","w2064","n8bn",1/2-1/2,0.5,"repetition",87
+1448,724,"~/regicide-gen2-work/openings4.txt:724","n8bn","w2064",1/2-1/2,0.5,"repetition",87
+1446,723,"~/regicide-gen2-work/openings4.txt:723","n8bn","w2064",1/2-1/2,0.5,"repetition",121
+1442,721,"~/regicide-gen2-work/openings4.txt:721","n8bn","w2064",1-0,0,"no legal moves",177
+1450,725,"~/regicide-gen2-work/openings4.txt:725","n8bn","w2064",1-0,0,"no legal moves",157
+1454,727,"~/regicide-gen2-work/openings4.txt:727","n8bn","w2064",1/2-1/2,0.5,"repetition",96
+1452,726,"~/regicide-gen2-work/openings4.txt:726","n8bn","w2064",1-0,0,"no legal moves",81
+1456,728,"~/regicide-gen2-work/openings4.txt:728","n8bn","w2064",1-0,0,"no legal moves",131
+1434,717,"~/regicide-gen2-work/openings4.txt:717","n8bn","w2064",1-0,0,"no legal moves",251
+1457,729,"~/regicide-gen2-work/openings4.txt:729","w2064","n8bn",1/2-1/2,0.5,"repetition",66
+1458,729,"~/regicide-gen2-work/openings4.txt:729","n8bn","w2064",1/2-1/2,0.5,"repetition",92
+1449,725,"~/regicide-gen2-work/openings4.txt:725","w2064","n8bn",1-0,1,"no legal moves",135
+1438,719,"~/regicide-gen2-work/openings4.txt:719","n8bn","w2064",1-0,0,"no legal moves",179
+1460,730,"~/regicide-gen2-work/openings4.txt:730","n8bn","w2064",1/2-1/2,0.5,"repetition",95
+1463,732,"~/regicide-gen2-work/openings4.txt:732","w2064","n8bn",1/2-1/2,0.5,"repetition",98
+1464,732,"~/regicide-gen2-work/openings4.txt:732","n8bn","w2064",1/2-1/2,0.5,"repetition",71
+1459,730,"~/regicide-gen2-work/openings4.txt:730","w2064","n8bn",1/2-1/2,0.5,"repetition",98
+1453,727,"~/regicide-gen2-work/openings4.txt:727","w2064","n8bn",0-1,0,"no legal moves",132
+1461,731,"~/regicide-gen2-work/openings4.txt:731","w2064","n8bn",1-0,1,"no legal moves",131
+1465,733,"~/regicide-gen2-work/openings4.txt:733","w2064","n8bn",1/2-1/2,0.5,"repetition",83
+1462,731,"~/regicide-gen2-work/openings4.txt:731","n8bn","w2064",1-0,0,"no legal moves",143
+1472,736,"~/regicide-gen2-work/openings4.txt:736","n8bn","w2064",1/2-1/2,0.5,"repetition",100
+1467,734,"~/regicide-gen2-work/openings4.txt:734","w2064","n8bn",1-0,1,"no legal moves",63
+1471,736,"~/regicide-gen2-work/openings4.txt:736","w2064","n8bn",1/2-1/2,0.5,"repetition",67
+1455,728,"~/regicide-gen2-work/openings4.txt:728","w2064","n8bn",1-0,1,"no legal moves",191
+1470,735,"~/regicide-gen2-work/openings4.txt:735","n8bn","w2064",1-0,0,"no legal moves",73
+1477,739,"~/regicide-gen2-work/openings4.txt:739","w2064","n8bn",1/2-1/2,0.5,"repetition",93
+1476,738,"~/regicide-gen2-work/openings4.txt:738","n8bn","w2064",1-0,0,"no legal moves",123
+1474,737,"~/regicide-gen2-work/openings4.txt:737","n8bn","w2064",0-1,1,"no legal moves",90
+1451,726,"~/regicide-gen2-work/openings4.txt:726","w2064","n8bn",1/2-1/2,0.5,"repetition",255
+1475,738,"~/regicide-gen2-work/openings4.txt:738","w2064","n8bn",1-0,1,"no legal moves",127
+1469,735,"~/regicide-gen2-work/openings4.txt:735","w2064","n8bn",1-0,1,"no legal moves",171
+1478,739,"~/regicide-gen2-work/openings4.txt:739","n8bn","w2064",1-0,0,"no legal moves",145
+1481,741,"~/regicide-gen2-work/openings4.txt:741","w2064","n8bn",1/2-1/2,0.5,"repetition",76
+1466,733,"~/regicide-gen2-work/openings4.txt:733","n8bn","w2064",1-0,0,"no legal moves",201
+1484,742,"~/regicide-gen2-work/openings4.txt:742","n8bn","w2064",1/2-1/2,0.5,"repetition",80
+1479,740,"~/regicide-gen2-work/openings4.txt:740","w2064","n8bn",1-0,1,"no legal moves",69
+1485,743,"~/regicide-gen2-work/openings4.txt:743","w2064","n8bn",1/2-1/2,0.5,"repetition",74
+1482,741,"~/regicide-gen2-work/openings4.txt:741","n8bn","w2064",1/2-1/2,0.5,"repetition",95
+1480,740,"~/regicide-gen2-work/openings4.txt:740","n8bn","w2064",1-0,0,"no legal moves",79
+1473,737,"~/regicide-gen2-work/openings4.txt:737","w2064","n8bn",0-1,0,"no legal moves",128
+1468,734,"~/regicide-gen2-work/openings4.txt:734","n8bn","w2064",1-0,0,"no legal moves",163
+1483,742,"~/regicide-gen2-work/openings4.txt:742","w2064","n8bn",1/2-1/2,0.5,"repetition",90
+1486,743,"~/regicide-gen2-work/openings4.txt:743","n8bn","w2064",1/2-1/2,0.5,"repetition",83
+1491,746,"~/regicide-gen2-work/openings4.txt:746","w2064","n8bn",1/2-1/2,0.5,"repetition",87
+1488,744,"~/regicide-gen2-work/openings4.txt:744","n8bn","w2064",1/2-1/2,0.5,"repetition",85
+1492,746,"~/regicide-gen2-work/openings4.txt:746","n8bn","w2064",1/2-1/2,0.5,"repetition",77
+1494,747,"~/regicide-gen2-work/openings4.txt:747","n8bn","w2064",1/2-1/2,0.5,"repetition",83
+1487,744,"~/regicide-gen2-work/openings4.txt:744","w2064","n8bn",1/2-1/2,0.5,"repetition",70
+1496,748,"~/regicide-gen2-work/openings4.txt:748","n8bn","w2064",1/2-1/2,0.5,"repetition",62
+1493,747,"~/regicide-gen2-work/openings4.txt:747","w2064","n8bn",1/2-1/2,0.5,"repetition",81
+1495,748,"~/regicide-gen2-work/openings4.txt:748","w2064","n8bn",1/2-1/2,0.5,"repetition",83
+1490,745,"~/regicide-gen2-work/openings4.txt:745","n8bn","w2064",1/2-1/2,0.5,"repetition",80
+1498,749,"~/regicide-gen2-work/openings4.txt:749","n8bn","w2064",1-0,0,"no legal moves",113
+1500,750,"~/regicide-gen2-work/openings4.txt:750","n8bn","w2064",1-0,0,"no legal moves",51
+1501,751,"~/regicide-gen2-work/openings4.txt:751","w2064","n8bn",1-0,1,"no legal moves",139
+1499,750,"~/regicide-gen2-work/openings4.txt:750","w2064","n8bn",1-0,1,"no legal moves",139
+1502,751,"~/regicide-gen2-work/openings4.txt:751","n8bn","w2064",1-0,0,"no legal moves",117
+1508,754,"~/regicide-gen2-work/openings4.txt:754","n8bn","w2064",1/2-1/2,0.5,"repetition",78
+1507,754,"~/regicide-gen2-work/openings4.txt:754","w2064","n8bn",1/2-1/2,0.5,"repetition",84
+1509,755,"~/regicide-gen2-work/openings4.txt:755","w2064","n8bn",1/2-1/2,0.5,"repetition",105
+1510,755,"~/regicide-gen2-work/openings4.txt:755","n8bn","w2064",1/2-1/2,0.5,"repetition",57
+1503,752,"~/regicide-gen2-work/openings4.txt:752","w2064","n8bn",1/2-1/2,0.5,"repetition",113
+1511,756,"~/regicide-gen2-work/openings4.txt:756","w2064","n8bn",1/2-1/2,0.5,"repetition",79
+1512,756,"~/regicide-gen2-work/openings4.txt:756","n8bn","w2064",1/2-1/2,0.5,"repetition",79
+1513,757,"~/regicide-gen2-work/openings4.txt:757","w2064","n8bn",1/2-1/2,0.5,"repetition",80
+1514,757,"~/regicide-gen2-work/openings4.txt:757","n8bn","w2064",1/2-1/2,0.5,"repetition",70
+1506,753,"~/regicide-gen2-work/openings4.txt:753","n8bn","w2064",0-1,1,"no legal moves",124
+1505,753,"~/regicide-gen2-work/openings4.txt:753","w2064","n8bn",0-1,0,"no legal moves",148
+1504,752,"~/regicide-gen2-work/openings4.txt:752","n8bn","w2064",1/2-1/2,0.5,"repetition",135
+1516,758,"~/regicide-gen2-work/openings4.txt:758","n8bn","w2064",1-0,0,"no legal moves",139
+1518,759,"~/regicide-gen2-work/openings4.txt:759","n8bn","w2064",1-0,0,"no legal moves",141
+1523,762,"~/regicide-gen2-work/openings4.txt:762","w2064","n8bn",1/2-1/2,0.5,"repetition",84
+1515,758,"~/regicide-gen2-work/openings4.txt:758","w2064","n8bn",1-0,1,"no legal moves",155
+1521,761,"~/regicide-gen2-work/openings4.txt:761","w2064","n8bn",1-0,1,"no legal moves",113
+1524,762,"~/regicide-gen2-work/openings4.txt:762","n8bn","w2064",1/2-1/2,0.5,"repetition",86
+1522,761,"~/regicide-gen2-work/openings4.txt:761","n8bn","w2064",1-0,0,"no legal moves",135
+1520,760,"~/regicide-gen2-work/openings4.txt:760","n8bn","w2064",1-0,0,"no legal moves",143
+1517,759,"~/regicide-gen2-work/openings4.txt:759","w2064","n8bn",1-0,1,"no legal moves",159
+1497,749,"~/regicide-gen2-work/openings4.txt:749","w2064","n8bn",1-0,1,"no legal moves",261
+1525,763,"~/regicide-gen2-work/openings4.txt:763","w2064","n8bn",1-0,1,"no legal moves",103
+1529,765,"~/regicide-gen2-work/openings4.txt:765","w2064","n8bn",1/2-1/2,0.5,"repetition",92
+1530,765,"~/regicide-gen2-work/openings4.txt:765","n8bn","w2064",1/2-1/2,0.5,"repetition",91
+1531,766,"~/regicide-gen2-work/openings4.txt:766","w2064","n8bn",1/2-1/2,0.5,"repetition",77
+1533,767,"~/regicide-gen2-work/openings4.txt:767","w2064","n8bn",1/2-1/2,0.5,"repetition",84
+1534,767,"~/regicide-gen2-work/openings4.txt:767","n8bn","w2064",1/2-1/2,0.5,"repetition",84
+1532,766,"~/regicide-gen2-work/openings4.txt:766","n8bn","w2064",1/2-1/2,0.5,"repetition",109
+1489,745,"~/regicide-gen2-work/openings4.txt:745","w2064","n8bn",1-0,1,"no legal moves",285
+1527,764,"~/regicide-gen2-work/openings4.txt:764","w2064","n8bn",0-1,0,"no legal moves",138
+1535,768,"~/regicide-gen2-work/openings4.txt:768","w2064","n8bn",1/2-1/2,0.5,"repetition",81
+1537,769,"~/regicide-gen2-work/openings4.txt:769","w2064","n8bn",1/2-1/2,0.5,"repetition",83
+1540,770,"~/regicide-gen2-work/openings4.txt:770","n8bn","w2064",1/2-1/2,0.5,"repetition",70
+1539,770,"~/regicide-gen2-work/openings4.txt:770","w2064","n8bn",1/2-1/2,0.5,"repetition",99
+1528,764,"~/regicide-gen2-work/openings4.txt:764","n8bn","w2064",0-1,1,"no legal moves",90
+1543,772,"~/regicide-gen2-work/openings4.txt:772","w2064","n8bn",1/2-1/2,0.5,"repetition",72
+1538,769,"~/regicide-gen2-work/openings4.txt:769","n8bn","w2064",1/2-1/2,0.5,"repetition",140
+1547,774,"~/regicide-gen2-work/openings4.txt:774","w2064","n8bn",1/2-1/2,0.5,"repetition",85
+1548,774,"~/regicide-gen2-work/openings4.txt:774","n8bn","w2064",1/2-1/2,0.5,"repetition",86
+1544,772,"~/regicide-gen2-work/openings4.txt:772","n8bn","w2064",1/2-1/2,0.5,"repetition",83
+1546,773,"~/regicide-gen2-work/openings4.txt:773","n8bn","w2064",1/2-1/2,0.5,"repetition",84
+1542,771,"~/regicide-gen2-work/openings4.txt:771","n8bn","w2064",1-0,0,"no legal moves",113
+1526,763,"~/regicide-gen2-work/openings4.txt:763","n8bn","w2064",1-0,0,"no legal moves",149
+1552,776,"~/regicide-gen2-work/openings4.txt:776","n8bn","w2064",1/2-1/2,0.5,"repetition",82
+1519,760,"~/regicide-gen2-work/openings4.txt:760","w2064","n8bn",1-0,1,"no legal moves",245
+1541,771,"~/regicide-gen2-work/openings4.txt:771","w2064","n8bn",1-0,1,"no legal moves",99
+1555,778,"~/regicide-gen2-work/openings4.txt:778","w2064","n8bn",1/2-1/2,0.5,"repetition",77
+1551,776,"~/regicide-gen2-work/openings4.txt:776","w2064","n8bn",1/2-1/2,0.5,"repetition",101
+1556,778,"~/regicide-gen2-work/openings4.txt:778","n8bn","w2064",1/2-1/2,0.5,"repetition",69
+1558,779,"~/regicide-gen2-work/openings4.txt:779","n8bn","w2064",1/2-1/2,0.5,"repetition",66
+1557,779,"~/regicide-gen2-work/openings4.txt:779","w2064","n8bn",1/2-1/2,0.5,"repetition",88
+1554,777,"~/regicide-gen2-work/openings4.txt:777","n8bn","w2064",0-1,1,"no legal moves",64
+1536,768,"~/regicide-gen2-work/openings4.txt:768","n8bn","w2064",1-0,0,"no legal moves",175
+1561,781,"~/regicide-gen2-work/openings4.txt:781","w2064","n8bn",1/2-1/2,0.5,"repetition",67
+1553,777,"~/regicide-gen2-work/openings4.txt:777","w2064","n8bn",0-1,0,"no legal moves",90
+1564,782,"~/regicide-gen2-work/openings4.txt:782","n8bn","w2064",1/2-1/2,0.5,"repetition",89
+1563,782,"~/regicide-gen2-work/openings4.txt:782","w2064","n8bn",1/2-1/2,0.5,"repetition",86
+1562,781,"~/regicide-gen2-work/openings4.txt:781","n8bn","w2064",1/2-1/2,0.5,"repetition",89
+1566,783,"~/regicide-gen2-work/openings4.txt:783","n8bn","w2064",1/2-1/2,0.5,"repetition",75
+1560,780,"~/regicide-gen2-work/openings4.txt:780","n8bn","w2064",1-0,0,"no legal moves",71
+1565,783,"~/regicide-gen2-work/openings4.txt:783","w2064","n8bn",1/2-1/2,0.5,"repetition",75
+1567,784,"~/regicide-gen2-work/openings4.txt:784","w2064","n8bn",1/2-1/2,0.5,"repetition",85
+1568,784,"~/regicide-gen2-work/openings4.txt:784","n8bn","w2064",1/2-1/2,0.5,"repetition",71
+1549,775,"~/regicide-gen2-work/openings4.txt:775","w2064","n8bn",0-1,0,"no legal moves",166
+1571,786,"~/regicide-gen2-work/openings4.txt:786","w2064","n8bn",1/2-1/2,0.5,"repetition",105
+1572,786,"~/regicide-gen2-work/openings4.txt:786","n8bn","w2064",1/2-1/2,0.5,"repetition",97
+1550,775,"~/regicide-gen2-work/openings4.txt:775","n8bn","w2064",0-1,1,"no legal moves",164
+1570,785,"~/regicide-gen2-work/openings4.txt:785","n8bn","w2064",0-1,1,"no legal moves",90
+1559,780,"~/regicide-gen2-work/openings4.txt:780","w2064","n8bn",1-0,1,"no legal moves",175
+1545,773,"~/regicide-gen2-work/openings4.txt:773","w2064","n8bn",1-0,1,"no legal moves",289
+1576,788,"~/regicide-gen2-work/openings4.txt:788","n8bn","w2064",0-1,1,"no legal moves",70
+1569,785,"~/regicide-gen2-work/openings4.txt:785","w2064","n8bn",0-1,0,"no legal moves",184
+1580,790,"~/regicide-gen2-work/openings4.txt:790","n8bn","w2064",1/2-1/2,0.5,"repetition",97
+1581,791,"~/regicide-gen2-work/openings4.txt:791","w2064","n8bn",1/2-1/2,0.5,"repetition",65
+1578,789,"~/regicide-gen2-work/openings4.txt:789","n8bn","w2064",1-0,0,"no legal moves",141
+1575,788,"~/regicide-gen2-work/openings4.txt:788","w2064","n8bn",0-1,0,"no legal moves",138
+1582,791,"~/regicide-gen2-work/openings4.txt:791","n8bn","w2064",1/2-1/2,0.5,"repetition",69
+1574,787,"~/regicide-gen2-work/openings4.txt:787","n8bn","w2064",1-0,0,"no legal moves",145
+1587,794,"~/regicide-gen2-work/openings4.txt:794","w2064","n8bn",1/2-1/2,0.5,"repetition",77
+1585,793,"~/regicide-gen2-work/openings4.txt:793","w2064","n8bn",1/2-1/2,0.5,"repetition",101
+1588,794,"~/regicide-gen2-work/openings4.txt:794","n8bn","w2064",1/2-1/2,0.5,"repetition",91
+1583,792,"~/regicide-gen2-work/openings4.txt:792","w2064","n8bn",1-0,1,"no legal moves",67
+1579,790,"~/regicide-gen2-work/openings4.txt:790","w2064","n8bn",1/2-1/2,0.5,"repetition",92
+1586,793,"~/regicide-gen2-work/openings4.txt:793","n8bn","w2064",1-0,0,"no legal moves",79
+1573,787,"~/regicide-gen2-work/openings4.txt:787","w2064","n8bn",1-0,1,"no legal moves",243
+1584,792,"~/regicide-gen2-work/openings4.txt:792","n8bn","w2064",1-0,0,"no legal moves",129
+1591,796,"~/regicide-gen2-work/openings4.txt:796","w2064","n8bn",1/2-1/2,0.5,"repetition",75
+1593,797,"~/regicide-gen2-work/openings4.txt:797","w2064","n8bn",1/2-1/2,0.5,"repetition",91
+1592,796,"~/regicide-gen2-work/openings4.txt:796","n8bn","w2064",1/2-1/2,0.5,"repetition",110
+1590,795,"~/regicide-gen2-work/openings4.txt:795","n8bn","w2064",1-0,0,"no legal moves",101
+1594,797,"~/regicide-gen2-work/openings4.txt:797","n8bn","w2064",1/2-1/2,0.5,"repetition",99
+1596,798,"~/regicide-gen2-work/openings4.txt:798","n8bn","w2064",1/2-1/2,0.5,"repetition",95
+1597,799,"~/regicide-gen2-work/openings4.txt:799","w2064","n8bn",0-1,0,"no legal moves",110
+1577,789,"~/regicide-gen2-work/openings4.txt:789","w2064","n8bn",1-0,1,"no legal moves",191
+1595,798,"~/regicide-gen2-work/openings4.txt:798","w2064","n8bn",1/2-1/2,0.5,"repetition",100
+1600,800,"~/regicide-gen2-work/openings4.txt:800","n8bn","w2064",0-1,1,"no legal moves",102
+1601,801,"~/regicide-gen2-work/openings4.txt:801","w2064","n8bn",1/2-1/2,0.5,"repetition",81
+1598,799,"~/regicide-gen2-work/openings4.txt:799","n8bn","w2064",0-1,1,"no legal moves",136
+1604,802,"~/regicide-gen2-work/openings4.txt:802","n8bn","w2064",1/2-1/2,0.5,"repetition",93
+1607,804,"~/regicide-gen2-work/openings4.txt:804","w2064","n8bn",1/2-1/2,0.5,"repetition",97
+1606,803,"~/regicide-gen2-work/openings4.txt:803","n8bn","w2064",1-0,0,"no legal moves",145
+1599,800,"~/regicide-gen2-work/openings4.txt:800","w2064","n8bn",0-1,0,"no legal moves",94
+1603,802,"~/regicide-gen2-work/openings4.txt:802","w2064","n8bn",1-0,1,"no legal moves",149
+1608,804,"~/regicide-gen2-work/openings4.txt:804","n8bn","w2064",1-0,0,"no legal moves",83
+1602,801,"~/regicide-gen2-work/openings4.txt:801","n8bn","w2064",1-0,0,"no legal moves",177
+1610,805,"~/regicide-gen2-work/openings4.txt:805","n8bn","w2064",0-1,1,"no legal moves",104
+1589,795,"~/regicide-gen2-work/openings4.txt:795","w2064","n8bn",1-0,1,"no legal moves",245
+1609,805,"~/regicide-gen2-work/openings4.txt:805","w2064","n8bn",0-1,0,"no legal moves",116
+1605,803,"~/regicide-gen2-work/openings4.txt:803","w2064","n8bn",1-0,1,"no legal moves",211
