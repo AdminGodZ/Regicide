@@ -2,7 +2,11 @@
 
 // A child process speaking the cbhost line protocol (tools/cbhost/PROTOCOL.md).
 
+#ifdef _WIN32
+#include <memory>
+#else
 #include <sys/types.h>
+#endif
 
 #include <chrono>
 #include <string>
@@ -14,10 +18,17 @@ using Clock = std::chrono::steady_clock;
 
 class Process {
 public:
-    Process() = default;
     Process(const Process&) = delete;
     Process& operator=(const Process&) = delete;
+#ifdef _WIN32
+    Process();
+    ~Process();
+    bool running() const { return state_ != nullptr; }
+#else
+    Process() = default;
     ~Process() { kill(); }
+    bool running() const { return pid_ > 0; }
+#endif
 
     // Start argv[0] with stdin/stdout piped to us and stderr appended to stderr_path.
     bool start(const std::vector<std::string>& argv, const std::string& stderr_path, std::string& err);
@@ -27,12 +38,16 @@ public:
     Read read_line(std::string& line, Clock::time_point deadline);
 
     void kill();
-    bool running() const { return pid_ > 0; }
 
 private:
+#ifdef _WIN32
+    struct State;
+    std::unique_ptr<State> state_;
+#else
     pid_t pid_ = -1;
     int to_child_ = -1, from_child_ = -1;
     std::string buf_;
+#endif
 };
 
 struct EngineSpec {

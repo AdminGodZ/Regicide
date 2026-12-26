@@ -4,7 +4,7 @@
   dbscan.py --results ~/regicide-match/results --scan booklab_dbscan --egdb DIR --out OUTDIR [--jobs 4]
 
 Takes every games.pdn under --results (one level of run directories), keeps games Regicide played against Cake,
-KingsRow or GuiNN and games among those three (mirrors included), removes identical games (same engine families and
+KingsRow, GuiNN or Checkers System Tal and games among them (mirrors included), removes identical games (same engine families and
 the same moves), replays each with booklab_dbscan (database probes at <= 8 pieces) and writes:
   OUTDIR/dbscan.md            totals and the three tables
   OUTDIR/missed_wins.txt      FEN of the first won position of every game Regicide had won and did not win
@@ -18,10 +18,7 @@ import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from theory import parse_pdn, family, ballot_of  # noqa: E402
-
-TOP = ("cake", "kingsrow", "guinn")
-NAMES = {"cake": "Cake", "kingsrow": "KingsRow", "guinn": "GuiNN", "regicide": "Regicide"}
+from theory import TOP, NAMES, parse_pdn, family, ballot_of  # noqa: E402
 
 
 def main():
@@ -137,15 +134,15 @@ def main():
             cats["opponent"].append(g)
         tot[(kind, "missed_" + ("regicide" if wfam == "regicide" else "opp"))] += 1
     md = ["# WP8: missed database wins", "",
-          f"Games: every games.pdn under `{a.results}` (Regicide vs Cake/KingsRow/GuiNN, all engine versions, plus the "
-          f"games among the three opponents), {dups} duplicate games removed, {len(unfinished)} games without a final "
+          f"Games: every games.pdn under `{a.results}` (Regicide vs a benchmark opponent, all engine versions, plus the "
+          f"games among those opponents), {dups} duplicate games removed, {len(unfinished)} games without a final "
           f"result (\"*\" or none: interrupted or unfinished) skipped, {len(rejected)} games rejected (a move that does "
           f"not parse to exactly one legal move), {len(conflicts)} duplicate records with the same moves but another "
           f"result or termination (the first record is kept; listed at the end). Database: Regicide's 2–8-piece WLD.",
           "A game *reached a database win* when some position with <= 8 pieces is a database win for one side.", ""]
     md.append("| Games | Scanned | Reached a database win | Winning side won | Not won |")
     md.append("|---|---|---|---|---|")
-    for kind, label in (("regicide_game", "Regicide vs Cake/KingsRow/GuiNN"), ("census", "Opponent vs opponent")):
+    for kind, label in (("regicide_game", "Regicide vs opponent"), ("census", "Opponent vs opponent")):
         r, c = tot[(kind, "reached")], tot[(kind, "converted")]
         md.append(f"| {label} | {tot[(kind, 'scanned')]} | {r} | {c} | {r - c} |")
     per = collections.Counter()
@@ -156,7 +153,7 @@ def main():
             per[(fam, "won")] += g["res"] == g["winner"]
     md.append("")
     md.append("Conversion by the side that had the database win: " + "; ".join(
-        f"{NAMES[f]} {per[(f, 'won')]}/{per[(f, 'reached')]}" for f in ("regicide", "cake", "kingsrow", "guinn")
+        f"{NAMES[f]} {per[(f, 'won')]}/{per[(f, 'reached')]}" for f in ("regicide", *TOP)
         if per[(f, "reached")]))
     md.append("")
 

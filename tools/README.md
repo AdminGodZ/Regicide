@@ -1,9 +1,8 @@
 # Benchmarking tools
 
-Native opponents and a match runner, so Regicide can be measured against strong engines on
-macOS. Cake and KingsRow are Windows-only CheckerBoard DLLs; here we build the strongest
-open engines natively and play them through the CheckerBoard engine API. Regicide exports the
-same API: the top-level CMake target `regicide_cb` builds it as a shared library
+Use the Windows CheckerBoard DLLs for release comparisons with Cake, KingsRow, GuiNN and
+Checkers System Tal. The native ports below also allow development matches on Linux and macOS.
+Regicide exports the same API. The top-level CMake target `regicide_cb` builds it as a shared library
 (`build/libregicide_cb.dylib` on macOS), which `match` loads through `cbhost` like any other engine.
 
 | Path | What |
@@ -29,9 +28,80 @@ CC BY-NC-SA). `build_guinn.sh` also runs the NN equivalence check (below).
 
 | Engine | Script | Source | Notes |
 |---|---|---|---|
-| GuiNN Checkers 2.06 | `build_guinn.sh` | [eygilbert/GuiNN_Checkers](https://github.com/eygilbert/GuiNN_Checkers) `615336a` | Neural-net eval, the strongest opponent. Nets `Nets206.gnn`, book `opening.gbk`, 4-piece db `database.jef`. |
+| GuiNN Checkers 2.06 | `build_guinn.sh` | [eygilbert/GuiNN_Checkers](https://github.com/eygilbert/GuiNN_Checkers) `615336a` | Nets `Nets206.gnn`, book `opening.gbk`, 4-piece db `database.jef`. |
 | Cake 1.22 | `build_cake.sh` | [hungerburg/capers](https://github.com/hungerburg/capers) `90cf176`, `cake/` | GPL fork of Cake 1.4. Book `xbook.bin`, Chinook 4-piece db. |
 | Simple Checkers 1.15 | `build_simplech.sh` | [eygilbert/CheckerBoard](https://github.com/eygilbert/CheckerBoard) `32f194f`, `source/simplech.c` | Weak sanity opponent. |
+
+## Checkers System Tal on Windows
+
+[Chris Whittington's Checkers System Tal 1.0](https://github.com/Chris-Whittington-Chess/Checkers-System-Tal/releases/tag/v1.0.0)
+ships a Windows x64 AVX2 DLL, a separate search executable, a net, a book and tables through five pieces.
+`tal.py` verifies the release ZIP and stages it in a fresh directory, keeping the DLL, its `cstal`
+folder and the upstream notices together. The DLL writes its own settings in that folder. Use a
+private copy per concurrent match. No CheckerBoard installation is needed.
+
+Run from the project root in WSL. Supply Windows executables via their WSL paths. The optional
+six-piece build uses the [pinned upstream sources](https://github.com/Chris-Whittington-Chess/Checkers-System-Tal/tree/8836208af608d17f51e35730c4396d8771a39c7f)
+with Git, Clang and Python 3. It requires about 9 GB of temporary space. Only the offline table builder
+is compiled. Finish the build before running timed matches.
+
+```sh
+TAL=tools/opponents/tal.py
+WORK="$HOME/regicide-data/tal-v1"
+ENGINE=/mnt/c/regicide-match/opponents/tal-v1
+python3 "$TAL" tables "$WORK" --threads 8
+python3 "$TAL" prepare "$ENGINE" --six "$WORK/egdb6d.bin"
+python3 "$TAL" match "$ENGINE" --runner build/tools/match \
+  --host build-win/tools/cbhost.exe --regicide build-win/regicide_cb.dll \
+  --db "$HOME/regicide-data/egdb" --out build/matches/tal-v1
+```
+
+With native Windows Python, use the Windows runner and Windows paths throughout. This PowerShell
+example uses the same prepared folder. Add `--cpu N` to pin both hosts to logical processor N.
+
+```powershell
+python tools/opponents/tal.py match C:\regicide-match\opponents\tal-v1 `
+  --runner build-win\tools\match.exe --host build-win\tools\cbhost.exe `
+  --regicide build-win\regicide_cb.dll --db C:\regicide-match\regicide\egdb `
+  --out build-win\matches\tal-v1
+```
+
+The wrapper decodes each six-piece block before playing. If a decoded cache is already present,
+it compares the contents too, since the original engine reuses a cache of the expected size.
+
+For the bundled five-piece profile skip `tables` and omit `--six`. For an offline install pass
+`--archive /path/to/Checkers-System-Tal-1.0-win64.zip` to `prepare`. The same digest is checked.
+
+The wrapper checks file hashes and reads back the settings in a probe process before starting a fresh
+pair of engines. It uses the [standard match profile](../docs/CHECKERBOARD_MATCH.md), with Tal's
+best-move book on (`set book 1`), 128 MiB hash, one thread and WLD enabled. Record the actual
+table coverage of each side separately. Tal uses five or six pieces, Regicide eight. When checking
+CPU affinity and worker lifetime include `cstal/rcheck.exe`, the process launched by `cstal64.dll`.
+The run directory contains preflight transcripts, file hashes, the exact runner command and normal
+match outputs. `--openings FILE` and `--book FILE` support separate discovery runs.
+
+The standard 200-search limit can leave games without a result when neither engine claims
+a draw. To play through to an actual result, add `--play-out` before starting the match.
+This disables the 200-search cutoff and leaves claims, threefold repetition and the 79-ply
+no-progress rule in force. The 16,000-ply safety limit is beyond the maximum possible legal
+game under these rules. Report this choice alongside the score. Never count an unfinished game
+as a draw.
+
+## Exporting an ordered opponent match
+
+With a complete ACF156 directory, run
+
+```sh
+python3 tools/booklab/export_match.py results/tal --replay build/booklab_replay > tal.json
+```
+
+The JSON contains the opponent, version, game numbers of wins and losses, decisive replays, final
+positions and source hashes. `beyond200` lists games whose recorded play continued past the
+standard attempt limit. The exporter checks all 312 games against both files, replays the moves
+and checks the ballot order, colours, clock and engine ages. It uses `booklab_replay --match`
+to reconstruct the first rule ending, including immobilisation, repetition and 79 consecutive
+reversible plies. Any contradiction, restart, incomplete game or engine error rejects the run.
+Verify claims on still-playable boards and the engine settings separately before publication.
 
 ## Fixed-position self-play
 
@@ -51,7 +121,52 @@ The shuffle is deterministic. Each `PAIR index FEN black white` line records the
 and A's two scores (1, 0.5 or 0). Complete pairs are flushed as they finish, so parallel workers can emit rows
 out of order. `--draw-plies 79` matches the search's no-progress limit. Omitting it keeps the historical 80.
 
+## Checking a win above the database limit
+
+The match runner can end a game on an engine claim. To check the claim, `booklab_prove` looks for a
+forced route from the final FEN to a terminal win or a winning WLD position. It uses neither the playing
+search nor an evaluator. `booklab_verify` replays the strategy with the independent match referee and
+checks the database at each leaf. Both programs use the same WLD tables.
+
+For example, put `10-15` into `played.txt` and use the three-king position before that move as the
+initial board. With two-piece tables, the verifier checks both White replies to 10-15.
+
+```sh
+build/booklab_prove "$DB" B W:WK12:BK3,K15 4 100000 > win.tsv
+build/booklab_verify "$DB" B B:WK12:BK3,K10 win.tsv played.txt
+```
+
+For an ordinary game supply `startpos` instead of the initial FEN and include every move, including
+the ballot, in the text file. Use space-separated PDN moves without tags or annotations. The prover
+arguments after the final FEN limit non-capturing plies and total visits, respectively. An optional
+final argument sets the cache to 2^N entries (0 through 26, default 21). Difficult positions can
+benefit from `24` (256 MiB for the table, plus memory for the proof). Exit 1 means
+unresolved. Exit 2 means an input or execution error. Only a successful verification confirms the route.
+
+Each certificate row gives a canonical FEN, a move and the successor FEN, separated by tabs. The
+winner needs one move at each turn and the opponent needs every legal reply. A leaf names `WLD`
+or `immobile` and the winning colour. The verifier rejects cycles, third occurrences and the 79-ply
+draw before reaching a leaf. A WLD leaf with legal moves requires a fresh clock. The certificate ends
+at that table result and does not establish how long the rest of the game would take.
+
 ## Running a match
+
+On Windows the tools build produces `match.exe` and `cbhost.exe`. Keep them together to load DLLs
+directly. The native runner gives each engine a separate Windows job so a timeout or an interrupted
+run also stops that host's child processes. The referee, opening order, claim handling and time bank
+are shared with the POSIX runner.
+
+```powershell
+.\build\tools\match.exe -a C:\engines\regicide_cb.dll -b C:\engines\cstal64.dll `
+  --option-a "set threads 1" --option-a "set hashsize 128" --option-a "set book 3" `
+  --option-b "set threads 1" --option-b "set hashsize 128" --option-b "set book 1" `
+  --option-b "set enable_wld 1" --openings acf156 --movetime 0.5 -c 1 `
+  --pairs-together --cb-claims --cb-move-limit 200 --pdn-comments -o results\tal
+```
+
+For a pinned single-game worker, use an engine specification such as
+`'exec:"C:\tools\cbhost.exe" --cpu 3 "C:\engines\cstal64.dll"'` on each side with a CPU available
+on that machine. Check the DLLs' database and opening-book settings separately before comparing results.
 
 ```sh
 build/tools/match -a build/opponents/cake/cake.dylib -b build/opponents/guinn/guinn.dylib \
@@ -114,10 +229,16 @@ The unit is the game pair (same opening, colours reversed), whose score for A is
 checkers, where many ballots are lopsided and most games between strong engines are draws.
 
 - Score, W/D/L, draw rate, results by colour.
+- A breakdown of complete pairs. Two draws and one win each give the same points.
+  The summary distinguishes them so a forced win for each colour does not look like
+  two games in which the weaker side held. An unfinished leg leaves the pair out.
 - Elo = -400 log10(1/s - 1) of the mean score s; the 95% interval maps s +- 1.96 SE through
   the same formula, with SE from the variance of the pair scores. The trinomial (per-game)
   estimate is printed for comparison; it overstates confidence when pairs are correlated.
 - LOS = Phi((s - 0.5) / SE).
+- When every observation has the same score, the sample has no variation from which
+  to estimate uncertainty. The runner omits that Elo interval and LOS. The game
+  and pair summaries apply this check separately.
 - GSPRT: LLR = N (s1 - s0)(2s - s0 - s1) / (2 var), with N pairs, s the mean pair score, and
   s0, s1 the scores of elo0, elo1 (normal approximation). var is the per-pair variance with two
   pseudo-pairs added, a quarter point above and below the mean: var = (N v + 2 * 0.25^2) / (N + 2),

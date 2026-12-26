@@ -7,9 +7,9 @@ engine's own rules (booklab_replay, built from tools/booklab/replay.cpp) and sto
   games(gid, src, black, white, bfam, wfam, result, opening, ballot, nopen, fen, nplies, term)
       result: 'B' (Black won), 'W' (White won), 'D'; nopen: plies of the opening (ballot) before the engines moved
   plies(gid, ply, key, move, fam, t, book, score)
-      fam: mover's engine family (cake, kingsrow, guinn, regicide, simplech) or 'ballot' for opening plies
+      fam: mover's engine family (cake, kingsrow, guinn, tal, regicide, simplech) or 'ballot' for opening plies
       t: seconds from the PDN comment (NULL if none); book: 1 if the comment marks a book move; score: the mover's
-      reported score (Regicide 'score N', KingsRow-in-CB 'value=N', GuiNN 'Eval: N', Cake book 'v N'), else NULL
+      reported score (Regicide 'score N', KingsRow 'value=N', GuiNN 'Eval: N', Cake 'v N', Tal 'value N'), else NULL
   positions(key, fen)
   theory(key, fam, move, n, n_instant, n_book, w, d, l)      w/d/l from the mover's side, one row per family
       (top engines individually; regicide kept separate; ballot plies excluded)
@@ -26,7 +26,10 @@ import sqlite3
 import subprocess
 import sys
 
-TOP = ("cake", "kingsrow", "guinn")
+TOP = ("cake", "kingsrow", "guinn", "tal")
+NAMES = {"cake": "Cake", "kingsrow": "KingsRow", "guinn": "GuiNN", "tal": "Checkers System Tal",
+         "regicide": "Regicide"}
+TOP_PARAMS = ",".join("?" for _ in TOP)
 
 
 _ACF = None
@@ -54,7 +57,9 @@ def ballot_of(opening_tag):
 
 
 def family(name):
-    n = name.lower()
+    n = name.strip().lower()
+    if re.match(r"(?:checkers\s+system\s+tal|cstal(?:64)?|tal)\b", n):
+        return "tal"
     for f in ("cake", "kingsrow", "guinn", "simplech"):
         if f in n:
             return f
@@ -67,7 +72,8 @@ TAG = re.compile(r'^\[(\w+)\s+"(.*)"\]\s*$')
 MOVE = re.compile(r"^\d+(?:[-x]\d+)+$")
 TIME = re.compile(r"^\s*(\d+\.\d+)s")
 SCORES = [re.compile(r"\bscore (-?\d+)"), re.compile(r"value=(-?\d+)"), re.compile(r"Eval:\s*(-?\d+)"),
-          re.compile(r"book move: \S+ v (-?\d+)"), re.compile(r"^\S+s book \S+ v(-?\d+)")]
+          re.compile(r"book move: \S+ v (-?\d+)"), re.compile(r"^\S+s book \S+ v(-?\d+)"),
+          re.compile(r"\bCST\s+.*?\bvalue\s+(-?\d+)")]
 
 
 def is_book(fam, c):
@@ -82,6 +88,8 @@ def is_book(fam, c):
         return int(bool(re.search(r"\(-?\d+/\d+\)[*?!]", c)))
     if fam == "guinn":
         return int("Depth: 0/0" in c and "Nodes: 0 n" in c)
+    if fam == "tal":
+        return int(bool(re.search(r"\bCST\s+\S+\s+book\b", c)))
     return 0
 
 
@@ -282,7 +290,7 @@ def alts(args):
         if fam != args.fam:
             continue
         rows = db.execute("SELECT fam, move, n, n_instant, w, d, l FROM theory WHERE key=? AND fam IN "
-                          "('cake','kingsrow','guinn') ORDER BY n DESC", (key,)).fetchall()
+                          f"({TOP_PARAMS}) ORDER BY n DESC", (key, *TOP)).fetchall()
         other = [r for r in rows if r[1] != mv]
         flag = " <-- top engines played other moves here" if other else ""
         print(f"ply {ply} {mv} t={t} score={sc}{flag}")
@@ -396,7 +404,7 @@ def export(args):
     one row per (position, family, move)."""
     db = sqlite3.connect(args.db)
     keys = {k for (k,) in db.execute("SELECT DISTINCT key FROM plies WHERE ply <= ? AND fam IN "
-                                     "('cake','kingsrow','guinn')", (args.max_ply,))}
+                                     f"({TOP_PARAMS})", (args.max_ply, *TOP))}
     w = csv.writer(sys.stdout)
     w.writerow(["fen", "family", "move", "n", "n_instant", "n_book", "w", "d", "l"])
     rows = 0

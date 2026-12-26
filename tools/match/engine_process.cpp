@@ -1,5 +1,11 @@
 #include "engine_process.hpp"
 
+#include <algorithm>
+#include <cstdio>
+#include <cstdlib>
+#include <sstream>
+
+#ifndef _WIN32
 #include <fcntl.h>
 #include <poll.h>
 #include <signal.h>
@@ -8,9 +14,7 @@
 #include <unistd.h>
 
 #include <cerrno>
-#include <cstdlib>
 #include <cstring>
-#include <sstream>
 
 extern char** environ;
 
@@ -125,6 +129,11 @@ void Process::kill() {
     pid_ = -1;
     buf_.clear();
 }
+
+}  // namespace match
+#endif
+
+namespace match {
 
 bool Engine::expect(const std::string& prefix, std::string& line, double seconds) {
     auto deadline = Clock::now() + std::chrono::duration_cast<Clock::duration>(std::chrono::duration<double>(seconds));

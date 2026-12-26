@@ -1,6 +1,7 @@
 // Integer safety of the NNUE: the output sum is computed in 64 bits and clamped instead of wrapping, and the loader
 // rejects nets whose biases leave no headroom in the int32 hidden sums, whose output scale could overflow, or whose
 // feature-transformer sums could leave the 16-bit accumulator.
+#include <algorithm>
 #include <climits>
 #include <cstdint>
 #include <iostream>
@@ -39,6 +40,32 @@ int main() {
     if (net) check(net->evaluate(Position()) == SCORE_KNOWN_WIN - 1, "the output sum is clamped, not wrapped");
 
     const auto base = test_net::bytes();
+    // Make the first output copy the sum of the 128 activations (plus a bias of 3). Equal weights
+    // make the test independent of the feature permutation chosen when the net is loaded.
+    auto sums = base;
+    put<std::uint32_t>(sums, test_net::OUT_SCALE, nnue::QH * nnue::QB);
+    put<std::int32_t>(sums, test_net::L1_BIAS, 3 * nnue::QB);
+    for (int i = 0; i < 128; ++i) put<std::int8_t>(sums, test_net::L1_BIAS + 16 * 4 + i, nnue::QB);
+    put<std::int8_t>(sums, test_net::L2_BIAS + 16 * 4, nnue::QB);
+    put<std::int16_t>(sums, test_net::OUT_WEIGHT, 1);
+    const auto copy = nnue::Network::load(sums.data(), sums.size());
+    check(copy != nullptr, "the activation test net loads");
+    if (copy) {
+        nnue::Accumulator acc{};
+        // 22 * 22 < 512, while 23 * 23 > 512. Activate one byte per group, from
+        // the highest group down, checking every possible list size including odd tails.
+        std::fill_n(acc.v[BLACK], 128, 22);
+        for (int n = 0; n <= 32; ++n) {
+            if (n) acc.v[BLACK][4 * (32 - n) + n % 4] = 23;
+            check(copy->evaluate(acc, BLACK, 24) == 3 + n, "nonzero chunk count " + std::to_string(n));
+        }
+        for (int v : {INT16_MIN, -1, 0, 22, 23, 128, 250, 254, 255, 256, INT16_MAX}) {
+            acc.v[WHITE][127] = std::int16_t(v);
+            const int c = std::clamp(v, 0, 255);
+            check(copy->evaluate(acc, WHITE, 24) == std::min(127, 3 + c * c / 512), "clamp " + std::to_string(v));
+        }
+    }
+
     auto bad = base;
     put<std::int32_t>(bad, test_net::L1_BIAS, INT32_MAX);
     check(!loads(bad), "an L1 bias without headroom is rejected");

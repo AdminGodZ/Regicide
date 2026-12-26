@@ -27,31 +27,35 @@ add_executable(referee_test common/referee_test.cpp)
 target_link_libraries(referee_test PRIVATE cbt_common)
 add_test(NAME referee COMMAND referee_test)
 
-# The runner is POSIX (posix_spawn/poll); on Windows run it in WSL and point it at cbhost.exe
-# with exec: engine specs.
+find_package(Threads REQUIRED)
+add_library(match_process STATIC match/engine_process.cpp)
+if(WIN32)
+  target_sources(match_process PRIVATE match/engine_process_windows.cpp)
+endif()
+target_include_directories(match_process PUBLIC match)
+target_link_libraries(match_process PUBLIC Threads::Threads)
+add_executable(match match/main.cpp match/openings.cpp match/stats.cpp)
+target_link_libraries(match PRIVATE cbt_common match_process)
+
+# Drive the same protocol and clock fixtures through both process implementations.
+add_executable(engine_process_test match/engine_process_test.cpp)
+target_link_libraries(engine_process_test PRIVATE match_process)
+add_test(NAME match_rejected_options COMMAND engine_process_test rejected)
+add_test(NAME match_deadline COMMAND engine_process_test deadline)
+add_test(NAME match_pipe_roundtrip COMMAND engine_process_test pipes)
+
+add_executable(terminal_before_draw_test match/terminal_before_draw_test.cpp)
+target_link_libraries(terminal_before_draw_test PRIVATE match_process)
+add_test(NAME match_terminal_before_draw COMMAND terminal_before_draw_test $<TARGET_FILE:match>)
+add_test(NAME match_startup COMMAND ${CMAKE_COMMAND} -DMATCH=$<TARGET_FILE:match>
+         -DFAKE=$<TARGET_FILE:terminal_before_draw_test> -P ${CMAKE_CURRENT_SOURCE_DIR}/match/startup.cmake)
+
 if(NOT WIN32)
-  find_package(Threads REQUIRED)
-  add_executable(match
-    match/main.cpp
-    match/engine_process.cpp
-    match/openings.cpp
-    match/stats.cpp
-  )
-  target_link_libraries(match PRIVATE cbt_common Threads::Threads)
-
-  # The runner's side of the protocol, against a scripted engine (the test executable itself).
-  add_executable(engine_process_test match/engine_process_test.cpp match/engine_process.cpp)
-  target_include_directories(engine_process_test PRIVATE match)
-  target_link_libraries(engine_process_test PRIVATE cbt_common Threads::Threads)
-  add_test(NAME match_rejected_options COMMAND engine_process_test rejected)
-  add_test(NAME match_deadline COMMAND engine_process_test deadline)
-
   # cbhost with a scripted CheckerBoard engine: a stop during the host's preparation, and what the bank is charged.
   add_library(cbhost_mock_engine MODULE cbhost/mock_engine.cpp)
   target_link_libraries(cbhost_mock_engine PRIVATE cbt_common)
-  add_executable(cbhost_test cbhost/cbhost_test.cpp match/engine_process.cpp)
-  target_include_directories(cbhost_test PRIVATE match)
-  target_link_libraries(cbhost_test PRIVATE cbt_common Threads::Threads)
+  add_executable(cbhost_test cbhost/cbhost_test.cpp)
+  target_link_libraries(cbhost_test PRIVATE cbt_common match_process)
   add_dependencies(cbhost_test cbhost cbhost_mock_engine match)
   add_test(NAME cbhost_stop_pending COMMAND cbhost_test stop $<TARGET_FILE:cbhost> $<TARGET_FILE:cbhost_mock_engine>)
   add_test(NAME cbhost_stop_each COMMAND cbhost_test stops $<TARGET_FILE:cbhost> $<TARGET_FILE:cbhost_mock_engine>)
@@ -59,12 +63,6 @@ if(NOT WIN32)
   add_test(NAME match_charged_time COMMAND cbhost_test charged $<TARGET_FILE:cbhost> $<TARGET_FILE:cbhost_mock_engine>)
   add_test(NAME match_incremental_charged COMMAND cbhost_test incremental $<TARGET_FILE:cbhost>
            $<TARGET_FILE:cbhost_mock_engine> $<TARGET_FILE:match>)
-
-  # The runner's adjudication, through the match executable with two scripted engines.
-  add_executable(terminal_before_draw_test match/terminal_before_draw_test.cpp match/engine_process.cpp)
-  target_include_directories(terminal_before_draw_test PRIVATE match)
-  target_link_libraries(terminal_before_draw_test PRIVATE Threads::Threads)
-  add_test(NAME match_terminal_before_draw COMMAND terminal_before_draw_test $<TARGET_FILE:match>)
 
   # The opening loader, and an interrupt of the runner together with its engines (scripted: this executable).
   add_executable(runner_test match/runner_test.cpp match/openings.cpp)
@@ -84,26 +82,24 @@ if(NOT WIN32)
   # bookgen, run as a process on a prepared book (needs the engine library: not in the standalone tools build).
   if(TARGET regicide_core AND TARGET bookgen)
     foreach(name bookgen_frontier bookgen_sound_score)
-      add_executable(${name}_test ${CMAKE_SOURCE_DIR}/tests/${name}_test.cpp match/engine_process.cpp)
-      target_include_directories(${name}_test PRIVATE match ${CMAKE_SOURCE_DIR}/tests)
-      target_link_libraries(${name}_test PRIVATE regicide_core Threads::Threads)
+      add_executable(${name}_test ${CMAKE_SOURCE_DIR}/tests/${name}_test.cpp)
+      target_include_directories(${name}_test PRIVATE ${CMAKE_SOURCE_DIR}/tests)
+      target_link_libraries(${name}_test PRIVATE regicide_core match_process)
       add_test(NAME ${name} COMMAND ${name}_test $<TARGET_FILE:bookgen>)
     endforeach()
   endif()
   # datagen, run as a process for one seeded game.
   if(TARGET regicide_core AND TARGET datagen)
-    add_executable(datagen_partial_loss_test ${CMAKE_SOURCE_DIR}/tests/datagen_partial_loss_test.cpp
-                   match/engine_process.cpp)
-    target_include_directories(datagen_partial_loss_test PRIVATE match ${CMAKE_SOURCE_DIR}/tests)
-    target_link_libraries(datagen_partial_loss_test PRIVATE regicide_core Threads::Threads)
+    add_executable(datagen_partial_loss_test ${CMAKE_SOURCE_DIR}/tests/datagen_partial_loss_test.cpp)
+    target_include_directories(datagen_partial_loss_test PRIVATE ${CMAKE_SOURCE_DIR}/tests)
+    target_link_libraries(datagen_partial_loss_test PRIVATE regicide_core match_process)
     add_test(NAME datagen_partial_loss COMMAND datagen_partial_loss_test $<TARGET_FILE:datagen>)
   endif()
   # lossprobe, run as a process on a one-move game.
   if(TARGET regicide_core AND TARGET lossprobe)
-    add_executable(lossprobe_partial_loss_test ${CMAKE_SOURCE_DIR}/tests/lossprobe_partial_loss_test.cpp
-                   match/engine_process.cpp)
-    target_include_directories(lossprobe_partial_loss_test PRIVATE match ${CMAKE_SOURCE_DIR}/tests)
-    target_link_libraries(lossprobe_partial_loss_test PRIVATE regicide_core Threads::Threads)
+    add_executable(lossprobe_partial_loss_test ${CMAKE_SOURCE_DIR}/tests/lossprobe_partial_loss_test.cpp)
+    target_include_directories(lossprobe_partial_loss_test PRIVATE ${CMAKE_SOURCE_DIR}/tests)
+    target_link_libraries(lossprobe_partial_loss_test PRIVATE regicide_core match_process)
     add_test(NAME lossprobe_partial_loss COMMAND lossprobe_partial_loss_test $<TARGET_FILE:lossprobe>)
   endif()
 endif()

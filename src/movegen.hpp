@@ -39,15 +39,33 @@ inline Bitboard movers(const Position& pos, Color c, int d) {
     return men_dir ? pos.pieces(c) : pos.kings(c);
 }
 
+namespace detail {
+
+// A jump spans two rows. Unlike a single step its index offset is the same on both
+// row parities. Exclude the first or last playable square of each row to prevent wrap.
+struct Jumps {
+    Bitboard left, right;
+    Bitboard starts() const { return left | right; }
+};
+
+inline Jumps jumps(Bitboard opp, Bitboard empty, Color forward) {
+    constexpr Bitboard left = 0x11111111u, right = 0x88888888u;
+    if (forward == WHITE)
+        return {down_right(opp) & (empty >> 7) & ~left, down_left(opp) & (empty >> 9) & ~right};
+    return {up_right(opp) & (empty << 9) & ~left, up_left(opp) & (empty << 7) & ~right};
+}
+
+inline Bitboard capturers(const Position& pos, Color c, Jumps forward) {
+    Bitboard r = forward.starts() & pos.pieces(c);
+    if (const Bitboard kings = pos.kings(c)) r |= jumps(pos.pieces(~c), pos.empty(), ~c).starts() & kings;
+    return r;
+}
+
+}  // namespace detail
+
 // Pieces of colour c that have at least one capture available.
 inline Bitboard capturers(const Position& pos, Color c) {
-    const Bitboard opp = pos.pieces(~c), empty = pos.empty();
-    Bitboard r = 0;
-    for (int d = 0; d < 4; ++d) {
-        const int o = opposite(d);
-        r |= movers(pos, c, d) & shift(opp & shift(empty, o), o);
-    }
-    return r;
+    return detail::capturers(pos, c, detail::jumps(pos.pieces(~c), pos.empty(), c));
 }
 
 inline bool has_capture(const Position& pos, Color c) { return capturers(pos, c) != 0; }

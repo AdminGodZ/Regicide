@@ -140,7 +140,8 @@ double play_game(const Position& start, Engine& black, Engine& white, const Conf
         if (list.empty()) return pos.side_to_move() == BLACK ? 0.0 : 1.0;
         if (pos.reversible_plies() >= cfg.draw_reversible) return 0.5;
         if (pos.piece_count() <= cfg.egdb_pieces) {
-            const egdb::Wld r = egdb::probe(pos.pieces(BLACK), pos.pieces(WHITE), pos.kings(), pos.side_to_move());
+            const auto lookup = cfg.draw_reversible == egdb::MATCH_DRAW_PLIES ? egdb::probe_for_play : egdb::probe;
+            const egdb::Wld r = lookup(pos.pieces(BLACK), pos.pieces(WHITE), pos.kings(), pos.side_to_move());
             if (r == egdb::Wld::Draw) return 0.5;
             if (r != egdb::Wld::Unknown) return (r == egdb::Wld::Win) == (pos.side_to_move() == BLACK) ? 1.0 : 0.0;
         }

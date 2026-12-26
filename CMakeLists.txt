@@ -14,9 +14,10 @@ endif()
 option(REGICIDE_NATIVE "Optimize for the host CPU (-march=native)" ON)
 option(REGICIDE_LTO "Enable link-time optimization in Release builds" ON)
 # Files for other people's computers need a fixed target CPU instead of the build machine's. The release builds use
-# x86-64-v3 (AVX2, the NNUE fast path; AVX-VNNI is not used) and apple-m1 (NEON with dot product). Set, it replaces
-# REGICIDE_NATIVE in every build type: -march=<value> on x86-64, -mcpu=<value> on Arm.
+# x86-64-v3 (AVX2) and apple-m1 (NEON with dot product). Set, it replaces REGICIDE_NATIVE in every build type:
+# -march=<value> on x86-64, -mcpu=<value> on Arm.
 set(REGICIDE_ARCH "" CACHE STRING "Target CPU, e.g. x86-64-v3 or apple-m1 (empty: REGICIDE_NATIVE decides)")
+option(REGICIDE_RUNTIME_VNNI "Use AVX-VNNI for the sparse NNUE layer on capable AVX2 processors" ON)
 # Release files carry their C++ runtime, so they run without a compiler's runtime libraries installed: -static on
 # Windows (MinGW; the programs then import only system DLLs) and -static-libstdc++ -static-libgcc on Linux. macOS
 # needs nothing: its libc++ is part of the system.
@@ -50,12 +51,14 @@ add_library(regicide_core STATIC
   src/perft.cpp
   src/eval.cpp
   src/nnue.cpp
+  src/conversion.cpp
   src/search.cpp
   src/tt.cpp
   src/bench.cpp
   src/book.cpp
 )
 target_include_directories(regicide_core PUBLIC src)
+target_compile_definitions(regicide_core PRIVATE REGICIDE_RUNTIME_VNNI=$<BOOL:${REGICIDE_RUNTIME_VNNI}>)
 # Evaluation feature set (see eval.hpp); the built-in weights match the default.
 option(REGICIDE_EVAL_BANDS "Eval: two-row band patterns" ON)
 target_compile_definitions(regicide_core PUBLIC REGICIDE_EVAL_BANDS=$<BOOL:${REGICIDE_EVAL_BANDS}>)
@@ -71,6 +74,8 @@ set_source_files_properties(src/eval.cpp PROPERTIES COMPILE_OPTIONS "-Wno-c23-ex
                             OBJECT_DEPENDS "${CMAKE_SOURCE_DIR}/src/weights/eval.bin;${CMAKE_SOURCE_DIR}/src/weights/net.bin")
 set_source_files_properties(src/book.cpp PROPERTIES COMPILE_OPTIONS "-Wno-c23-extensions"
                             OBJECT_DEPENDS ${CMAKE_SOURCE_DIR}/src/weights/book.bin)
+set_source_files_properties(src/egdb/store.cpp PROPERTIES COMPILE_OPTIONS "-Wno-c23-extensions"
+                            OBJECT_DEPENDS ${CMAKE_SOURCE_DIR}/src/egdb/clock.bin)
 
 if(MSVC)
   target_compile_options(regicide_core PUBLIC /W4)
@@ -106,7 +111,7 @@ enable_testing()
 # Node count of `regicide bench` (17 positions, depth 16, built-in book and net, no endgame database). It changes with the
 # search, the evaluation, the net or book moves on bench positions; update it in the same commit. Every build, native
 # or portable, on every platform must give this number; the release workflow checks it through this test.
-set(REGICIDE_BENCH_SIGNATURE 7833556)
+set(REGICIDE_BENCH_SIGNATURE 6613867)
 add_test(NAME bench_signature COMMAND ${CMAKE_COMMAND} -DREGICIDE=$<TARGET_FILE:regicide>
          -DEXPECTED=${REGICIDE_BENCH_SIGNATURE} -P ${CMAKE_SOURCE_DIR}/cmake/check_bench.cmake)
 
@@ -213,11 +218,16 @@ endif()
 
 add_executable(egdb_gen tools/egdb_gen.cpp)
 target_link_libraries(egdb_gen PRIVATE regicide_egdb)
+add_executable(egdb_clock EXCLUDE_FROM_ALL tools/egdb_clock.cpp)
+target_link_libraries(egdb_clock PRIVATE regicide_egdb)
 
 add_executable(egdb_test tests/egdb_test.cpp)
 target_link_libraries(egdb_test PRIVATE regicide_egdb)
 add_test(NAME egdb COMMAND egdb_test)
 add_test(NAME egdb_data COMMAND egdb_test --data)
+add_executable(clock_test tests/clock_test.cpp)
+target_link_libraries(clock_test PRIVATE regicide_core)
+add_test(NAME egdb_clock_bounds COMMAND clock_test)
 
 # The search probes the endgame database.
 set_target_properties(regicide_egdb PROPERTIES POSITION_INDEPENDENT_CODE ON)
@@ -258,4 +268,27 @@ add_test(NAME limit_singular COMMAND near_limit_pruning_test singular)
 option(REGICIDE_TOOLS "Build the match tools (cbhost, match runner)" ON)
 if(REGICIDE_TOOLS)
   add_subdirectory(tools)
+  add_executable(jump_test tests/jump_test.cpp)
+  target_link_libraries(jump_test PRIVATE regicide_core cbt_common)
+  add_test(NAME jump_paths COMMAND jump_test)
+  find_package(Python3 QUIET COMPONENTS Interpreter)
+  if(Python3_Interpreter_FOUND)
+    set(panel_dir "${CMAKE_SOURCE_DIR}/experiments/n9a")
+    if(EXISTS "${panel_dir}/check.py")
+      add_test(NAME n9a_paired_results COMMAND ${Python3_EXECUTABLE} -B "${panel_dir}/check.py"
+               "${panel_dir}/starts.txt" "${panel_dir}/clean500k.log")
+    endif()
+    add_test(NAME tal_opponent COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_SOURCE_DIR}/tests/tal_test.py)
+    add_test(NAME export_match COMMAND ${Python3_EXECUTABLE} -B ${CMAKE_SOURCE_DIR}/tests/export_match_test.py
+             $<TARGET_FILE:booklab_replay>)
+  endif()
+
+  # Generate with the engine's move generator. Independently replay with the tournament referee.
+  add_executable(booklab_prove tools/booklab/prove.cpp)
+  target_link_libraries(booklab_prove PRIVATE regicide_core)
+  add_executable(booklab_verify tools/booklab/verify.cpp)
+  target_link_libraries(booklab_verify PRIVATE cbt_common regicide_egdb)
+  add_test(NAME booklab_win_certificate COMMAND ${CMAKE_COMMAND} -DGEN=$<TARGET_FILE:egdb_gen>
+           -DPROVE=$<TARGET_FILE:booklab_prove> -DVERIFY=$<TARGET_FILE:booklab_verify>
+           -P ${CMAKE_SOURCE_DIR}/cmake/check_certificate.cmake)
 endif()

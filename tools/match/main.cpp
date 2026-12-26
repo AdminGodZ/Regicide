@@ -7,7 +7,13 @@
 // pentanomial Elo with 95% CI, LOS and an optional GSPRT that can stop the match early.
 
 #include <signal.h>
+#ifdef _WIN32
+#define NOMINMAX
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#else
 #include <unistd.h>
+#endif
 #ifdef __APPLE__
 #include <mach-o/dyld.h>
 #endif
@@ -21,6 +27,7 @@
 #include <ctime>
 #include <filesystem>
 #include <fstream>
+#include <latch>
 #include <map>
 #include <memory>
 #include <mutex>
@@ -471,7 +478,8 @@ struct Match {
     long black_wins = 0, white_wins = 0, draws_total = 0;
     std::map<std::string, long> terminations;
     long unfinished = 0;  // games stopped by --cb-move-limit
-    std::map<long, std::pair<int, double>> pair_partial;  // pair -> (games done, A score)
+    std::map<long, double> pair_partial;  // A's score from whichever leg finished first
+    long split_wins = 0;  // tied pair in which each player won once
     double engine_time[2] = {0, 0};
     long engine_moves[2] = {0, 0};
     double engine_max[2] = {0, 0};
@@ -516,9 +524,11 @@ struct Match {
             std::snprintf(s, sizeof s, " LLR %.2f [%.2f, %.2f]", stats.llr(cfg.sprt_cfg), cfg.sprt_cfg.lower(), cfg.sprt_cfg.upper());
             sprt = s;
         }
-        std::snprintf(buf, sizeof buf, "A +%ld =%ld -%ld (%.1f%%, draws %.0f%%) | pairs %ld Elo %s LOS %.1f%%%s",
+        char los[32] = "n/a";
+        if (p.se > 0) std::snprintf(los, sizeof los, "%.1f%%", 100 * p.los);
+        std::snprintf(buf, sizeof buf, "A +%ld =%ld -%ld (%.1f%%, draws %.0f%%) | pairs %ld Elo %s LOS %s%s",
                       stats.wins, stats.draws, stats.losses, 100.0 * (stats.wins + 0.5 * stats.draws) / std::max(1L, stats.games()),
-                      100 * stats.draw_rate(), stats.pairs(), stats.pairs() ? format_elo(p).c_str() : "n/a", 100 * p.los,
+                      100 * stats.draw_rate(), stats.pairs(), format_elo(p).c_str(), los,
                       sprt.c_str());
         return buf;
     }
@@ -540,12 +550,12 @@ struct Match {
             else if (g.winner == Winner::White) ++white_wins;
             else ++draws_total;
             ++terminations[g.category];
-            auto& pp = pair_partial[g.pair];
-            pp.first++;
-            pp.second += s;
-            if (pp.first == 2) {
-                ++stats.penta[int(std::lround(pp.second * 2))];
-                pair_partial.erase(g.pair);
+            const auto [other, first] = pair_partial.emplace(g.pair, s);
+            if (!first) {
+                const int bucket = int(std::lround((other->second + s) * 2));
+                ++stats.penta[bucket];
+                if (bucket == 2 && s != 0.5) ++split_wins;
+                pair_partial.erase(other);
             }
         } else {
             ++unfinished;
@@ -625,16 +635,22 @@ struct Match {
         std::snprintf(buf, sizeof buf, "Pairs: %ld   pentanomial [LL LD DD/WL WD WW] = [%ld %ld %ld %ld %ld]\n",
                       stats.pairs(), stats.penta[0], stats.penta[1], stats.penta[2], stats.penta[3], stats.penta[4]);
         o << buf;
+        o << "A ahead " << stats.penta[3] + stats.penta[4] << " | Two draws " << stats.penta[2] - split_wins
+          << " | One win each " << split_wins << " | B ahead " << stats.penta[0] + stats.penta[1] << '\n';
         Estimate p = stats.pentanomial(), t = stats.trinomial();
-        if (p.n) {
+        if (p.se > 0) {
             std::snprintf(buf, sizeof buf, "Elo (pentanomial, pairs): %s 95%% CI, score %.4f +- %.4f, LOS %.2f%%\n",
                           format_elo(p).c_str(), p.score, 1.96 * p.se, 100 * p.los);
             o << buf;
+        } else if (p.n) {
+            o << "Elo (pentanomial, pairs): " << format_elo(p) << '\n';
         }
-        if (t.n) {
+        if (t.se > 0) {
             std::snprintf(buf, sizeof buf, "Elo (trinomial, games):   %s 95%% CI, LOS %.2f%%\n", format_elo(t).c_str(),
                           100 * t.los);
             o << buf;
+        } else if (t.n) {
+            o << "Elo (trinomial, games):   " << format_elo(t) << '\n';
         }
         if (cfg.sprt) {
             std::snprintf(buf, sizeof buf, "SPRT elo0=%g elo1=%g alpha=%g beta=%g: LLR %.3f, bounds [%.3f, %.3f] -> %s\n",
@@ -657,7 +673,7 @@ struct Match {
     }
 };
 
-void worker(Match& m, int id) {
+void worker(Match& m, int id, std::latch& startup) {
     const Config& cfg = m.cfg;
     std::unique_ptr<Engine> eng[2];
     for (int e = 0; e < 2; ++e) {
@@ -675,12 +691,16 @@ void worker(Match& m, int id) {
             engine_games[e] = 0;  // a new process (the first, a fresh one, or one that replaces a dead engine)
             if (!(launched ? eng[e]->restart(err) : eng[e]->launch(err))) {
                 m.set_fatal("worker " + std::to_string(id) + ": " + err);
+                if (!launched) startup.count_down();
                 return;
             }
         }
+        // No game may start until every initial engine instance has accepted its options.
+        if (!launched) startup.arrive_and_wait();
         launched = true;
         {
             std::lock_guard lock(m.mu);
+            if (!m.fatal.empty()) return;
             if (m.names[0].empty()) m.names[0] = eng[0]->name();
             if (m.names[1].empty()) m.names[1] = eng[1]->name();
         }
@@ -699,6 +719,7 @@ void worker(Match& m, int id) {
         task = cfg.pairs_together ? m.take_second_leg(*task) : std::nullopt;
         if (!task) task = m.take_task();
     }
+    if (!launched) startup.count_down();  // no task, e.g. the other worker took both legs
     for (auto& e : eng) e->kill();
 }
 
@@ -706,6 +727,11 @@ void worker(Match& m, int id) {
 // Command line
 
 std::string self_dir(const char* argv0) {
+#ifdef _WIN32
+    wchar_t buf[32768];
+    const auto n = GetModuleFileNameW(nullptr, buf, 32768);
+    if (n && n < 32768) return fs::path(buf).parent_path().string();
+#else
 #ifdef __APPLE__
     char buf[4096];
     uint32_t size = sizeof buf;
@@ -714,6 +740,7 @@ std::string self_dir(const char* argv0) {
     std::error_code ec;
     auto p = fs::canonical("/proc/self/exe", ec);
     if (!ec) return p.parent_path().string();
+#endif
     return fs::absolute(argv0).parent_path().string();
 }
 
@@ -745,7 +772,7 @@ void usage() {
     std::printf(R"(usage: match -a ENGINE -b ENGINE [options]
 
 Engines (A is the engine under test; results are reported from A's point of view):
-  -a, -b SPEC              a CheckerBoard engine .dylib/.so (run through cbhost), or
+  -a, -b SPEC              a CheckerBoard engine .dll/.dylib/.so (run through cbhost), or
                            exec:COMMAND for a program that speaks the cbhost protocol itself
   --name-a, --name-b NAME  display name (default: the engine's own name)
   --option-a, --option-b TEXT
@@ -898,7 +925,13 @@ bool parse_args(int argc, char** argv, Config& cfg) {
                              "on a draw claim (after the board's result)\n");
         return false;
     }
-    if (cfg.cbhost.empty()) cfg.cbhost = (fs::path(self_dir(argv[0])) / "cbhost").string();
+    if (cfg.cbhost.empty()) {
+        fs::path host = fs::path(self_dir(argv[0])) / "cbhost";
+#ifdef _WIN32
+        host += ".exe";
+#endif
+        cfg.cbhost = host.string();
+    }
     for (int e = 0; e < 2; ++e) {
         const std::string& s = engine_arg[e];
         if (s.rfind("exec:", 0) == 0) {
@@ -926,7 +959,9 @@ bool parse_args(int argc, char** argv, Config& cfg) {
 int main(int argc, char** argv) {
     Config cfg;
     if (!parse_args(argc, argv, cfg)) return 2;
+#ifndef _WIN32
     signal(SIGPIPE, SIG_IGN);
+#endif
     signal(SIGINT, on_sigint);
 
     Match m(cfg);
@@ -951,8 +986,9 @@ int main(int argc, char** argv) {
     std::fflush(stdout);
 
     int nworkers = int(std::min<long>(cfg.concurrency, m.total_games));
+    std::latch startup(nworkers);
     std::vector<std::thread> threads;
-    for (int i = 0; i < nworkers; ++i) threads.emplace_back(worker, std::ref(m), i);
+    for (int i = 0; i < nworkers; ++i) threads.emplace_back(worker, std::ref(m), i, std::ref(startup));
     for (auto& t : threads) t.join();
 
     std::string summary = m.summary();

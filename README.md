@@ -78,6 +78,10 @@ files for Windows (the CheckerBoard DLL and the terminal program) and Linux are 
 [`.github/workflows/release.yml`](.github/workflows/release.yml); the macOS program is built by hand with Apple's
 clang, as that file describes. The version is `project(... VERSION ...)` in `CMakeLists.txt`.
 
+The x86-64-v3 build checks for AVX-VNNI at runtime and uses it for the first hidden layer of the network
+when available. The CPU requirement stays at AVX2. To compare the AVX2 kernel on the same machine,
+configure with `-DREGICIDE_ARCH=x86-64-v3 -DREGICIDE_RUNTIME_VNNI=OFF`.
+
 ## Commands
 
 ```
@@ -216,9 +220,16 @@ unchanged unless a bench position is on the list. The expected signature is `REG
 
 ## Benchmarking
 
-`tools/` has a CheckerBoard engine host (`cbhost`), a match runner (`match`) and scripts that build native opponents
-(GuiNN 2.06, Cake 1.22, simplech). See [tools/README.md](tools/README.md), and
-[docs/CHECKERBOARD_MATCH.md](docs/CHECKERBOARD_MATCH.md) for setting up the same match in the CheckerBoard program.
+The native Windows match runner plays Regicide against CheckerBoard DLLs, including
+[Cake and KingsRow](https://edgilbert.org/EnglishCheckers/KingsRowEnglish.htm),
+[GuiNN](https://3dkingdoms.com/checkers.htm) and
+[Checkers System Tal](tools/README.md#checkers-system-tal-on-windows).
+The [match guide](docs/CHECKERBOARD_MATCH.md) describes the reference settings.
+The [exporter](tools/README.md#exporting-an-ordered-opponent-match) checks complete
+ACF156 matches and prepares results and replays without publishing them.
+
+For local development, the [opponent build scripts](tools/README.md#build) provide
+Linux and macOS ports of GuiNN 2.06, Cake 1.22 and simplech.
 
 ```sh
 tools/opponents/build_all.sh
