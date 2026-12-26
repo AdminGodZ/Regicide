@@ -1,7 +1,7 @@
 // Every game Regicide won in the release-candidate validation ("mo3", see results.ts): one against KingsRow, 23
 // against GuiNN. The hero board plays them in this order. Moves are the PDN records' moves, space-separated.
 // Source: experiments/booklab/tests/mo3-{kingsrow,guinn}/games.pdn.gz and experiments/booklab/mo3/decisive.txt at
-// VALIDATION_COMMIT on the t3/booklab branch. "Resigned" = the opponent conceded; otherwise Regicide claimed the win
+// VALIDATION_COMMIT on the evidence branch. "Resigned" = the opponent conceded; otherwise Regicide claimed the win
 // (CheckerBoard ends the game on an engine's win claim).
 
 export interface Win {
